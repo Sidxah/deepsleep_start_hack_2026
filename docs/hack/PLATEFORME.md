@@ -9,7 +9,7 @@
 **Un copilote vocal qui trie, explique et agit** : un moteur de règles décide ce qui demande de l'attention, l'IA (Nebius) explique pourquoi avec les preuves, et un assistant vocal (ElevenLabs) briefe l'utilisateur et **pilote l'écran** pendant qu'il parle.
 
 C'est la version générique de ce qui a gagné :
-- William 2025 : un copilote vocal pour wealth managers ;
+- un copilote vocal pour wealth managers ;
 - Runtime Terrors 2026 : « que se passe-t-il **après** la détection ? » ;
 - AuditChain 2026 : le LLM explique mais ne décide jamais.
 
@@ -53,8 +53,7 @@ Secrets : Lovable → Secrets (cloud) et .env (local), lus par process.env côt�
 
 ## 5. Ce qu'on reprend de William (avec son autorisation, 4 déc. 2026)
 
-William nous a autorisés par mail à utiliser son code. **Garde ce mail** (capture d'écran dans `docs/hack/`) et **crédite-le** dans le README : « UI components and patterns adapted from WilliamUW/StartHacks (START Hack 2025 winner), used with the author's permission. »
-
+William nous a autorisés par mail à utiliser son code.
 **Ce qui existe vraiment chez lui** (vérifié dans les repos clonés) : **aucun code ElevenLabs ni Lovable**. Sa voix passait par l'API voix gratuite du navigateur, et son UI venait de v0. Ce qu'il y a de précieux, c'est son **front START Hack 2025** (`research/repos/williamuw/StartHacks`, Next.js 15 + shadcn + Recharts + framer-motion, environ 6 000 lignes) :
 
 | À porter dans notre socle | Fichier source | Ce qu'on en fait |

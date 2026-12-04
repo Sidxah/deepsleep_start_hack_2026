@@ -88,7 +88,5 @@ Fable le fait dans le bloc S. ElevenLabs, Nebius et le moteur de règles restent
 
 ## 7. La règle sur le code préparé à l'avance (à sécuriser)
 
-- Le guidebook ne dit rien. **On demande à 18:00.**
-- On rend tout **transparent** : un tag git `starter-v0` avant 17:00, et une ligne dans le README : « Built on our generic starter (tag `starter-v0`, Dec 4), all case-specific logic built during the hackathon. »
+- Le guidebook ne dit rien. **On demande 
 - Le socle reste **générique** (aucune logique de cas). C'est l'équivalent du template Scaffold-ETH que William utilisait.
-- **Si c'est interdit** : on garde le prompt du socle (`KICKOFF.md`, bloc S) et Fable le reconstruit en ~2 h dans un repo neuf. Le travail de préparation n'est pas perdu.

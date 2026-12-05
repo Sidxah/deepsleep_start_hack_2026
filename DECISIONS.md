@@ -574,6 +574,19 @@
 - **Watch out**: the pharmacist can no longer type an age that differs from the birth date; to do so they clear the birth date.
 - **Code**: `src/lib/engine.ts` (`ageFromBirthDate`), `src/engine/index.ts`, `src/components/flow/NewPatientPage.tsx`, `PatientForm.tsx`, `ProfileBox.tsx`, `src/i18n/ui.ts`, `src/test/flow.test.tsx` · **Partner quote**: —
 
+### D41 — Product name "PharmaSee", question box connected to the parser, public address on a Cloudflare Worker (Sun 00:40, tech lead)
+- **Question**: three things before the submission: what the site is called, what the question box on the answer does, and how the app gets a public address.
+- **Name**: `app.name` is "PharmaSee" in German and French (shell, page titles). This replaces the "no name" rule of D24 (team decision of Sun 00:15). Still no team name, no sponsor name, no vaccine brand; the check mark stays the logo and the favicon.
+- **Question box**. Alternatives: a model that answers in the box (rejected: "the LLM never decides and never explains"); leave it unconnected (it said "not connected yet"); hand the text to the question parser of D30 (chosen). The parser names vaccines, age, canton and situations; the page adds them to the current input (vaccines are added, never removed; a birth date still wins over an age) and the engine evaluates again. A brand or out-of-scope question shows the parser's refusal template. A text that names nothing says so. "Add the booklet" opens the photo picker and the booklet review. The box holds no conversation and writes no sentence of its own.
+- **Public address**. Alternatives: Vercel (needs another nitro preset: `vite.config.ts` and the preset are not to be touched, and the Worker build is the one tested since D26); Cloudflare Worker with the build as it is (chosen). `bun run deploy` = build + `wrangler deploy --name pharmasee` in `.output/`. The generated Worker config has `nodejs_compat` and compatibility date 2026-12-05, so `process.env` reads the Worker secrets. Secrets are set by a teammate with `wrangler secret put` (never committed): `NEBIUS_API_KEY`, `NEBIUS_MODEL`, optional `NEBIUS_MODEL_CHECK`, `ELEVENLABS_API_KEY`.
+- **Measured**: `bun run test` 448/448 (4 new screen tests through the real facade: a vaccine named in the box is added and the result equals the facade's; a brand question shows the refusal and changes nothing; a text that names nothing changes nothing; a photo opens the booklet review), `tsc` clean, build OK. Browser (dev server, 78 years, BE, RSV): "et le zona ?" adds the zoster card; the brand question shows the refusal with swissmedicinfo.ch.
+- **Watch out**:
+  - **Not deployed yet**: the deploy needs a Cloudflare login on a teammate's laptop. The public address, the secrets on the Worker and the routes on it are TO VERIFY after the first deploy.
+  - A public address exposes `/api/booklet`, `/api/parse` and `/api/tts` to anyone: each call spends the team's Nebius or ElevenLabs credits. No rate limit is in place.
+  - Only the built app is deployed (`.output/`): the data pack, the gold cases and the repository stay private. `/kb-agent` needs the local Python service and shows "service not running" on the public address.
+  - When the local parser is unsure, the question text goes to Nebius (D30).
+- **Code**: `src/components/flow/ChatLauncher.tsx`, `NewPatientPage.tsx` (`ask`), `AnswerView.tsx`, `src/i18n/ui.ts`, `src/test/flow.test.tsx`, `package.json` (`deploy`) · **Partner quote**: —
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |

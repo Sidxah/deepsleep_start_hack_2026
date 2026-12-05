@@ -17,9 +17,9 @@ import type { ConsultationResult, VaccineId } from "@/lib/contracts";
 
 export const Route = createFileRoute("/result")({
   head: () => ({ meta: [
-    { title: "Ergebnis | Impf-Navigator" },
+    { title: "Ergebnis | PharmaSee" },
     { name: "description", content: "Ergebnis der Impfberatung – Demo des Impf-Navigators für Schweizer Apotheken." },
-    { property: "og:title", content: "Ergebnis | Impf-Navigator" },
+    { property: "og:title", content: "Ergebnis | PharmaSee" },
     { property: "og:description", content: "Ergebnis der Impfberatung – Demo des Impf-Navigators für Schweizer Apotheken." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },

@@ -66,7 +66,7 @@ describe("Patient presentation and privacy", () => {
     expect(localStorage.getItem("vn.lang")).toBe("fr");
     expect(sessionStorage.length).toBe(0);
     expect(Object.keys(localStorage).sort()).toEqual(["vn.lang", "vn.pharmacyCanton"]);
-    await waitFor(() => expect(document.title).toBe(`${translate("de", "page.explain")} | Impf-Navigator`));
+    await waitFor(() => expect(document.title).toBe(`${translate("de", "page.explain")} | PharmaSee`));
   });
 
   it("the QR code encodes only vaccine ids and the language, never patient facts", async () => {

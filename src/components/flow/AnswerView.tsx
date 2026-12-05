@@ -7,7 +7,7 @@ import { groupVerdicts } from "@/components/verdict/presentation";
 import { useT } from "@/i18n/ui";
 import type { BookletReview, ConsultationResult, FollowUpQuestion, VaccineId } from "@/lib/contracts";
 import { render } from "@/lib/engine";
-import { ChatLauncher } from "./ChatLauncher";
+import { ChatLauncher, type ChatReply } from "./ChatLauncher";
 import { card, primaryBtn } from "./classes";
 import type { ContentsItem } from "./ContentsRail";
 import { SideColumn } from "./SideColumn";
@@ -25,10 +25,12 @@ interface Props {
   /** False when the patient sheet would be empty: the link is then not shown. */
   canExplain: boolean;
   onEdit: () => void;
+  onAsk: (text: string) => Promise<ChatReply>;
+  onFiles: (files: File[]) => Promise<boolean>;
 }
 
 /** The answer: patient box and contents on the left, the engine's result on the right. Renders, never decides. */
-export function AnswerView({ result, review, identity, questions, answers, exampleVaccines, canExplain, onEdit }: Props) {
+export function AnswerView({ result, review, identity, questions, answers, exampleVaccines, canExplain, onEdit, onAsk, onFiles }: Props) {
   const t = useT();
   const { lang } = useAppState();
   const [openRow, setOpenRow] = useState<VaccineId | null>(null);
@@ -86,7 +88,7 @@ export function AnswerView({ result, review, identity, questions, answers, examp
             </div>
           )}
         </div>
-        <ChatLauncher />
+        <ChatLauncher onAsk={onAsk} onFiles={onFiles} />
       </div>
     </div>
   );

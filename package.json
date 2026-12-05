@@ -9,6 +9,7 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "demo:local": "bun run build && cd .output && npx --yes wrangler@4 dev --ip 127.0.0.1 --port 8787",
+    "deploy": "bun run build && cd .output && npx --yes wrangler@4 deploy --name pharmasee",
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "vitest run",

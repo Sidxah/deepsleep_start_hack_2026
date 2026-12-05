@@ -4,9 +4,11 @@ import { AppStateProvider, useAppState } from "@/components/app/AppState";
 import {
   AGENT_URL,
   KbAgentPanel,
+  type AgentChange,
   type AgentCheck,
   type AgentFile,
   type AgentProposal,
+  type AgentScan,
 } from "@/components/kbagent/KbAgentPanel";
 import { translate } from "@/i18n/ui";
 
@@ -31,7 +33,7 @@ const plan: AgentFile = {
   knownSha256: "2b1612b9f2aa",
   citedBy: 40,
 };
-const scan = { knowledgeVersion: "2026-12-05.1", files: [plan, table] };
+const scan: AgentScan = { knowledgeVersion: "2026-12-05.1", files: [plan, table] };
 const base: AgentCheck = {
   ...scan,
   verdict: "unchanged",
@@ -59,12 +61,13 @@ type Call = { url: string; body: unknown };
 function agentReplying(
   check: AgentCheck,
   apply: { status: number; body: unknown } = { status: 200, body: { version: "2026-12-05.2" } },
+  scanned: AgentScan = scan,
 ) {
   const calls: Call[] = [];
   const fetchImpl = async (url: string, init?: RequestInit) => {
     calls.push({ url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
     const reply = url.endsWith("/scan")
-      ? { status: 200, body: scan }
+      ? { status: 200, body: scanned }
       : url.endsWith("/check")
         ? { status: 200, body: check }
         : apply;
@@ -220,5 +223,137 @@ describe("knowledge-base agent page", () => {
     await waitFor(() =>
       expect(screen.getByRole("alert")).toHaveTextContent("is approved, not proposed"),
     );
+  });
+
+  describe("the language model's reading of a changed PDF (D31)", () => {
+    const modified: AgentChange = {
+      action: "modify",
+      ruleId: "DTP.BOOST.AGE_AT_DOSE",
+      reason: "D01 p7: dT booster every 5 years with an immunodeficiency.",
+      accepted: true,
+      messages: [],
+      before: { modifiers: [{ if: "immunodeficiency", years: 10 }], catchUpMissedBoosters: false },
+      after: { modifiers: [{ if: "immunodeficiency", years: 5 }], catchUpMissedBoosters: false },
+    };
+    const rejected: AgentChange = {
+      action: "modify",
+      ruleId: "TBE.BOOSTER",
+      reason: "booster every 7 years",
+      accepted: false,
+      messages: ["[quote] quote not found verbatim on D01 p22"],
+    };
+    const read = {
+      ...base,
+      verdict: "proposal" as const,
+      proposal: { ...proposal, permissions: [], conflictsRemoved: [], rules: [modified.ruleId] },
+      changedPages: { D01: [7] },
+      changes: [
+        modified,
+        rejected,
+        { ...modified, ruleId: "FLU.SEASON", action: "keep" as const, reason: "unchanged" },
+      ],
+      llm: { model: "moonshotai/Kimi-K3", calls: 1, seconds: 41.2, tokens: 61234 },
+      llmError: null,
+    };
+
+    it.each(["de", "fr"] as const)(
+      "shows each proposed rule, what changes in it, and what the validator rejected (%s)",
+      async (lang) => {
+        const { fetchImpl } = agentReplying(read, undefined, {
+          ...scan,
+          llmModel: "moonshotai/Kimi-K3",
+        });
+        show(fetchImpl);
+        if (lang === "fr") fireEvent.click(screen.getByRole("button", { name: "FR" }));
+        expect(
+          await screen.findByText(
+            translate(lang, "kbAgent.llm.model", { model: "moonshotai/Kimi-K3" }),
+          ),
+        ).toBeInTheDocument();
+        fireEvent.click(screen.getByRole("button", { name: translate(lang, "kbAgent.check") }));
+        const box = await screen.findByTestId("kb-agent-llm");
+        expect(box).toHaveTextContent(
+          translate(lang, "kbAgent.llm.title", {
+            model: "moonshotai/Kimi-K3",
+            calls: 1,
+            s: 41.2,
+            tokens: 61234,
+          }),
+        );
+        expect(box).toHaveTextContent(modified.reason);
+        expect(box).toHaveTextContent(
+          'modifiers: [{"if":"immunodeficiency","years":10}] → [{"if":"immunodeficiency","years":5}]',
+        );
+        expect(box).not.toHaveTextContent("catchUpMissedBoosters"); // unchanged parameters are not listed
+        expect(box).toHaveTextContent(translate(lang, "kbAgent.change.accepted"));
+        expect(box).toHaveTextContent(translate(lang, "kbAgent.change.rejected"));
+        expect(box).toHaveTextContent("[quote] quote not found verbatim on D01 p22");
+        expect(box).toHaveTextContent(translate(lang, "kbAgent.action.keep"));
+        expect(
+          screen.getByRole("button", { name: translate(lang, "kbAgent.apply") }),
+        ).toBeDisabled();
+      },
+    );
+
+    it("says when no model is configured, and when the model failed", async () => {
+      const { fetchImpl } = agentReplying(
+        {
+          ...base,
+          verdict: "review_needed",
+          changedPages: { D01: [7] },
+          rulesOnChangedPages: ["DTP.BOOST.AGE_AT_DOSE"],
+          llm: null,
+          llmError: "timeout",
+        },
+        undefined,
+        { ...scan, llmModel: null },
+      );
+      show(fetchImpl);
+      expect(await screen.findByText(translate("de", "kbAgent.llm.none"))).toBeInTheDocument();
+      await check();
+      expect(await screen.findByRole("alert")).toHaveTextContent(
+        translate("de", "kbAgent.llm.error", { error: "timeout" }),
+      );
+      expect(screen.getByText("DTP.BOOST.AGE_AT_DOSE")).toBeInTheDocument();
+    });
+
+    it("lists what a document that is not a source would change, only with a passage found on its page", async () => {
+      const { fetchImpl } = agentReplying({
+        ...base,
+        verdict: "review_needed",
+        newFiles: ["01_Official_documents/BAG_new_plan.pdf"],
+        impacts: [
+          {
+            file: "01_Official_documents/BAG_new_plan.pdf",
+            ruleId: "DTP.BOOST.AGE_AT_DOSE",
+            page: 7,
+            quote: "alle 5 Jahre empfohlen.",
+            reason: "dT every 5 years",
+            verified: true,
+          },
+          {
+            file: "01_Official_documents/BAG_new_plan.pdf",
+            ruleId: "TBE.BOOSTER",
+            page: 22,
+            quote: "invented",
+            reason: "invented",
+            verified: false,
+          },
+        ],
+        llm: { model: "moonshotai/Kimi-K3", calls: 2, seconds: 30, tokens: 9000 },
+      });
+      show(fetchImpl);
+      await check("fr");
+      const box = await screen.findByTestId("kb-agent-llm");
+      expect(box).toHaveTextContent(translate("fr", "kbAgent.impacts"));
+      expect(box).toHaveTextContent(translate("fr", "kbAgent.impact.verified", { page: 7 }));
+      expect(box).toHaveTextContent("alle 5 Jahre empfohlen.");
+      expect(box).toHaveTextContent(translate("fr", "kbAgent.impact.unverified", { page: 22 }));
+      expect(
+        screen.getByText(
+          translate("fr", "kbAgent.newFile", { file: "01_Official_documents/BAG_new_plan.pdf" }),
+        ),
+      ).toBeInTheDocument();
+    });
   });
 });

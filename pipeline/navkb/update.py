@@ -239,16 +239,18 @@ def apply(
     unreviewed = (" Automatisch übernommen, nicht geprüft.", " Appliquée automatiquement, non vérifiée.") if auto else ("", "")
     keys = [item["key"] for item in proposal["details"]["permissions"]]
     shown = ", ".join(keys[:5]) + (" ..." if len(keys) > 5 else "")
+    # details.summary: a fixed DE/FR template written by the code that made the proposal (agent.py, D31), never by a model
+    summary = proposal["details"].get("summary") or {
+        "de": f"Kantonale Tabelle aktualisiert: {len(keys)} Zeile(n) geändert ({shown}).",
+        "fr": f"Tableau cantonal mis à jour : {len(keys)} ligne(s) modifiée(s) ({shown}).",
+    }
     candidate["knowledgeVersion"] = version
     candidate["changeLog"] = [
         *current["changeLog"],
         {
             "version": version,
             "date": date,
-            "summary": {
-                "de": f"Kantonale Tabelle aktualisiert: {len(keys)} Zeile(n) geändert ({shown}).{unreviewed[0]}",
-                "fr": f"Tableau cantonal mis à jour : {len(keys)} ligne(s) modifiée(s) ({shown}).{unreviewed[1]}",
-            },
+            "summary": {"de": summary["de"] + unreviewed[0], "fr": summary["fr"] + unreviewed[1]},
             "ruleIdsChanged": [item["ruleId"] for item in proposal["diff"]],
             "approvedBy": None if auto else approved_by,
             "testsPassed": proposal["testsAfter"]["passed"],

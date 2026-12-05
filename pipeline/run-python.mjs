@@ -11,6 +11,10 @@ if (!python) {
   console.error("pipeline/.venv not found: run `bun run kb:setup` first (Windows: py -m venv pipeline/.venv, then pipeline/.venv/Scripts/python -m pip install -r pipeline/requirements.txt)");
   process.exit(1);
 }
+// The knowledge-base agent reads NEBIUS_API_KEY / NEBIUS_MODEL from the environment (D31): load the local
+// .env into this process only (never printed, never written anywhere). Variables already set win.
+const dotenv = join(pipeline, "..", ".env");
+if (existsSync(dotenv)) process.loadEnvFile(dotenv);
 const result = spawnSync(python, process.argv.slice(2), {
   cwd: join(pipeline, ".."),
   stdio: "inherit",

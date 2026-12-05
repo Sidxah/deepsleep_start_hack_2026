@@ -7,6 +7,8 @@ import { useT, type UiKey } from "@/i18n/ui";
 /**
  * Local service of the knowledge-base agent (`bun run kb:agent`, pipeline/navkb/agent.py), listening on
  * this computer only. The page shows what the agent answers; it never decides whether a rule changed.
+ * For a changed PDF a language model proposes rule rows (D31); the agent's validator has already checked
+ * each one, and the page only shows the result.
  */
 export const AGENT_URL = "http://127.0.0.1:8766";
 
@@ -40,9 +42,38 @@ export interface AgentProposal {
   testsAfter: GoldTests;
 }
 
+type Params = Record<string, unknown> | null;
+
+export interface AgentChange {
+  action: "keep" | "modify" | "retire" | "add" | "review";
+  ruleId: string;
+  reason: string;
+  accepted: boolean;
+  messages: string[];
+  before?: Params;
+  after?: Params;
+}
+
+export interface AgentImpact {
+  file: string;
+  ruleId: string;
+  page: number | null;
+  quote: string;
+  reason: string;
+  verified: boolean;
+}
+
+export interface AgentLlm {
+  model: string;
+  calls: number;
+  seconds: number;
+  tokens: number;
+}
+
 export interface AgentScan {
   knowledgeVersion: string;
   files: AgentFile[];
+  llmModel?: string | null | undefined;
 }
 
 export interface AgentCheck extends AgentScan {
@@ -52,6 +83,10 @@ export interface AgentCheck extends AgentScan {
   rulesOnChangedPages: string[];
   issues: { id: string; check: string; message: string }[];
   proposal: AgentProposal | null;
+  changes?: AgentChange[];
+  impacts?: AgentImpact[];
+  llm?: AgentLlm | null;
+  llmError?: string | null;
   seconds: number;
 }
 
@@ -114,7 +149,7 @@ export function KbAgentPanel({ fetchImpl = fetch }: { fetchImpl?: FetchLike }) {
     setApplied(null);
     try {
       const result = await call<AgentCheck>(fetchImpl, "/check", {});
-      setScan(result);
+      setScan((previous) => ({ ...result, llmModel: previous?.llmModel }));
       setState({ kind: "done", result });
     } catch (error) {
       fail(error);
@@ -144,6 +179,11 @@ export function KbAgentPanel({ fetchImpl = fetch }: { fetchImpl?: FetchLike }) {
       {scan && (
         <p className="mt-3 font-mono text-sm">
           {t("kbAgent.version", { version: scan.knowledgeVersion })}
+        </p>
+      )}
+      {scan && scan.llmModel !== undefined && (
+        <p className="mt-1 text-sm text-muted-foreground">
+          {scan.llmModel ? t("kbAgent.llm.model", { model: scan.llmModel }) : t("kbAgent.llm.none")}
         </p>
       )}
 
@@ -243,6 +283,7 @@ function VerdictBox({
         </p>
       ))}
       <IdList title={t("kbAgent.rulesOnPages")} ids={result.rulesOnChangedPages} />
+      <ModelReading result={result} />
       {result.issues.length > 0 && (
         <div className="mt-3">
           <p className="text-sm font-medium">{t("kbAgent.issues")}</p>
@@ -314,6 +355,109 @@ function VerdictBox({
         {t("kbAgent.duration", { s: result.seconds })}
       </p>
     </div>
+  );
+}
+
+function ModelReading({ result }: { result: AgentCheck }) {
+  const t = useT();
+  const changes = result.changes ?? [];
+  const impacts = result.impacts ?? [];
+  if (!result.llm && !result.llmError && changes.length === 0 && impacts.length === 0) return null;
+  return (
+    <div className="mt-3 rounded-md bg-muted/40 p-3" data-testid="kb-agent-llm">
+      {result.llm && (
+        <p className="text-sm font-medium">
+          {t("kbAgent.llm.title", {
+            model: result.llm.model,
+            calls: result.llm.calls,
+            s: result.llm.seconds,
+            tokens: result.llm.tokens,
+          })}
+        </p>
+      )}
+      {result.llmError && (
+        <p role="alert" className="text-sm font-medium">
+          {t("kbAgent.llm.error", { error: result.llmError })}
+        </p>
+      )}
+      {changes.length > 0 && (
+        <>
+          <p className="mt-2 text-sm font-medium">{t("kbAgent.llm.changes")}</p>
+          <ul className="mt-1 space-y-1.5 text-sm">
+            {changes.map((change, i) => (
+              <li key={`${change.ruleId}-${i}`}>
+                <span className="font-mono">{change.ruleId}</span>{" "}
+                <Badge variant={change.action === "keep" ? "outline" : "default"}>
+                  {t(`kbAgent.action.${change.action}` as UiKey)}
+                </Badge>{" "}
+                {change.action !== "keep" && (
+                  <Badge variant={change.accepted ? "secondary" : "destructive"}>
+                    {change.accepted ? t("kbAgent.change.accepted") : t("kbAgent.change.rejected")}
+                  </Badge>
+                )}
+                {change.reason && <span className="ml-1">{change.reason}</span>}
+                <ParamsDiff before={change.before} after={change.after} />
+                {change.messages.length > 0 && (
+                  <ul className="list-disc pl-5 text-xs text-muted-foreground">
+                    {change.messages.map((message) => (
+                      <li key={message}>{message}</li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-muted-foreground">{t("kbAgent.llm.note")}</p>
+        </>
+      )}
+      {impacts.length > 0 && (
+        <>
+          <p className="mt-2 text-sm font-medium">{t("kbAgent.impacts")}</p>
+          <ul className="mt-1 space-y-1.5 text-sm">
+            {impacts.map((impact, i) => (
+              <li
+                key={`${impact.ruleId}-${i}`}
+                className={impact.verified ? "" : "text-muted-foreground line-through"}
+              >
+                <span className="font-mono">{impact.ruleId}</span>: {impact.reason}{" "}
+                <span className="text-xs">
+                  (
+                  {impact.verified
+                    ? t("kbAgent.impact.verified", { page: impact.page ?? "?" })
+                    : t("kbAgent.impact.unverified", { page: impact.page ?? "?" })}
+                  )
+                </span>
+                {impact.verified && <q className="block text-xs italic">{impact.quote}</q>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Only the parameters whose value differs, as the agent sent them (no interpretation). */
+function ParamsDiff({
+  before,
+  after,
+}: {
+  before?: Params | undefined;
+  after?: Params | undefined;
+}) {
+  if (!before || !after) return null;
+  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].filter(
+    (key) => JSON.stringify(before[key]) !== JSON.stringify(after[key]),
+  );
+  if (keys.length === 0) return null;
+  return (
+    <ul className="pl-5 font-mono text-xs">
+      {keys.map((key) => (
+        <li key={key}>
+          {key}: {JSON.stringify(before[key])} → {JSON.stringify(after[key])}
+        </li>
+      ))}
+    </ul>
   );
 }
 

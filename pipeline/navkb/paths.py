@@ -29,7 +29,9 @@ VALIDATION_REPORT = Path(os.environ.get("NAVKB_VALIDATION_REPORT") or BUILD_DIR 
 SEEDS_DIR = ROOT / "pipeline" / "seeds"
 SEED_CONFLICTS = Path(os.environ.get("NAVKB_SEED_CONFLICTS") or SEEDS_DIR / "conflicts.json")
 SEED_RELEASE = SEEDS_DIR / "release.json"
-PROPOSALS_DIR = ROOT / "pipeline" / "proposals"
+# NAVKB_PROPOSALS_DIR / NAVKB_DECISIONS_CSV: the rule rows of a proposal of the knowledge-base agent (D31).
+PROPOSALS_DIR = Path(os.environ.get("NAVKB_PROPOSALS_DIR") or ROOT / "pipeline" / "proposals")
+DECISIONS_CSV = Path(os.environ.get("NAVKB_DECISIONS_CSV") or ROOT / "pipeline" / "review" / "decisions.csv")
 
 # Written by `bun run eval` (T26), read by the next build as KnowledgeBase.testScore.
 TEST_SCORE = ROOT / "eval" / "out" / "test-score.json"

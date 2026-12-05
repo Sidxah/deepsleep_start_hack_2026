@@ -83,9 +83,10 @@ describe("facade: knowledge", () => {
   });
 
   it("real vaccines are those with a recommendation row; a vaccine with coverage rows only is not", () => {
-    expect(realVaccines(officialKb)).toEqual(["dtp_booster", "influenza"]);
-    expect(realVaccines(withRules(officialKb, [zosterCoverage]))).not.toContain("zoster");
-    expect(realVaccines(withRules(officialKb, [zosterFrom65]))).toContain("zoster");
+    const noZoster = { ...officialKb, rules: officialKb.rules.filter((item) => item.vaccine !== "zoster") };
+    expect(realVaccines(noZoster)).toEqual(["dtp_booster", "influenza"]);
+    expect(realVaccines(withRules(noZoster, [zosterCoverage]))).not.toContain("zoster");
+    expect(realVaccines(withRules(noZoster, [zosterFrom65]))).toContain("zoster");
   });
 
   it("still serves the patient explainers", () => {
@@ -126,8 +127,9 @@ describe("facade: hybrid consultation", () => {
   it("first sample question (55 years, ZH, influenza + zoster): three questions, citing requested vaccines only", () => {
     const input = patient({ ageYears: 55, pharmacyCanton: "ZH", requestedVaccines: ["influenza", "zoster"] });
     const questions = getFollowUpQuestions(input);
-    expect(questions.map((item) => item.field)).toEqual(["immunodeficiency", "chronic_lung_disease", "hasVaccinationRecord"]);
-    expect(questions.map((item) => item.affectsVaccines)).toEqual([["influenza", "zoster"], ["influenza"], ["influenza"]]);
+    // Since T14 zoster is answered by the engine: the ZH exclusion of autoimmune disease now changes a requested card.
+    expect(questions.map((item) => item.field)).toEqual(["immunodeficiency", "hasVaccinationRecord", "autoimmune_disease"]);
+    expect(questions.map((item) => item.affectsVaccines)).toEqual([["influenza", "zoster"], ["influenza", "zoster"], ["influenza", "zoster"]]);
     for (const question of questions) {
       for (const lang of ["de", "fr"] as const) {
         const why = render(question.whyAsked, lang);
@@ -199,7 +201,8 @@ describe("per-vaccine real/mock split (T12)", () => {
   });
 
   it("a vaccine with coverage rows only stays information_missing, never pharmacy_may_vaccinate", () => {
-    const backend = createRealBackend(withRules(getKnowledgeBase(), [zosterCoverage]));
+    const noZoster = { ...getKnowledgeBase(), rules: getKnowledgeBase().rules.filter((item) => item.vaccine !== "zoster") };
+    const backend = createRealBackend(withRules(noZoster, [zosterCoverage]));
     const result = backend.evaluateConsultation(patient({ ageYears: 67, pharmacyCanton: "ZH" }));
     const zoster = result.verdicts.find((item) => item.vaccine === "zoster");
     expect(zoster?.status).toBe("information_missing");

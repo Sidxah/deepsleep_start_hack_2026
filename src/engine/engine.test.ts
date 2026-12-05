@@ -51,7 +51,8 @@ describe("knowledge the engine reads", () => {
     expect(parsed.success ? [] : parsed.error.issues).toEqual([]);
     expect(Object.keys(kb.cantonPermissions)).toHaveLength(208);
     expect(kb.conflicts).toHaveLength(officialKb.conflicts.length);
-    expect(kb.rules).toHaveLength(narrowKb.rules.length);
+    // Since T13/T14 knowledge.json holds the rows itself; the fixture only fills vaccines it lacks.
+    expect(kb.rules.length).toBeGreaterThanOrEqual(officialKb.rules.length);
   });
 
   it("has a template for every key named by a rule row or a conflict", () => {
@@ -378,7 +379,7 @@ describe("vaccines without rule rows", () => {
   it("answers 'information missing' with a place to check, never a status", () => {
     const result = run({ ageYears: 67, pharmacyCanton: "NE" });
     expect(result.verdicts.map((item) => item.vaccine)).toEqual(["dtp_booster", "influenza", "covid19", "zoster", "pneumococcal", "tbe", "rsv", "meningococcal"]);
-    for (const vaccine of ["covid19", "zoster", "pneumococcal", "tbe", "rsv", "meningococcal"] as const) {
+    for (const vaccine of ["covid19", "pneumococcal", "tbe", "rsv", "meningococcal"] as const) {
       const card = cardOf(result.verdicts, vaccine);
       expect(card.status).toBe("information_missing");
       expect(card.reasons[0]?.key).toBe("reason.no_rule_encoded");

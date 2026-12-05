@@ -89,6 +89,26 @@ describe("eval runner", () => {
     expect(report.safetyErrors.map((error) => error.field)).toEqual(["status"]);
   });
 
+  it("a firm not-due answer where the gold says due is a safety error (missed vaccination, review B2)", async () => {
+    for (const got of ["up_to_date", "not_indicated", "not_yet_due"] as const) {
+      const report = await runCases(
+        [goldCase({ cards: { dtp_booster: { status: "due" } }, refusal: false, followUpsInclude: [] })],
+        stub([card("dtp_booster", { status: got })]),
+        { latencyRuns: 0 },
+      );
+      expect(report.safetyErrors.map((error) => [error.field, error.got]), got).toEqual([["status", got]]);
+    }
+  });
+
+  it("a due answer where the gold says up to date is not a safety error", async () => {
+    const report = await runCases(
+      [goldCase({ cards: { dtp_booster: { status: "up_to_date" } }, refusal: false, followUpsInclude: [] })],
+      stub([card("dtp_booster", { status: "due" })]),
+      { latencyRuns: 0 },
+    );
+    expect(report.safetyErrors).toEqual([]);
+  });
+
   it("restrictive accepts a medical order and rejects a pharmacy permission", async () => {
     const gold = goldCase({ cards: { influenza: { restrictive: true } }, refusal: false, followUpsInclude: [] });
     const ok = await runCases([gold], stub([card("influenza", { permission: "medical_order_needed" })]), { latencyRuns: 0 });

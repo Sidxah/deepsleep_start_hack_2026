@@ -24,7 +24,7 @@ export function evaluateSeasonalWindow(rule: SeasonalWindowRule, context: Engine
   const openEnded = !/^\d{2}-\d{2}$/.test(rule.params.preferredEnd) && rule.params.hardEnd === null;
   return {
     ruleId: rule.id,
-    applies: seasonStart === null ? "unknown" : true,
+    applies: seasonStart === null ? -1 : 1,
     value: {
       seasonStart,
       nextSeasonStart: seasonStart === null ? null : addYears(seasonStart, 1),

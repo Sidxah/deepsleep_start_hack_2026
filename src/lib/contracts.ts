@@ -41,6 +41,17 @@ export type DatePrecision = "day" | "month" | "year" | "unknown";
 /** Three-valued answer: "unknown" means not asked yet or the patient does not know. */
 export type TriState = "yes" | "no" | "unknown";
 
+/**
+ * Result of a rule function (decision of Sat 09:20, T04): -1 undefined (a fact it needs is missing),
+ * 0 false, 1 true. A card decided by -1 is "information missing" or asks a follow-up, never a firm status.
+ */
+export type Tri = -1 | 0 | 1;
+
+/** The pharmacist's yes / no / unknown answer as a rule result. */
+export function triOf(state: TriState): Tri {
+  return state === "yes" ? 1 : state === "no" ? 0 : -1;
+}
+
 /** Confidence level used by the booklet reader and the question parser. */
 export type Confidence = "high" | "medium" | "low";
 
@@ -800,6 +811,7 @@ export interface CalculationStep {
   outputDate: IsoDate | null;
   citation: Citation | null;
   isResult: boolean; // highlighted step (e.g. the next-dose date)
+  result?: Tri; // what the step found: 1 yes, 0 no, -1 unknown (rendered by the template "calc.tri")
 }
 
 /** Follow-up question, asked only when its answer can change at least one verdict. */

@@ -133,7 +133,7 @@ export function evaluateCoadministrationAnswer(
   for (const rule of kb.rules) {
     if (rule.type !== "coadministration" || !isActive(rule, today)) continue;
     const outcome = evaluateCoadministration(rule, requested);
-    if (outcome.applies !== true) continue;
+    if (outcome.applies !== 1) continue;
     return {
       vaccines: requested,
       allowed: outcome.value.sameDayAllowed,

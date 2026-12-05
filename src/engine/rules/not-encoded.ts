@@ -5,18 +5,13 @@
 import type { Rule, RuleType } from "@/lib/contracts";
 import type { RuleOutcome } from "../types";
 
-export const NOT_ENCODED_TYPES: readonly RuleType[] = [
-  "exposure",
-  "interval",
-  "dose_count",
-  "product_transition",
-  "pregnancy_window",
-];
+/** Every rule type has an evaluator since T11; the list stays so a new type can be parked here first. */
+export const NOT_ENCODED_TYPES: readonly RuleType[] = [];
 
 export function isNotEncoded(rule: Rule): boolean {
   return NOT_ENCODED_TYPES.includes(rule.type);
 }
 
 export function evaluateNotEncoded(rule: Rule): RuleOutcome<null> {
-  return { ruleId: rule.id, applies: "unknown", value: null, steps: [], citations: rule.citations };
+  return { ruleId: rule.id, applies: -1, value: null, steps: [], citations: rule.citations };
 }

@@ -84,6 +84,10 @@ const situationNames: Record<string, Record<MandatoryLang, string>> = {
   neuromuscular_disease: { de: "neurologische Erkrankung", fr: "maladie neurologique" },
   nursing_home_resident: { de: "Aufenthalt in einem Pflegeheim", fr: "séjour en établissement médico-social" },
   injury_wound: { de: "Verletzung", fr: "blessure" },
+  lives_or_stays_in_tbe_risk_area: {
+    de: "Wohnsitz oder Aufenthalt in einem FSME-Risikogebiet",
+    fr: "domicile ou séjour dans une zone à risque d'encéphalite à tiques",
+  },
 };
 
 function situationName(id: string, lang: MandatoryLang): string {
@@ -121,6 +125,31 @@ const yearsDeDative = (n: number) => `${n} ${plural("de", n, "Jahr", "Jahren")}`
 const monthsDe = (n: number) => `${n} ${plural("de", n, "Monat", "Monate")}`;
 const monthsDeDative = (n: number) => `${n} ${plural("de", n, "Monat", "Monaten")}`;
 const monthsFr = (n: number) => `${n} mois`;
+
+/** "1 Jahr und 6 Monate" / "1 an et 6 mois" from the parts of a Duration (zero parts left out). */
+function durationText(lang: MandatoryLang, p: { years: number; months: number; weeks: number; days: number }): string {
+  const parts =
+    lang === "de"
+      ? [
+          p.years ? yearsDe(p.years) : null,
+          p.months ? monthsDe(p.months) : null,
+          p.weeks ? `${p.weeks} ${plural("de", p.weeks, "Woche", "Wochen")}` : null,
+          p.days ? `${p.days} ${plural("de", p.days, "Tag", "Tage")}` : null,
+        ]
+      : [
+          p.years ? yearsFr(p.years) : null,
+          p.months ? monthsFr(p.months) : null,
+          p.weeks ? `${p.weeks} ${plural("fr", p.weeks, "semaine", "semaines")}` : null,
+          p.days ? `${p.days} ${plural("fr", p.days, "jour", "jours")}` : null,
+        ];
+  return joinList(lang, parts.filter((part): part is string => part !== null));
+}
+
+/** Product classes are generic codes from the rule rows (e.g. "PCV"); "none" is the only translated one. */
+function productText(lang: MandatoryLang, product: string): string {
+  if (product === "none") return lang === "de" ? "keine Dosis" : "aucune dose";
+  return product.replace(/_only$/, lang === "de" ? " (nur dieser Typ)" : " (ce type seulement)").replace(/_/g, " ");
+}
 
 // ───────────────────────────── Sentence registry ─────────────────────────────
 
@@ -277,6 +306,46 @@ export const sentences = {
       `Aktuell bei beiden Lesarten des Datums (nächste Auffrischimpfung ab ${formatDate(p.a)} oder ab ${formatDate(p.b)}).`,
     fr: (p) =>
       `À jour selon les deux lectures de la date (prochain rappel à partir du ${formatDate(p.a)} ou du ${formatDate(p.b)}).`,
+  }),
+  "reason.pregnancy_not_entered": s({
+    de: () => "Schwangerschaft nicht angegeben: falls schwanger, Schwangerschaftswoche eingeben und neu beurteilen.",
+    fr: () => "Grossesse non indiquée : en cas de grossesse, saisir la semaine et réévaluer.",
+  }),
+  "reason.prior_product_unknown": s({
+    de: () => "Impfstofftyp einer früheren Dosis unbekannt: im Impfausweis prüfen.",
+    fr: () => "Type de vaccin d'une dose antérieure inconnu : vérifier dans le carnet.",
+  }),
+  "reason.no_further_product": s({
+    de: () => "Laut Regel keine weitere Dosis nach den erhaltenen Impfstofftypen.",
+    fr: () => "Selon la règle, pas d'autre dose après les types de vaccin reçus.",
+  }),
+  "reason.next_product": s<{ classes: string }>({
+    de: (p) => `Empfohlen: eine Dosis ${p.classes}.`,
+    fr: (p) => `Recommandé : une dose ${p.classes}.`,
+  }),
+  "reason.next_product_from": s<{ classes: string; date: string }>({
+    de: (p) => `Noch nicht fällig: Dosis ${p.classes} ab ${formatDate(p.date)}.`,
+    fr: (p) => `Pas encore dû : dose ${p.classes} à partir du ${formatDate(p.date)}.`,
+  }),
+  "reason.series_start": s<{ doses: number }>({
+    de: (p) => `Keine Dosis dokumentiert: Grundimmunisierung mit ${p.doses} Dosen beginnen.`,
+    fr: (p) => `Aucune dose documentée : commencer la primovaccination en ${p.doses} doses.`,
+  }),
+  "reason.series_complete": s<{ doses: number }>({
+    de: (p) => `Grundimmunisierung mit ${p.doses} Dosen vollständig.`,
+    fr: (p) => `Primovaccination en ${p.doses} doses complète.`,
+  }),
+  "reason.series_window_passed": s<{ dose: number; end: string }>({
+    de: (p) => `${p.dose}. Dosis fehlt, Zeitfenster am ${formatDate(p.end)} abgelaufen: nachholen. Das Vorgehen steht nicht im Impfplan.`,
+    fr: (p) => `Dose ${p.dose} manquante, délai dépassé le ${formatDate(p.end)} : à rattraper. La marche à suivre ne figure pas dans le plan de vaccination.`,
+  }),
+  "reason.single_dose_recorded": s<{ date: string }>({
+    de: (p) => `Einmalige Dosis am ${formatDate(p.date)} dokumentiert.`,
+    fr: (p) => `Dose unique documentée le ${formatDate(p.date)}.`,
+  }),
+  "reason.not_before": s<{ date: string }>({
+    de: (p) => `Noch nicht fällig: frühestens ab ${formatDate(p.date)}.`,
+    fr: (p) => `Pas encore dû : au plus tôt à partir du ${formatDate(p.date)}.`,
   }),
   "reason.no_rule_encoded": s({
     de: () => "Information fehlt: Für diese Impfung ist noch keine geprüfte Regel erfasst.",
@@ -447,6 +516,52 @@ export const sentences = {
       `${formatDate(p.date)} liegt nach dem ${formatDate(p.today)} (heute): noch nicht fällig.`,
     fr: (p) =>
       `Le ${formatDate(p.date)} est postérieur au ${formatDate(p.today)} (aujourd'hui) : pas encore dû.`,
+  }),
+  "calc.tri": s<{ value: number }>({
+    de: (p) => (p.value === 1 ? "ja" : p.value === 0 ? "nein" : "unbekannt"),
+    fr: (p) => (p.value === 1 ? "oui" : p.value === 0 ? "non" : "inconnu"),
+  }),
+  "calc.add_duration": s<{ from: string; years: number; months: number; weeks: number; days: number; result: string }>({
+    de: (p) => `${formatDate(p.from)} + ${durationText("de", p)} = ${formatDate(p.result)}.`,
+    fr: (p) => `${formatDate(p.from)} + ${durationText("fr", p)} = ${formatDate(p.result)}.`,
+  }),
+  "calc.series_doses_given": s<{ given: number; doses: number }>({
+    de: (p) => `${p.given} von ${p.doses} Dosen dokumentiert.`,
+    fr: (p) => `${p.given} dose(s) documentée(s) sur ${p.doses}.`,
+  }),
+  "calc.series_next_dose": s<{ dose: number; from: string; months: number; result: string }>({
+    de: (p) => `${p.dose}. Dosis: 1. Dosis am ${formatDate(p.from)} + ${monthsDe(p.months)} = ${formatDate(p.result)}.`,
+    fr: (p) => `Dose ${p.dose} : 1re dose le ${formatDate(p.from)} + ${monthsFr(p.months)} = ${formatDate(p.result)}.`,
+  }),
+  "calc.series_next_window": s<{ dose: number; from: string; fromMonths: number; toMonths: number; start: string; end: string }>({
+    de: (p) =>
+      `${p.dose}. Dosis: ${p.fromMonths} bis ${monthsDe(p.toMonths)} nach der 1. Dosis (${formatDate(p.from)}) = ${formatDate(p.start)} bis ${formatDate(p.end)}.`,
+    fr: (p) =>
+      `Dose ${p.dose} : ${p.fromMonths} à ${monthsFr(p.toMonths)} après la 1re dose (${formatDate(p.from)}) = du ${formatDate(p.start)} au ${formatDate(p.end)}.`,
+  }),
+  "calc.residence_in_area": s<{ canton: string }>({
+    de: (p) => `Wohnkanton ${p.canton}: laut Regel im Gebiet der Empfehlung.`,
+    fr: (p) => `Canton de domicile ${p.canton} : dans la zone de la recommandation selon la règle.`,
+  }),
+  "calc.exposure_answered": s<{ situation: string }>({
+    de: (p) => `Angegeben: ${situationName(p.situation, "de")}.`,
+    fr: (p) => `Indiqué : ${situationName(p.situation, "fr")}.`,
+  }),
+  "calc.prior_product": s<{ product: string }>({
+    de: (p) => `Bisher erhalten: ${productText("de", p.product)}.`,
+    fr: (p) => `Déjà reçu : ${productText("fr", p.product)}.`,
+  }),
+  "calc.prior_product_unknown": s({
+    de: () => "Impfstofftyp einer früheren Dosis nicht gelesen: nicht berechenbar.",
+    fr: () => "Type de vaccin d'une dose antérieure non lu : calcul impossible.",
+  }),
+  "calc.next_product": s<{ classes: string }>({
+    de: (p) => (p.classes ? `Nächster Impfstofftyp laut Regel: ${p.classes}.` : "Laut Regel keine weitere Dosis."),
+    fr: (p) => (p.classes ? `Prochain type de vaccin selon la règle : ${p.classes}.` : "Selon la règle, pas d'autre dose."),
+  }),
+  "calc.pregnancy_week": s<{ week: number }>({
+    de: (p) => `Schwangerschaftswoche ${p.week}.`,
+    fr: (p) => `Semaine de grossesse ${p.week}.`,
   }),
   "calc.ambiguous_date": s<{ a: string; b: string }>({
     de: (p) =>
@@ -647,6 +762,10 @@ export const sentences = {
   "question.pharmacy_canton": s({
     de: () => "In welchem Kanton befindet sich die Apotheke?",
     fr: () => "Dans quel canton se trouve la pharmacie ?",
+  }),
+  "question.lives_or_stays_in_tbe_risk_area": s({
+    de: () => "Wohnt die Person in einem FSME-Risikogebiet oder hält sie sich dort auf (Zeckenexposition)?",
+    fr: () => "La personne habite-t-elle ou séjourne-t-elle dans une zone à risque d'encéphalite à tiques (exposition aux tiques) ?",
   }),
   "question.immunodeficiency": s({
     de: () => "Besteht eine Immunschwäche oder eine immunsuppressive Behandlung?",

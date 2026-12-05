@@ -14,7 +14,7 @@ export interface CatchupValue {
 export function evaluateCatchupMatrix(rule: CatchupMatrixRule, statusUnknown: boolean): RuleOutcome<CatchupValue> {
   return {
     ruleId: rule.id,
-    applies: statusUnknown,
+    applies: statusUnknown ? 1 : 0,
     value: { referByDefault: rule.params.referByDefault, reason: sentence(rule.templateKey) },
     steps: [],
     citations: rule.citations,

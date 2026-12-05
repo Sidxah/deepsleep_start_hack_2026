@@ -20,7 +20,7 @@ export function evaluateCoadministration(
   const applies = covered.includes("*") || requested.every((vaccine) => covered.includes(vaccine));
   return {
     ruleId: rule.id,
-    applies,
+    applies: applies ? 1 : 0,
     value: {
       sameDayAllowed: rule.params.sameDayAllowed,
       differentSites: rule.params.differentSites,

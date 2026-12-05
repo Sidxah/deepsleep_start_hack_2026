@@ -24,9 +24,9 @@ describe("rule evaluators", () => {
   it("age_range: applies from the minimum age, undecided without an age", () => {
     const rule = ruleById("FLU.REC.AGE65", "age_range");
     const minAge = rule.params.minAgeYears ?? 0;
-    expect(evaluateAgeRange(rule, context({ ageYears: minAge })).applies).toBe(true);
-    expect(evaluateAgeRange(rule, context({ ageYears: minAge - 1 })).applies).toBe(false);
-    expect(evaluateAgeRange(rule, context()).applies).toBe("unknown");
+    expect(evaluateAgeRange(rule, context({ ageYears: minAge })).applies).toBe(1);
+    expect(evaluateAgeRange(rule, context({ ageYears: minAge - 1 })).applies).toBe(0);
+    expect(evaluateAgeRange(rule, context()).applies).toBe(-1);
     const outcome = evaluateAgeRange(rule, context({ ageYears: minAge }));
     expect(outcome.value.reason).toEqual({ key: rule.templateKey, params: { minAge, maxAge: null } });
     expect(outcome.steps.at(-1)?.citation).toEqual(rule.citations[0]);
@@ -34,13 +34,13 @@ describe("rule evaluators", () => {
 
   it("risk_group: cites the passage of the condition that matched", () => {
     const rule = ruleById("FLU.REC.RISK_COMPLICATIONS", "risk_group");
-    expect(evaluateRiskGroup(rule, context({ situations: { diabetes: "no" } })).applies).toBe("unknown");
+    expect(evaluateRiskGroup(rule, context({ situations: { diabetes: "no" } })).applies).toBe(-1);
     const allNo = Object.fromEntries(
       rule.params.tiers.flatMap((tier) => (tier.anyOf === "all" ? [] : tier.anyOf.map((item) => [item.fact, "no"]))),
     );
-    expect(evaluateRiskGroup(rule, context({ situations: allNo })).applies).toBe(false);
+    expect(evaluateRiskGroup(rule, context({ situations: allNo })).applies).toBe(0);
     const outcome = evaluateRiskGroup(rule, context({ situations: { chronic_lung_disease: "yes" } }));
-    expect(outcome.applies).toBe(true);
+    expect(outcome.applies).toBe(1);
     expect(outcome.value.matched).toEqual(["chronic_lung_disease"]);
     expect(outcome.citations).toHaveLength(2);
     expect(outcome.citations[1]?.quote).toContain("Lungenerkrankung");
@@ -81,59 +81,59 @@ describe("rule evaluators", () => {
 
   it("insurance_coverage: applies when every condition holds", () => {
     const byAge = ruleById("FLU.OKP.AGE65", "insurance_coverage");
-    expect(evaluateInsuranceCoverage(byAge, context({ ageYears: 67 })).applies).toBe(true);
-    expect(evaluateInsuranceCoverage(byAge, context({ ageYears: 55 })).applies).toBe(false);
-    expect(evaluateInsuranceCoverage(byAge, context()).applies).toBe("unknown");
+    expect(evaluateInsuranceCoverage(byAge, context({ ageYears: 67 })).applies).toBe(1);
+    expect(evaluateInsuranceCoverage(byAge, context({ ageYears: 55 })).applies).toBe(0);
+    expect(evaluateInsuranceCoverage(byAge, context()).applies).toBe(-1);
     const excluded = ruleById("OKP.NO_OCCUPATIONAL_TRAVEL", "insurance_coverage");
-    expect(evaluateInsuranceCoverage(excluded, context({ indication: "travel" })).applies).toBe(true);
-    expect(evaluateInsuranceCoverage(excluded, context()).applies).toBe(false);
+    expect(evaluateInsuranceCoverage(excluded, context({ indication: "travel" })).applies).toBe(1);
+    expect(evaluateInsuranceCoverage(excluded, context()).applies).toBe(0);
     expect(evaluateInsuranceCoverage(excluded, context()).value.setting).toBe("not_covered");
   });
 
   it("medical_order_required: fires on a listed situation, and a written exception lifts it", () => {
     const rule = ruleById("MO.PREGNANCY", "medical_order_required");
-    expect(evaluateMedicalOrder(rule, context({ situations: { pregnant: "yes" } })).applies).toBe(true);
-    expect(evaluateMedicalOrder(rule, context({ situations: { pregnant: "no" } })).applies).toBe(false);
-    expect(evaluateMedicalOrder(rule, context()).applies).toBe("unknown");
+    expect(evaluateMedicalOrder(rule, context({ situations: { pregnant: "yes" } })).applies).toBe(1);
+    expect(evaluateMedicalOrder(rule, context({ situations: { pregnant: "no" } })).applies).toBe(0);
+    expect(evaluateMedicalOrder(rule, context()).applies).toBe(-1);
     const citation = rule.citations[0];
     if (!citation) throw new Error("no citation");
     const withException = {
       ...rule,
       params: { ...rule.params, exceptions: [{ whenAll: [{ fact: "ageYears" as const, op: ">=" as const, value: 0 }], citation }] },
     };
-    expect(evaluateMedicalOrder(withException, context({ ageYears: 30, situations: { pregnant: "yes" } })).applies).toBe(false);
+    expect(evaluateMedicalOrder(withException, context({ ageYears: 30, situations: { pregnant: "yes" } })).applies).toBe(0);
     // An exception that cannot be checked does not lift the requirement.
-    expect(evaluateMedicalOrder(withException, context({ situations: { pregnant: "yes" } })).applies).toBe(true);
+    expect(evaluateMedicalOrder(withException, context({ situations: { pregnant: "yes" } })).applies).toBe(1);
   });
 
   it("pharmacy_permission: canton exclusions, with or without 'unless prescribed'", () => {
     const zurich = ruleById("PP.ZH.GENERAL", "pharmacy_permission");
     const pregnant = evaluatePharmacyPermission(zurich, context({ pharmacyCanton: "ZH", situations: { pregnant: "yes" } }));
-    expect(pregnant.applies).toBe(true);
+    expect(pregnant.applies).toBe(1);
     expect(pregnant.value.excluded.map((item) => [item.situation, item.unlessPrescribed])).toEqual([["pregnant", true]]);
     const autoimmune = evaluatePharmacyPermission(zurich, context({ pharmacyCanton: "ZH", situations: { autoimmune_disease: "yes" } }));
     expect(autoimmune.value.excluded[0]?.unlessPrescribed).toBe(false);
     expect(autoimmune.value.excluded[0]?.reason.key).toBe(zurich.templateKey);
     // Another canton: the row does not apply.
-    expect(evaluatePharmacyPermission(zurich, context({ pharmacyCanton: "NE", situations: { pregnant: "yes" } })).applies).toBe(false);
-    expect(evaluatePharmacyPermission(zurich, context({ pharmacyCanton: "ZH" })).applies).toBe("unknown");
+    expect(evaluatePharmacyPermission(zurich, context({ pharmacyCanton: "NE", situations: { pregnant: "yes" } })).applies).toBe(0);
+    expect(evaluatePharmacyPermission(zurich, context({ pharmacyCanton: "ZH" })).applies).toBe(-1);
   });
 
   it("coadministration: a row for every vaccine answers any pair", () => {
     const rule = ruleById("COADMIN.GENERAL", "coadministration");
     const outcome = evaluateCoadministration(rule, ["influenza", "dtp_booster"]);
-    expect(outcome.applies).toBe(true);
+    expect(outcome.applies).toBe(1);
     expect(outcome.value.sameDayAllowed).toBe(true);
     expect(outcome.value.reason.params).toEqual({ vaccines: "influenza,dtp_booster" });
     const narrowRule = { ...rule, params: { ...rule.params, vaccines: ["influenza" as const, "covid19" as const] } };
-    expect(evaluateCoadministration(narrowRule, ["influenza", "zoster"]).applies).toBe(false);
+    expect(evaluateCoadministration(narrowRule, ["influenza", "zoster"]).applies).toBe(0);
   });
 
   it("catchup_matrix: unknown status is referred, with the passage", () => {
     const rule = ruleById("DTP.CATCHUP.UNKNOWN_STATUS", "catchup_matrix");
-    expect(evaluateCatchupMatrix(rule, true).applies).toBe(true);
+    expect(evaluateCatchupMatrix(rule, true).applies).toBe(1);
     expect(evaluateCatchupMatrix(rule, true).value.referByDefault).toBe(true);
-    expect(evaluateCatchupMatrix(rule, false).applies).toBe(false);
+    expect(evaluateCatchupMatrix(rule, false).applies).toBe(0);
   });
 
   it("refer_to_doctor: fires when one condition holds", () => {
@@ -144,19 +144,19 @@ describe("rule evaluators", () => {
       layer: "safety" as const,
       params: { whenAny: source.params.whenAny, effect: "refer" as const },
     };
-    expect(evaluateReferToDoctor(rule, context({ situations: { pregnant: "yes" } })).applies).toBe(true);
-    expect(evaluateReferToDoctor(rule, context({ situations: { pregnant: "no" } })).applies).toBe(false);
+    expect(evaluateReferToDoctor(rule, context({ situations: { pregnant: "yes" } })).applies).toBe(1);
+    expect(evaluateReferToDoctor(rule, context({ situations: { pregnant: "no" } })).applies).toBe(0);
   });
 
-  it("types that are not encoded yet never produce a verdict", () => {
+  it("every rule type has an evaluator (T11); a type parked as not encoded never produces a verdict", () => {
     const source = ruleById("FLU.SEASON", "seasonal_window");
     const interval = {
       ...source,
       type: "interval" as const,
       params: { sinceEvents: ["last_dose_same_vaccine" as const], priorProductClasses: [], minInterval: {}, exceptionInterval: null },
     };
-    expect(isNotEncoded(interval)).toBe(true);
+    expect(isNotEncoded(interval)).toBe(false);
     expect(isNotEncoded(source)).toBe(false);
-    expect(evaluateNotEncoded(interval).applies).toBe("unknown");
+    expect(evaluateNotEncoded(interval).applies).toBe(-1);
   });
 });

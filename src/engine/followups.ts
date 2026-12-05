@@ -34,6 +34,7 @@ const REPLAY_QUESTIONS: readonly { field: ReplayField; question: TemplateRef }[]
   { field: "asplenia", question: ref("question.asplenia", {}) },
   { field: "autoimmune_disease", question: ref("question.autoimmune_disease", {}) },
   { field: "nursing_home_resident", question: ref("question.nursing_home_resident", {}) },
+  { field: "lives_or_stays_in_tbe_risk_area", question: ref("question.lives_or_stays_in_tbe_risk_area", {}) },
 ];
 
 /** How many replayed questions are shown at a time. */

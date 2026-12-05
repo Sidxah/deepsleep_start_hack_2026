@@ -281,6 +281,30 @@ export const sentences = {
     de: () => "FSME-Impfung empfohlen: Wohnort oder zeitweiser Aufenthalt in einem FSME-Risikogebiet.",
     fr: () => "Vaccination contre l'encéphalite à tiques recommandée : domicile ou séjour temporaire dans une zone à risque.",
   }),
+  "reason.rsv_recommended_from_age": s<{ minAge: number | null; maxAge: number | null }>({
+    de: (p) =>
+      p.minAge === null
+        ? "RSV-Impfung empfohlen (ergänzende Impfung, eine Dosis)."
+        : `RSV-Impfung ab ${yearsDeDative(p.minAge)} empfohlen (ergänzende Impfung, eine Dosis).`,
+    fr: (p) =>
+      p.minAge === null
+        ? "Vaccination contre le VRS recommandée (vaccination complémentaire, une dose)."
+        : `Vaccination contre le VRS recommandée dès ${yearsFr(p.minAge)} (vaccination complémentaire, une dose).`,
+  }),
+  "reason.rsv_recommended_risk_group": s<{ situations: string }>({
+    de: (p) => `RSV-Impfung empfohlen wegen erhöhtem Risiko für eine schwere Erkrankung: ${situationList(p.situations, "de")}.`,
+    fr: (p) => `Vaccination contre le VRS recommandée en raison d'un risque accru de forme grave : ${situationList(p.situations, "fr")}.`,
+  }),
+  "reason.rsv_pregnancy_window": s<{ fromWeek: number; toWeek: number | null }>({
+    de: (p) =>
+      p.toWeek === null
+        ? `RSV-Impfung in der Schwangerschaft ab Schwangerschaftswoche ${p.fromWeek} empfohlen (einmalig).`
+        : `RSV-Impfung in der Schwangerschaft zwischen Schwangerschaftswoche ${p.fromWeek} und ${p.toWeek} empfohlen (einmalig).`,
+    fr: (p) =>
+      p.toWeek === null
+        ? `Vaccination contre le VRS recommandée pendant la grossesse dès la semaine ${p.fromWeek} (une seule fois).`
+        : `Vaccination contre le VRS recommandée pendant la grossesse entre les semaines ${p.fromWeek} et ${p.toWeek} (une seule fois).`,
+  }),
   "reason.zoster_recommended_risk_group": s<{ situations: string }>({
     de: (p) => `Impfung gegen Herpes Zoster empfohlen wegen erhöhtem Risiko: ${situationList(p.situations, "de")}.`,
     fr: (p) => `Vaccination contre le zona recommandée en raison d'un risque accru : ${situationList(p.situations, "fr")}.`,

@@ -379,7 +379,7 @@ describe("vaccines without rule rows", () => {
   it("answers 'information missing' with a place to check, never a status", () => {
     const result = run({ ageYears: 67, pharmacyCanton: "NE" });
     expect(result.verdicts.map((item) => item.vaccine)).toEqual(["dtp_booster", "influenza", "covid19", "zoster", "pneumococcal", "tbe", "rsv", "meningococcal"]);
-    for (const vaccine of ["covid19", "pneumococcal", "tbe", "rsv", "meningococcal"] as const) {
+    for (const vaccine of ["covid19", "tbe", "rsv", "meningococcal"] as const) {
       const card = cardOf(result.verdicts, vaccine);
       expect(card.status).toBe("information_missing");
       expect(card.reasons[0]?.key).toBe("reason.no_rule_encoded");

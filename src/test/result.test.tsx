@@ -13,7 +13,7 @@ import * as facade from "@/lib/engine";
 import type { BookletReview, ConsultationResult, PatientInput, VaccineId, VerdictStatus } from "@/lib/contracts";
 import { reevaluateInput } from "@/components/verdict/reevaluate";
 
-const seniorInput = (): PatientInput => ({ ...facade.newPatientInput(), ageYears: 67, pharmacyCanton: "NE", requestedVaccines: ["pneumococcal", "zoster"] });
+const seniorInput = (): PatientInput => ({ ...facade.newPatientInput(), ageYears: 67, pharmacyCanton: "NE", requestedVaccines: ["pneumococcal", "zoster"], hasVaccinationRecord: "yes" });
 const seniorResult = () => facade.evaluateConsultation(seniorInput());
 
 async function openResult(initial: ConsultationResult | null = seniorResult(), review: BookletReview | null = null) {
@@ -165,7 +165,7 @@ describe("Result interactions", () => {
     expect(parsed.ageYears).toBe(67);
     expect(parsed.canton).toBe("NE");
     expect(parsed.vaccines).toEqual(["zoster", "pneumococcal"]);
-    const router = await openResult(facade.evaluateConsultation({ ...facade.newPatientInput(), ageYears: parsed.ageYears, pharmacyCanton: parsed.canton, requestedVaccines: parsed.vaccines }));
+    const router = await openResult(facade.evaluateConsultation({ ...facade.newPatientInput(), ageYears: parsed.ageYears, pharmacyCanton: parsed.canton, requestedVaccines: parsed.vaccines, hasVaccinationRecord: "yes" }));
     const pneumo = screen.getByRole("article", { name: translate("de", "vaccine.pneumococcal") });
     const expected = seniorResult().verdicts.find((v) => v.vaccine === "pneumococcal");
     if (!expected) throw new Error("Missing verdict");

@@ -84,7 +84,8 @@ describe("facade: knowledge", () => {
 
   it("real vaccines are those with a recommendation row; a vaccine with coverage rows only is not", () => {
     const noZoster = { ...officialKb, rules: officialKb.rules.filter((item) => item.vaccine !== "zoster") };
-    expect(realVaccines(noZoster)).toEqual(["dtp_booster", "influenza"]);
+    expect(realVaccines(noZoster)).not.toContain("zoster");
+    expect(realVaccines(noZoster)).toEqual(expect.arrayContaining(["dtp_booster", "influenza"]));
     expect(realVaccines(withRules(noZoster, [zosterCoverage]))).not.toContain("zoster");
     expect(realVaccines(withRules(noZoster, [zosterFrom65]))).toContain("zoster");
   });

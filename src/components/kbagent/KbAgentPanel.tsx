@@ -43,7 +43,45 @@ export interface AgentProposal {
   rules: string[];
   testsBefore: GoldTests;
   testsAfter: GoldTests;
+  /** Each change on its own: a human accepts or rejects it (D31). */
+  items?: AgentItem[] | undefined;
 }
+
+export interface ItemSource {
+  docId: string | null;
+  title: string | null;
+  url: string | null;
+  version: string | null;
+}
+
+interface ItemBase {
+  id: string;
+  sourceIds: string[];
+  /** The reference cases with this change alone (null: tested with the whole selection when applied). */
+  tests?: GoldTests | null | undefined;
+}
+
+export interface PermissionItem extends ItemBase {
+  kind: "permission";
+  key: string;
+  labelBefore: string | null;
+  labelAfter: string | null;
+  minAgeBefore?: string | number | null | undefined;
+  minAgeAfter?: string | number | null | undefined;
+  source: ItemSource & { row: number | null; rowSources: ItemSource[]; rowDate: string | null };
+}
+
+export interface RuleItem extends ItemBase {
+  kind: "rule";
+  ruleId: string;
+  action: "modify" | "add" | "retire";
+  reason: AgentReason;
+  quotesBefore: AgentQuote[];
+  quotesAfter: AgentQuote[];
+  sources: ItemSource[];
+}
+
+export type AgentItem = PermissionItem | RuleItem;
 
 type Params = Record<string, unknown> | null;
 
@@ -226,8 +264,6 @@ const verdictAccent: Record<Verdict, string> = {
   review_needed: "border-conflict",
 };
 
-const PROPOSED: AgentChange["action"][] = ["modify", "add", "retire"];
-
 export function KbAgentPanel({ fetchImpl = fetch }: { fetchImpl?: FetchLike }) {
   const t = useT();
   const [scan, setScan] = useState<AgentScan | null>(null);
@@ -261,9 +297,9 @@ export function KbAgentPanel({ fetchImpl = fetch }: { fetchImpl?: FetchLike }) {
     }
   }
 
-  async function applyProposal(id: string) {
+  async function applyProposal(id: string, accepted: string[]) {
     try {
-      await call<{ version: string }>(fetchImpl, "/apply", { id, by: approver.trim() });
+      await call<{ version: string }>(fetchImpl, "/apply", { id, by: approver.trim(), accepted });
       setApplied(true);
       setState({ kind: "idle" });
       refresh();
@@ -311,6 +347,13 @@ export function KbAgentPanel({ fetchImpl = fetch }: { fetchImpl?: FetchLike }) {
   );
 }
 
+type Decision = "accept" | "reject";
+
+/** A change with a safety error on the reference cases cannot be accepted. */
+function isBlocked(item: AgentItem): boolean {
+  return (item.tests?.safetyErrors ?? 0) > 0;
+}
+
 function Result({
   result,
   approver,
@@ -320,14 +363,15 @@ function Result({
   result: AgentCheck;
   approver: string;
   onApprover: (name: string) => void;
-  onApply: (id: string) => void;
+  onApply: (id: string, accepted: string[]) => void;
 }) {
   const t = useT();
-  const changes = result.changes ?? [];
-  const proposed = changes.filter((c) => c.accepted && PROPOSED.includes(c.action));
-  const kept = changes.filter((c) => c.action === "keep").length;
+  const [decisions, setDecisions] = useState<Record<string, Decision>>({});
+  const kept = (result.changes ?? []).filter((c) => c.action === "keep").length;
   const documents = documentsById(result.files);
-  const permissions = result.proposal?.permissions ?? [];
+  const items = result.proposal?.items ?? [];
+  const decide = (id: string, decision: Decision) =>
+    setDecisions((previous) => ({ ...previous, [id]: decision }));
   return (
     <div className="mt-6 space-y-6" data-verdict={result.verdict}>
       <p className={`border-l-2 pl-3 font-medium ${verdictAccent[result.verdict]}`}>
@@ -336,24 +380,19 @@ function Result({
 
       <UpdatedFiles files={result.files} changedPages={result.changedPages} />
 
-      {(proposed.length > 0 || permissions.length > 0) && (
+      {items.length > 0 && (
         <div>
           <h2 className="text-lg font-semibold">{t("kbAgent.suggestions")}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{t("kbAgent.decideEach")}</p>
           <div className="mt-3 space-y-3">
-            {permissions.map((row) => (
-              <article key={row.key} className="rounded-xl border p-4" data-testid="kb-suggestion">
-                <p className="font-medium">{permissionTitle(t, row.key)}</p>
-                <p className="mt-2 text-sm">
-                  <span className="text-muted-foreground line-through">
-                    {permissionLabel(t, row.labelBefore) ?? "—"}
-                  </span>
-                  {" → "}
-                  <span className="font-medium">{permissionLabel(t, row.labelAfter) ?? "—"}</span>
-                </p>
-              </article>
-            ))}
-            {proposed.map((change) => (
-              <Suggestion key={change.ruleId} change={change} documents={documents} />
+            {items.map((item) => (
+              <ItemCard
+                key={item.id}
+                item={item}
+                documents={documents}
+                decision={decisions[item.id]}
+                onDecide={(decision) => decide(item.id, decision)}
+              />
             ))}
           </div>
           {kept > 0 && (
@@ -364,14 +403,209 @@ function Result({
 
       <ToReview result={result} />
 
-      {result.proposal && (
+      {result.proposal && items.length > 0 && (
         <Signature
-          proposal={result.proposal}
+          proposalId={result.proposal.id}
+          items={items}
+          decisions={decisions}
           approver={approver}
           onApprover={onApprover}
           onApply={onApply}
         />
       )}
+    </div>
+  );
+}
+
+/** One change, decided on its own: what changes, its source, its check on the reference cases, accept or reject. */
+function ItemCard({
+  item,
+  documents,
+  decision,
+  onDecide,
+}: {
+  item: AgentItem;
+  documents: Record<string, string>;
+  decision: Decision | undefined;
+  onDecide: (decision: Decision) => void;
+}) {
+  const t = useT();
+  const blocked = isBlocked(item);
+  const title = item.kind === "permission" ? permissionTitle(t, item.key) : topic(t, item.ruleId);
+  return (
+    <article
+      className={`rounded-xl border p-4 ${decision === "reject" ? "opacity-70" : ""}`}
+      data-testid="kb-suggestion"
+      data-decision={decision ?? "none"}
+    >
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-medium">{title}</span>
+        {item.kind === "rule" && <Badge>{t(`kbAgent.action.${item.action}` as UiKey)}</Badge>}
+      </div>
+      {item.kind === "permission" ? (
+        <PermissionChange item={item} />
+      ) : (
+        <RuleChange item={item} documents={documents} />
+      )}
+      <ItemSource item={item} />
+      {item.tests && (
+        <p
+          className={`mt-3 text-xs ${blocked ? "font-medium text-conflict" : "text-muted-foreground"}`}
+        >
+          {blocked
+            ? t("kbAgent.itemBlocked", { n: item.tests.safetyErrors })
+            : t("kbAgent.itemTests", { passed: item.tests.passed, total: item.tests.total })}
+        </p>
+      )}
+      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={title}>
+        <Button
+          size="sm"
+          variant={decision === "accept" ? "default" : "outline"}
+          aria-pressed={decision === "accept"}
+          disabled={blocked}
+          onClick={() => onDecide("accept")}
+        >
+          {t("kbAgent.accept")}
+        </Button>
+        <Button
+          size="sm"
+          variant={decision === "reject" ? "default" : "outline"}
+          aria-pressed={decision === "reject"}
+          onClick={() => onDecide("reject")}
+        >
+          {t("kbAgent.reject")}
+        </Button>
+      </div>
+    </article>
+  );
+}
+
+function PermissionChange({ item }: { item: PermissionItem }) {
+  const t = useT();
+  const age = (value: string | number | null | undefined) =>
+    value === null || value === undefined || value === ""
+      ? ""
+      : ` (${t("kbAgent.minAge", { age: value })})`;
+  return (
+    <p className="mt-2 text-sm">
+      <span className="text-muted-foreground line-through">
+        {permissionLabel(t, item.labelBefore) ?? "—"}
+        {age(item.minAgeBefore)}
+      </span>
+      {" → "}
+      <span className="font-medium">
+        {permissionLabel(t, item.labelAfter) ?? "—"}
+        {age(item.minAgeAfter)}
+      </span>
+    </p>
+  );
+}
+
+/** A rule change: the model's summary and the quotes that prove it
+ * (current text struck through, new text found verbatim in the new document). */
+function RuleChange({ item, documents }: { item: RuleItem; documents: Record<string, string> }) {
+  const t = useT();
+  const { lang } = useAppState();
+  const removed = item.quotesBefore.filter(
+    (q) => !item.quotesAfter.some((a) => a.quote === q.quote),
+  );
+  const added = item.quotesAfter.filter((q) => !item.quotesBefore.some((b) => b.quote === q.quote));
+  const reason = reasonText(item.reason, lang);
+  const where = (q: AgentQuote) => ({
+    doc: (q.docId && documents[q.docId]) ?? q.docId ?? "?",
+    page: q.page ?? "?",
+  });
+  return (
+    <>
+      {reason && (
+        <p className="mt-2 text-sm">
+          <span className="text-muted-foreground">{t("kbAgent.reasonLabel")} </span>
+          {reason}
+        </p>
+      )}
+      {(removed.length > 0 || added.length > 0) && (
+        <div className="mt-3 space-y-2 text-sm">
+          {removed.map((q) => (
+            <figure key={`old-${q.quote}`} className="border-l-2 border-conflict pl-3">
+              <figcaption className="text-xs text-muted-foreground">
+                {t("kbAgent.quoteOld", where(q))}
+              </figcaption>
+              <blockquote className="text-muted-foreground line-through">{q.quote}</blockquote>
+            </figure>
+          ))}
+          {added.map((q) => (
+            <figure key={`new-${q.quote}`} className="border-l-2 border-status-ok pl-3">
+              <figcaption className="text-xs text-muted-foreground">
+                {t("kbAgent.quoteNew", where(q))}
+              </figcaption>
+              <blockquote>{q.quote}</blockquote>
+            </figure>
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
+
+function SourceLink({ source }: { source: ItemSource }) {
+  const name = source.title ?? source.docId ?? "?";
+  const version = source.version ? ` (${source.version})` : "";
+  return source.url ? (
+    <a href={source.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+      {name}
+      {version}
+    </a>
+  ) : (
+    <span>
+      {name}
+      {version}
+    </span>
+  );
+}
+
+/** Where the change comes from: the documents and pages of a rule, or the table row and what it cites. */
+function ItemSource({ item }: { item: AgentItem }) {
+  const t = useT();
+  if (item.kind === "permission") {
+    const { source } = item;
+    return (
+      <div
+        className="mt-3 border-t pt-2 text-xs text-muted-foreground"
+        data-testid="kb-item-source"
+      >
+        <p>
+          {t("kbAgent.sourceLabel")} <SourceLink source={source} />
+          {source.row ? `, ${t("kbAgent.tableRow", { row: source.row })}` : ""}
+        </p>
+        {source.rowSources.length > 0 && (
+          <p className="mt-0.5">
+            {t("kbAgent.rowCites")}{" "}
+            {source.rowSources.map((s, i) => (
+              <span key={`${s.docId}-${i}`}>
+                {i > 0 && ", "}
+                <SourceLink source={s} />
+              </span>
+            ))}
+            {source.rowDate ? ` · ${source.rowDate}` : ""}
+          </p>
+        )}
+      </div>
+    );
+  }
+  const pages = (docId: string | null) =>
+    [...new Set(item.quotesAfter.filter((q) => q.docId === docId).map((q) => q.page))]
+      .filter((p) => p !== null)
+      .join(", ");
+  return (
+    <div className="mt-3 border-t pt-2 text-xs text-muted-foreground" data-testid="kb-item-source">
+      {item.sources.map((source, i) => (
+        <p key={`${source.docId}-${i}`}>
+          {t("kbAgent.sourceLabel")} <SourceLink source={source} />
+          {pages(source.docId)
+            ? `, ${t("kbAgent.pagesShort", { pages: pages(source.docId) })}`
+            : ""}
+        </p>
+      ))}
     </div>
   );
 }
@@ -420,65 +654,6 @@ function UpdatedFiles({
         })}
       </ul>
     </div>
-  );
-}
-
-/** One proposed rule change: what it is about, the model's summary, and the quotes that prove it
- * (current text struck through, new text found verbatim in the new document). */
-function Suggestion({
-  change,
-  documents,
-}: {
-  change: AgentChange;
-  documents: Record<string, string>;
-}) {
-  const t = useT();
-  const { lang } = useAppState();
-  const before = change.quotesBefore ?? [];
-  const after = change.quotesAfter ?? [];
-  const removed = before.filter((q) => !after.some((a) => a.quote === q.quote));
-  const added = after.filter((q) => !before.some((b) => b.quote === q.quote));
-  const reason = reasonText(change.reason, lang);
-  const where = (q: AgentQuote) => ({
-    doc: (q.docId && documents[q.docId]) ?? q.docId ?? "?",
-    page: q.page ?? "?",
-  });
-  return (
-    <article className="rounded-xl border p-4" data-testid="kb-suggestion">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="font-medium">{topic(t, change.ruleId)}</span>
-        <Badge>{t(`kbAgent.action.${change.action}` as UiKey)}</Badge>
-        <Badge variant="outline" className="border-status-ok text-status-ok">
-          {t("kbAgent.change.accepted")}
-        </Badge>
-      </div>
-      {reason && (
-        <p className="mt-2 text-sm">
-          <span className="text-muted-foreground">{t("kbAgent.reasonLabel")} </span>
-          {reason}
-        </p>
-      )}
-      {(removed.length > 0 || added.length > 0) && (
-        <div className="mt-3 space-y-2 text-sm">
-          {removed.map((q) => (
-            <figure key={`old-${q.quote}`} className="border-l-2 border-conflict pl-3">
-              <figcaption className="text-xs text-muted-foreground">
-                {t("kbAgent.quoteOld", where(q))}
-              </figcaption>
-              <blockquote className="text-muted-foreground line-through">{q.quote}</blockquote>
-            </figure>
-          ))}
-          {added.map((q) => (
-            <figure key={`new-${q.quote}`} className="border-l-2 border-status-ok pl-3">
-              <figcaption className="text-xs text-muted-foreground">
-                {t("kbAgent.quoteNew", where(q))}
-              </figcaption>
-              <blockquote>{q.quote}</blockquote>
-            </figure>
-          ))}
-        </div>
-      )}
-    </article>
   );
 }
 
@@ -583,33 +758,39 @@ function ToReview({ result }: { result: AgentCheck }) {
   );
 }
 
-/** The reference cases on the new rule, then the name of the person who approves: nothing is applied without it. */
+/** The decisions, then the name of the person who approves: only the accepted changes are applied. */
 function Signature({
-  proposal,
+  proposalId,
+  items,
+  decisions,
   approver,
   onApprover,
   onApply,
 }: {
-  proposal: AgentProposal;
+  proposalId: string;
+  items: AgentItem[];
+  decisions: Record<string, Decision>;
   approver: string;
   onApprover: (name: string) => void;
-  onApply: (id: string) => void;
+  onApply: (id: string, accepted: string[]) => void;
 }) {
   const t = useT();
-  const blocked = proposal.testsAfter.safetyErrors > 0;
+  const accepted = items.filter((item) => decisions[item.id] === "accept").map((item) => item.id);
+  const rejected = items.filter((item) => decisions[item.id] === "reject").length;
+  const open = items.length - accepted.length - rejected;
+  const ready = open === 0 && accepted.length > 0 && approver.trim() !== "";
   return (
     <div className="rounded-xl border p-4">
       <h2 className="text-lg font-semibold">{t("kbAgent.signature")}</h2>
-      <p className="mt-2 text-sm">
-        {t("kbAgent.tests", {
-          after: proposal.testsAfter.passed,
-          afterTotal: proposal.testsAfter.total,
-        })}
+      <p className="mt-2 text-sm" data-testid="kb-decisions">
+        {t("kbAgent.decisionCount", { accepted: accepted.length, rejected, open })}
       </p>
-      {blocked && (
-        <div role="alert" className="mt-2 border-l-2 border-conflict pl-3 text-sm font-medium">
-          <p>{t("kbAgent.safety", { n: proposal.testsAfter.safetyErrors })}</p>
-        </div>
+      {open > 0 && <p className="mt-1 text-sm text-muted-foreground">{t("kbAgent.decideAll")}</p>}
+      {open === 0 && accepted.length === 0 && (
+        <p className="mt-1 text-sm text-muted-foreground">{t("kbAgent.noneAccepted")}</p>
+      )}
+      {rejected > 0 && (
+        <p className="mt-1 text-xs text-muted-foreground">{t("kbAgent.rejectedNote")}</p>
       )}
       <p className="mt-3 text-xs text-muted-foreground">{t("kbAgent.signatureNote")}</p>
       <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -622,8 +803,8 @@ function Signature({
           value={approver}
           onChange={(event) => onApprover(event.target.value)}
         />
-        <Button onClick={() => onApply(proposal.id)} disabled={blocked || approver.trim() === ""}>
-          {t("kbAgent.apply")}
+        <Button onClick={() => onApply(proposalId, accepted)} disabled={!ready}>
+          {t("kbAgent.apply", { n: accepted.length })}
         </Button>
       </div>
     </div>

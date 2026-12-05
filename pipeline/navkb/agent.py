@@ -32,6 +32,7 @@ short quotes, the model's one-line reasons and validator messages.
 from __future__ import annotations
 
 import argparse
+import copy
 import csv
 import datetime as dt
 import json
@@ -59,6 +60,7 @@ DEFAULT_PORT = 8766
 LOCAL_ORIGIN = re.compile(r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$")
 PROPOSAL_ID = re.compile(r"^\d{4}-\d{2}-\d{2}-agent$")
 MAX_ISSUES = 50
+MAX_ITEM_EVALS = 8  # each change is tested alone on the reference cases, up to this many changes
 
 Ask = Callable[[str, str], tuple[dict, dict]]
 
@@ -190,10 +192,12 @@ def _child(folder: Path, data_dir: Path, args: list[str], extra: dict[str, str] 
     return child.returncode
 
 
-def _candidate(folder: Path, data_dir: Path, rows: Path | None = None) -> tuple[Path, int]:
-    """Build a candidate knowledge base from the current files (and the proposal's rule rows when given)."""
+def _candidate(folder: Path, data_dir: Path, rows: Path | None = None, proposals_dir: Path = PROPOSALS_DIR, decisions_csv: Path = DECISIONS_CSV) -> tuple[Path, int]:
+    """Build a candidate knowledge base from the current files and rule rows (the proposal's copy when given)."""
     candidate = folder / "candidate" / "knowledge.json"
-    extra = {"NAVKB_PROPOSALS_DIR": str(rows / "proposals"), "NAVKB_DECISIONS_CSV": str(rows / "decisions.csv")} if rows else None
+    if rows:
+        proposals_dir, decisions_csv = rows / "proposals", rows / "decisions.csv"
+    extra = {"NAVKB_PROPOSALS_DIR": str(proposals_dir), "NAVKB_DECISIONS_CSV": str(decisions_csv)}
     return candidate, _child(folder, data_dir, ["candidate", str(candidate)], extra)
 
 
@@ -398,7 +402,7 @@ def check(
         else:
             (rows / "decisions.csv").write_text("id,decision,reviewedBy,reviewedAt,comment\n", encoding="utf-8")
         agent_llm.write_rows(rows / "proposals", checked)
-    candidate, code = _candidate(folder, data_dir, rows)
+    candidate, code = _candidate(folder, data_dir, rows, proposals_dir, decisions_csv)
     report_file = folder / "validation.json"
     model_read = bool(read.calls) and not read.error
     needs_reader = bool(
@@ -433,17 +437,36 @@ def check(
             "de": f"Neue Quellenversion ({docs}): {len(details['permissions'])} Tabellenzeile(n) und {len(ids)} Regel(n) geändert ({shown}).",
             "fr": f"Nouvelle version de source ({docs}) : {len(details['permissions'])} ligne(s) du tableau et {len(ids)} règle(s) modifiée(s) ({shown}).",
         }
+    changed_ids = {item["sourceId"] for item in changed if item["sourceId"]} | {item["sourceId"] for item in new_sources}
+    items = _items(details, checked, before, after, changed_ids)
+    tests_before = update._eval(knowledge, folder / "eval-before") if run_eval else empty
+    tests_after = update._eval(candidate, folder / "eval-after") if run_eval else empty
+    for n, item in enumerate(items):
+        if not run_eval:
+            item["tests"] = None
+        elif len(items) == 1:
+            item["tests"] = tests_after
+        elif n < MAX_ITEM_EVALS:
+            alone = folder / "items" / f"{n}.json"
+            alone.parent.mkdir(exist_ok=True)
+            alone.write_text(json.dumps(compose(before, after, items, {item["id"]}, data_dir), ensure_ascii=False), encoding="utf-8")
+            item["tests"] = update._eval(alone, folder / "items" / f"eval-{n}")
+        else:
+            item["tests"] = None  # tested with the whole selection when it is applied
     proposal = {
         "id": folder.name,
         "detectedAt": date,
+        "baseVersion": before["knowledgeVersion"],
+        "runEval": run_eval,
+        "items": items,
         "sourceId": source_ids[0] if source_ids else "T01",
         "changeKind": "new_version",
         "diff": details["rules"],
-        "testsBefore": update._eval(knowledge, folder / "eval-before") if run_eval else empty,
-        "testsAfter": update._eval(candidate, folder / "eval-after") if run_eval else empty,
+        "testsBefore": tests_before,
+        "testsAfter": tests_after,
         "status": "proposed",
         "details": details,
-        "agent": {"changes": result["changes"], "llm": read.summary(), "rowsChanged": rows is not None},
+        "agent": {"changes": result["changes"], "checked": checked, "llm": read.summary(), "rowsChanged": rows is not None},
     }
     (folder / "proposal.json").write_text(json.dumps(proposal, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (folder / "PROPOSAL.md").write_text(update._markdown(proposal) + _markdown_changes(result["changes"]), encoding="utf-8")
@@ -456,8 +479,112 @@ def check(
         "rules": [item["ruleId"] for item in details["rules"]],
         "testsBefore": proposal["testsBefore"],
         "testsAfter": proposal["testsAfter"],
+        "items": items,
     }
     return _finish(result, started, read)
+
+
+# ───────────────────────────── One decision per change ─────────────────────────────
+
+
+def _rule_action(entry: dict) -> str:
+    return "add" if entry["before"] is None else "retire" if entry["after"] is None else "modify"
+
+
+def _items(details: dict, checked: list[dict], before: dict, after: dict, changed_ids: set[str]) -> list[dict]:
+    """Each change a human accepts or rejects on its own: one cantonal row, or one rule row. Every item carries
+    its source: the table row and the source that row cites, or the passages of the documents (page, quote)."""
+    titles = {source["id"]: source for source in [*before["sources"], *after["sources"]]}
+
+    def source(doc_id: str | None) -> dict:
+        found = titles.get(doc_id or "", {})
+        return {"docId": doc_id, "title": found.get("title"), "url": found.get("url"), "version": found.get("dateVersionRaw")}
+
+    items: list[dict] = []
+    for row in details["permissions"]:
+        perm = after["cantonPermissions"].get(row["key"]) or before["cantonPermissions"][row["key"]]
+        old = before["cantonPermissions"].get(row["key"]) or {}
+        items.append(
+            {
+                "id": f"perm:{row['key']}",
+                "kind": "permission",
+                "key": row["key"],
+                "labelBefore": row["labelBefore"],
+                "labelAfter": row["labelAfter"],
+                "minAgeBefore": old.get("minAge"),
+                "minAgeAfter": perm.get("minAge") if row["after"] is not None else None,
+                "sourceIds": ["T01"],
+                "source": {
+                    **source("T01"),
+                    "row": (perm.get("provenance") or {}).get("row"),
+                    "rowSources": [source(doc_id) for doc_id in perm.get("sourceIds") or []],
+                    "rowDate": (perm.get("sourceDate") or {}).get("raw"),
+                },
+            }
+        )
+    by_rule = {change["ruleId"]: change for change in checked}
+    for entry in details["rules"]:
+        rule_id = entry["ruleId"]
+        change = by_rule.get(rule_id) or {}
+        quotes_after = agent_llm._quotes(entry["after"]) if entry["after"] else []
+        quotes_before = agent_llm._quotes(entry["before"]) if entry["before"] else []
+        docs = sorted({q["docId"] for q in [*quotes_after, *quotes_before] if q["docId"]})
+        items.append(
+            {
+                "id": f"rule:{rule_id}",
+                "kind": "rule",
+                "ruleId": rule_id,
+                "action": _rule_action(entry),
+                "reason": change.get("reason") or {"de": "", "fr": ""},
+                "quotesBefore": quotes_before,
+                "quotesAfter": quotes_after,
+                "sourceIds": [doc for doc in docs if doc in changed_ids] or docs,
+                "sources": [source(doc) for doc in docs],
+            }
+        )
+    return items
+
+
+def compose(current: dict, candidate: dict, items: list[dict], accepted: set[str], data_dir: Path = DATA_DIR) -> dict:
+    """The current base with only the accepted changes taken from the candidate. A changed source takes its
+    new version (sha256) only when every change it brings is accepted: otherwise the next check shows it again."""
+    kb = copy.deepcopy(current)
+    chosen = [item for item in items if item["id"] in accepted]
+    keys = {item["key"] for item in chosen if item["kind"] == "permission"}
+    for key in keys:
+        new = candidate["cantonPermissions"].get(key)
+        if new is None:
+            kb["cantonPermissions"].pop(key, None)
+        else:
+            kb["cantonPermissions"][key] = copy.deepcopy(new)
+    if keys:
+        order = {conflict["id"]: n for n, conflict in enumerate(candidate["conflicts"])}
+        kept = [conflict for conflict in kb["conflicts"] if conflict.get("key") not in keys]
+        taken = [copy.deepcopy(conflict) for conflict in candidate["conflicts"] if conflict.get("key") in keys]
+        kb["conflicts"] = sorted(kept + taken, key=lambda conflict: order.get(conflict["id"], len(order)))
+    rule_ids = {item["ruleId"] for item in chosen if item["kind"] == "rule"}
+    if rule_ids:
+        new_rules = {rule["id"]: rule for rule in candidate["rules"]}
+        old_ids = {rule["id"] for rule in kb["rules"]}
+        rules = []
+        for rule in kb["rules"]:
+            if rule["id"] not in rule_ids:
+                rules.append(rule)
+            elif rule["id"] in new_rules:
+                rules.append(copy.deepcopy(new_rules[rule["id"]]))
+        rules += [copy.deepcopy(new_rules[rule_id]) for rule_id in sorted(rule_ids - old_ids) if rule_id in new_rules]
+        kb["rules"] = rules
+    pending = {source for item in items if item["id"] not in accepted for source in item["sourceIds"]}
+    known = {source["id"] for source in kb["sources"]}
+    new_sources = {source["id"]: source for source in candidate["sources"]}
+    kb["sources"] = [
+        copy.deepcopy(new_sources[source["id"]]) if source["id"] in new_sources and source["id"] not in pending else source
+        for source in kb["sources"]
+    ] + [copy.deepcopy(source) for source_id, source in new_sources.items() if source_id not in known and source_id not in pending]
+    metadata = data_dir / METADATA_FILE
+    if metadata.exists():
+        kb["sourcesSha256"] = sources_fingerprint([s for s in kb["sources"] if s.get("file") and s.get("sha256")], metadata)
+    return kb
 
 
 def _markdown_changes(changes: list[dict]) -> str:
@@ -481,31 +608,80 @@ def apply(
     proposals_dir: Path = PROPOSALS_DIR,
     decisions_csv: Path = DECISIONS_CSV,
     date: str | None = None,
+    accepted: list[str] | None = None,
+    data_dir: Path = DATA_DIR,
 ) -> str:
-    """A human applies a proposal of the agent (update.apply refuses a safety error or a missing name).
-    Rule rows changed by the proposal are copied to pipeline/proposals/ and approved in decisions.csv with the
-    approver's name, so a full rebuild keeps them."""
+    """A named human applies the changes they accepted (`accepted`: item ids; None = every change). The
+    selection is tested on the reference cases and refused on a safety error. Accepted rule rows are copied to
+    pipeline/proposals/ and approved in decisions.csv with the approver's name, so a full rebuild keeps them;
+    a rejected change is not applied and comes back at the next check while its document is unchanged."""
     if not PROPOSAL_ID.match(proposal_id or ""):
         raise AgentError("unknown proposal id")
     folder = root / proposal_id
     if not (folder / "proposal.json").exists():
         raise AgentError(f"proposal {proposal_id} not found: run the check again")
-    date = date or dt.date.today().isoformat()
-    version = update.apply(folder, approved_by, target=knowledge, date=date)
+    by = (approved_by or "").strip()
+    if not by:
+        raise AgentError("apply needs the name of the person who approves")
     proposal = json.loads((folder / "proposal.json").read_text(encoding="utf-8"))
-    changed = {item["ruleId"]: item["after"] is not None for item in proposal["diff"]}
-    rows = folder / "rows" / "proposals"
-    if changed and rows.exists():
-        for path in rows.glob("*.jsonl"):
-            shutil.copy(path, proposals_dir / path.name)
-        _approve(decisions_csv, changed, approved_by.strip(), date, proposal_id)
-        kb = _load(knowledge)
-        for rule in kb["rules"]:
-            if changed.get(rule["id"]):
-                rule.update(reviewStatus="approved", reviewedBy=approved_by.strip(), reviewedAt=date)
-        from .build import serialise
+    if proposal["status"] != "proposed":
+        raise AgentError(f"proposal {proposal_id} is {proposal['status']}, not proposed")
+    items = proposal.get("items") or []
+    ids = [item["id"] for item in items]
+    chosen = set(ids) if accepted is None else {item_id for item_id in accepted if item_id in ids}
+    if not chosen:
+        raise AgentError("accept at least one change")
+    current = _load(knowledge)
+    if current["knowledgeVersion"] != proposal.get("baseVersion", current["knowledgeVersion"]):
+        raise AgentError("the knowledge base changed since the check: run the check again")
+    candidate = _load(folder / "candidate" / "knowledge.json")
+    kb = compose(current, candidate, items, chosen, data_dir)
 
-        knowledge.write_text(serialise(kb), encoding="utf-8")
+    if chosen == set(ids):
+        tests = proposal["testsAfter"]
+    elif proposal.get("runEval", True):
+        selection = folder / "selection.json"
+        selection.write_text(json.dumps(kb, ensure_ascii=False), encoding="utf-8")
+        tests = update._eval(selection, folder / "eval-selection")
+    else:
+        tests = {"passed": 0, "total": 0, "safetyErrors": 0, "safetyDetails": []}
+    if tests["safetyErrors"] > 0:
+        raise AgentError(f"the accepted changes give {tests['safetyErrors']} safety error(s): refused")
+
+    date = date or dt.date.today().isoformat()
+    version = update._next_version(current["knowledgeVersion"], date)
+    taken = [item for item in items if item["id"] in chosen]
+    rows = [item["key"] for item in taken if item["kind"] == "permission"]
+    rules = [item["ruleId"] for item in taken if item["kind"] == "rule"]
+    rejected = len(items) - len(taken)
+    docs = ", ".join(sorted({source for item in taken for source in item["sourceIds"]})) or "-"
+    shown = ", ".join([*rows, *rules][:6]) + (" ..." if len(rows) + len(rules) > 6 else "")
+    # a fixed DE/FR template written by the code (D31), never by the model
+    summary = {
+        "de": f"Quellenänderung übernommen ({docs}): {len(rows)} Tabellenzeile(n) und {len(rules)} Regel(n) ({shown})"
+        + (f"; {rejected} Änderung(en) abgelehnt." if rejected else "."),
+        "fr": f"Changement de source appliqué ({docs}) : {len(rows)} ligne(s) du tableau et {len(rules)} règle(s) ({shown})"
+        + (f" ; {rejected} changement(s) refusé(s)." if rejected else "."),
+    }
+    for rule in kb["rules"]:
+        if rule["id"] in rules:
+            rule.update(reviewStatus="approved", reviewedBy=by, reviewedAt=date)
+    kb["knowledgeVersion"] = version
+    kb["changeLog"] = [
+        *current["changeLog"],
+        {"version": version, "date": date, "summary": summary, "ruleIdsChanged": rules, "approvedBy": by,
+         "testsPassed": tests["passed"], "testsTotal": tests["total"]},
+    ]
+    from .build import serialise
+
+    knowledge.write_text(serialise(kb), encoding="utf-8")
+    checked = [change for change in (proposal.get("agent") or {}).get("checked") or [] if change["ruleId"] in rules]
+    if checked:
+        agent_llm.write_rows(proposals_dir, checked)
+        alive = {rule["id"] for rule in kb["rules"]}
+        _approve(decisions_csv, {rule_id: rule_id in alive for rule_id in rules}, by, date, proposal_id)
+    proposal.update(status="approved", approvedBy=by, accepted=sorted(chosen), rejected=sorted(set(ids) - chosen), testsApplied=tests)
+    (folder / "proposal.json").write_text(json.dumps(proposal, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return version
 
 
@@ -587,7 +763,10 @@ def make_server(
                 if self.path == "/check":
                     return self._send(200, check(data_dir, knowledge, root, snapshot, run_eval, ask=ask))
                 if self.path == "/apply":
-                    version = apply(str(body.get("id", "")), str(body.get("by", "")), root, knowledge)
+                    accepted = body.get("accepted")
+                    if accepted is not None and not (isinstance(accepted, list) and all(isinstance(a, str) for a in accepted)):
+                        return self._send(400, {"error": "accepted must be a list of change ids"})
+                    version = apply(str(body.get("id", "")), str(body.get("by", "")), root, knowledge, accepted=accepted, data_dir=data_dir)
                     return self._send(200, {"version": version})
                 return self._send(404, {"error": "not found"})
             except update.UpdateError as error:

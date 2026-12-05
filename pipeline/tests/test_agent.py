@@ -134,8 +134,11 @@ def run_check(env, ask=no_model, **kwargs):
     )
 
 
-def run_apply(env, proposal_id, by):
-    return agent.apply(proposal_id, by, env["root"], env["knowledge"], env["proposals_dir"], env["decisions_csv"], date="2026-12-05")
+def run_apply(env, proposal_id, by, accepted=None):
+    return agent.apply(
+        proposal_id, by, env["root"], env["knowledge"], env["proposals_dir"], env["decisions_csv"], date="2026-12-05",
+        accepted=accepted, data_dir=env["data_dir"],
+    )
 
 
 def test_unchanged_files_do_nothing(env):
@@ -265,6 +268,35 @@ def test_a_changed_pdf_is_read_by_the_model_and_a_named_human_applies_the_new_ru
     rows = proposals.apply_decisions(proposals.load_proposals(env["proposals_dir"]), proposals.load_decisions(env["decisions_csv"]))
     assert next(r for r in rows if r["id"] == DT)["reviewStatus"] == "approved"  # a full rebuild keeps it
     assert run_check(env, ask=Model())["verdict"] == "unchanged"  # the base now records the new plan; no model call
+
+
+def test_two_changed_documents_give_two_changes_a_human_accepts_one_and_rejects_the_other(env, tmp_path):
+    replace_line(env["data_dir"] / PLAN, 6, OLD_DT, NEW_DT)
+    shutil.copy(edited_table(tmp_path), env["data_dir"] / CANTONAL_TABLE.name)
+    result = run_check(env, ask=Model(answer_dt(dt_booster(env["knowledge"], 5, NEW_DT))))
+    assert result["verdict"] == "proposal", result["issues"]
+    items = {item["id"]: item for item in result["proposal"]["items"]}
+    assert set(items) == {"perm:NE|pneumococcal", f"rule:{DT}"}
+    # every change carries its source: the table row and what it cites, or the passage of the new document
+    perm, rule = items["perm:NE|pneumococcal"], items[f"rule:{DT}"]
+    assert perm["source"]["docId"] == "T01" and perm["source"]["row"] and perm["sourceIds"] == ["T01"]
+    assert rule["sourceIds"] == ["D01"] and {"docId": "D01", "page": 7, "quote": NEW_DT} in rule["quotesAfter"]
+    assert rule["sources"][0]["title"] == "Schweizerischer Impfplan 2026"
+
+    with pytest.raises(agent.update.UpdateError, match="at least one"):
+        run_apply(env, "2026-12-05-agent", "Anis", accepted=[])
+    run_apply(env, "2026-12-05-agent", "Anis", accepted=[f"rule:{DT}"])
+    applied = json.loads(env["knowledge"].read_text(encoding="utf-8"))
+    assert next(r for r in applied["rules"] if r["id"] == DT)["params"]["modifiers"][0]["years"] == 5
+    assert applied["cantonPermissions"]["NE|pneumococcal"]["code"] == "N"  # rejected: unchanged
+    assert "1 changement(s) refusé(s)" in applied["changeLog"][-1]["summary"]["fr"]
+
+    # the plan is now recorded; the table is not, so its rejected row comes back alone at the next check
+    again = run_check(env, ask=Model())
+    status = {item["sourceId"]: item["status"] for item in again["files"] if item["sourceId"]}
+    assert status["D01"] == "unchanged" and status["T01"] == "modified"
+    assert again["proposal"], (again["verdict"], again["issues"][:3], again["changes"])
+    assert [item["id"] for item in again["proposal"]["items"]] == ["perm:NE|pneumococcal"]
 
 
 @pytest.mark.parametrize(

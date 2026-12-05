@@ -8,6 +8,8 @@ import {
   type AgentCheck,
   type AgentFile,
   type AgentProposal,
+  type PermissionItem,
+  type RuleItem,
   type AgentScan,
 } from "@/components/kbagent/KbAgentPanel";
 import { translate } from "@/i18n/ui";
@@ -46,6 +48,32 @@ const base: AgentCheck = {
   seconds: 0.1,
 };
 const green = { passed: 16, total: 16, safetyErrors: 0, safetyDetails: [] };
+const pharmaSuisse = {
+  docId: "D04",
+  title: "Erlaubte Impfungen in der Apotheke nach Kantonen",
+  url: "https://pharmasuisse.org/list.pdf",
+  version: "Stand 11.11.2026",
+};
+const nePneumo: PermissionItem = {
+  id: "perm:NE|pneumococcal",
+  kind: "permission",
+  key: "NE|pneumococcal",
+  labelBefore: "Not in cantonal list",
+  labelAfter: "Allowed",
+  minAgeBefore: null,
+  minAgeAfter: "16",
+  sourceIds: ["T01"],
+  tests: green,
+  source: {
+    docId: "T01",
+    title: "Cantonal table: vaccinations allowed in pharmacies",
+    url: null,
+    version: "Freeze date 02.12.2026",
+    row: 103,
+    rowSources: [pharmaSuisse],
+    rowDate: "11.11.2026",
+  },
+};
 const proposal: AgentProposal = {
   id: "2026-12-05-agent",
   permissions: [
@@ -56,6 +84,7 @@ const proposal: AgentProposal = {
   rules: [],
   testsBefore: green,
   testsAfter: green,
+  items: [nePneumo],
 };
 
 type Call = { url: string; body: unknown };
@@ -215,45 +244,55 @@ describe("knowledge-base agent page", () => {
     expect(within(card).getByText(translate("de", "kbAgent.perm.notListed"))).toHaveClass(
       "line-through",
     );
-    expect(within(card).getByText(translate("de", "kbAgent.perm.allowed"))).toBeInTheDocument();
+    expect(card).toHaveTextContent(translate("de", "kbAgent.perm.allowed"));
+    // its source: the table row and what that row cites
+    const source = within(card).getByTestId("kb-item-source");
+    expect(source).toHaveTextContent(translate("de", "kbAgent.tableRow", { row: 103 }));
+    expect(within(source).getByRole("link", { name: /Erlaubte Impfungen/ })).toHaveAttribute(
+      "href",
+      "https://pharmasuisse.org/list.pdf",
+    );
+    expect(card).toHaveTextContent(translate("de", "kbAgent.itemTests", { passed: 16, total: 16 }));
     expect(heading("de", "kbAgent.signature")).toBeInTheDocument();
     expect(screen.getByText(translate("de", "kbAgent.signatureNote"))).toBeInTheDocument();
-    const apply = screen.getByRole("button", { name: translate("de", "kbAgent.apply") });
-    expect(apply).toBeDisabled();
+    const apply = () => screen.getByRole("button", { name: /Angenommene Änderungen übernehmen/ });
     fireEvent.change(screen.getByLabelText(translate("de", "kbAgent.approver")), {
       target: { value: "  Anis " },
     });
-    expect(apply).toBeEnabled();
-    fireEvent.click(apply);
+    expect(apply()).toBeDisabled(); // no decision yet
+    fireEvent.click(within(card).getByRole("button", { name: translate("de", "kbAgent.accept") }));
+    expect(apply()).toBeEnabled();
+    fireEvent.click(apply());
     expect(await screen.findByRole("status")).toHaveTextContent(translate("de", "kbAgent.applied"));
     expect(calls.find((c) => c.url.endsWith("/apply"))?.body).toEqual({
       id: "2026-12-05-agent",
       by: "Anis",
+      accepted: ["perm:NE|pneumococcal"],
     });
   });
 
-  it("a proposal with a safety error cannot be applied, even signed", async () => {
-    const unsafe = {
-      ...proposal,
-      testsAfter: {
-        passed: 15,
-        total: 16,
-        safetyErrors: 1,
-        safetyDetails: [
-          "04-b2-ne-67 pneumococcal permission: expected doctor_needed, got pharmacy_may_vaccinate",
-        ],
-      },
-    };
-    const { fetchImpl } = agentReplying({ ...base, verdict: "proposal", proposal: unsafe });
+  it("a change with a safety error cannot be accepted, only rejected", async () => {
+    const unsafe = { passed: 15, total: 16, safetyErrors: 1, safetyDetails: ["04-b2-ne-67"] };
+    const { fetchImpl } = agentReplying({
+      ...base,
+      verdict: "proposal",
+      proposal: { ...proposal, items: [{ ...nePneumo, tests: unsafe }] },
+    });
     show(fetchImpl);
     await check("fr");
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      translate("fr", "kbAgent.safety", { n: 1 }),
-    );
+    const card = await screen.findByTestId("kb-suggestion");
+    expect(card).toHaveTextContent(translate("fr", "kbAgent.itemBlocked", { n: 1 }));
+    expect(
+      within(card).getByRole("button", { name: translate("fr", "kbAgent.accept") }),
+    ).toBeDisabled();
+    fireEvent.click(within(card).getByRole("button", { name: translate("fr", "kbAgent.reject") }));
     fireEvent.change(screen.getByLabelText(translate("fr", "kbAgent.approver")), {
       target: { value: "Anis" },
     });
-    expect(screen.getByRole("button", { name: translate("fr", "kbAgent.apply") })).toBeDisabled();
+    expect(screen.getByText(translate("fr", "kbAgent.noneAccepted"))).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Appliquer les changements acceptés/ }),
+    ).toBeDisabled();
   });
 
   it("shows the agent's refusal as an error", async () => {
@@ -266,7 +305,8 @@ describe("knowledge-base agent page", () => {
     fireEvent.change(await screen.findByLabelText(translate("de", "kbAgent.approver")), {
       target: { value: "Anis" },
     });
-    fireEvent.click(screen.getByRole("button", { name: translate("de", "kbAgent.apply") }));
+    fireEvent.click(screen.getByRole("button", { name: translate("de", "kbAgent.accept") }));
+    fireEvent.click(screen.getByRole("button", { name: /Angenommene Änderungen übernehmen/ }));
     await waitFor(() =>
       expect(screen.getByRole("alert")).toHaveTextContent("is approved, not proposed"),
     );
@@ -298,11 +338,36 @@ describe("knowledge-base agent page", () => {
       accepted: false,
       messages: ["[quote] quote not found verbatim on D01 p22"],
     };
+    const dtRule: RuleItem = {
+      id: "rule:DTP.BOOST.AGE_AT_DOSE",
+      kind: "rule",
+      ruleId: "DTP.BOOST.AGE_AT_DOSE",
+      action: "modify",
+      reason: modified.reason,
+      quotesBefore: modified.quotesBefore ?? [],
+      quotesAfter: modified.quotesAfter ?? [],
+      sourceIds: ["D01"],
+      tests: green,
+      sources: [
+        {
+          docId: "D01",
+          title: "Schweizerischer Impfplan 2026",
+          url: "https://www.bag.admin.ch/plan.pdf",
+          version: "Stand Februar 2026",
+        },
+      ],
+    };
     const read: AgentCheck = {
       ...base,
       verdict: "proposal",
       files: [{ ...plan, status: "modified" }, bulletin, table],
-      proposal: { ...proposal, permissions: [], conflictsRemoved: [], rules: [modified.ruleId] },
+      proposal: {
+        ...proposal,
+        permissions: [],
+        conflictsRemoved: [],
+        rules: [modified.ruleId],
+        items: [dtRule],
+      },
       changedPages: { D01: [7] },
       changes: [
         modified,
@@ -335,7 +400,6 @@ describe("knowledge-base agent page", () => {
         expect(card).toHaveTextContent(translate(lang, "vaccine.dtp_booster"));
         expect(card).not.toHaveTextContent("DTP.BOOST.AGE_AT_DOSE");
         expect(card).toHaveTextContent(translate(lang, "kbAgent.action.modify"));
-        expect(card).toHaveTextContent(translate(lang, "kbAgent.change.accepted"));
         expect(card).toHaveTextContent((modified.reason as { de: string; fr: string })[lang]);
         expect(card).not.toHaveTextContent("modifiers"); // no parameter table: the quotes show the change
         expect(within(card).getByText(oldQuote)).toHaveClass("line-through");
@@ -351,12 +415,51 @@ describe("knowledge-base agent page", () => {
         expect(screen.queryByText(/quote not found/)).toBeNull();
         expect(screen.getByText(translate(lang, "kbAgent.change.rejected"))).toBeInTheDocument();
 
+        // its source: the document, its version and the page of the new passage
+        const source = within(card).getByTestId("kb-item-source");
+        expect(source).toHaveTextContent("Schweizerischer Impfplan 2026 (Stand Februar 2026)");
+        expect(source).toHaveTextContent(translate(lang, "kbAgent.pagesShort", { pages: "15, 7" }));
+
         expect(heading(lang, "kbAgent.signature")).toBeInTheDocument();
-        expect(
-          screen.getByRole("button", { name: translate(lang, "kbAgent.apply") }),
-        ).toBeDisabled();
+        expect(screen.getByTestId("kb-decisions")).toHaveTextContent(
+          translate(lang, "kbAgent.decisionCount", { accepted: 0, rejected: 0, open: 1 }),
+        );
       },
     );
+
+    it("two changes from two documents: accept one, reject the other, only the accepted one is sent", async () => {
+      const { fetchImpl, calls } = agentReplying({
+        ...read,
+        files: [{ ...plan, status: "modified" }, bulletin, { ...table, status: "modified" }],
+        proposal: { ...read.proposal!, items: [nePneumo, dtRule] },
+      });
+      show(fetchImpl);
+      await check("fr");
+      const [tableCard, ruleCard] = await screen.findAllByTestId("kb-suggestion");
+      fireEvent.click(
+        within(ruleCard!).getByRole("button", { name: translate("fr", "kbAgent.accept") }),
+      );
+      fireEvent.change(screen.getByLabelText(translate("fr", "kbAgent.approver")), {
+        target: { value: "Anis" },
+      });
+      const apply = () =>
+        screen.getByRole("button", { name: /Appliquer les changements acceptés/ });
+      expect(apply()).toBeDisabled(); // the table row is not decided yet
+      fireEvent.click(
+        within(tableCard!).getByRole("button", { name: translate("fr", "kbAgent.reject") }),
+      );
+      expect(screen.getByTestId("kb-decisions")).toHaveTextContent(
+        translate("fr", "kbAgent.decisionCount", { accepted: 1, rejected: 1, open: 0 }),
+      );
+      expect(screen.getByText(translate("fr", "kbAgent.rejectedNote"))).toBeInTheDocument();
+      fireEvent.click(apply());
+      await screen.findByRole("status");
+      expect(calls.find((c) => c.url.endsWith("/apply"))?.body).toEqual({
+        id: "2026-12-05-agent",
+        by: "Anis",
+        accepted: ["rule:DTP.BOOST.AGE_AT_DOSE"],
+      });
+    });
 
     it("for a document that is not a source, shows only the passages found on its pages", async () => {
       const { fetchImpl } = agentReplying({

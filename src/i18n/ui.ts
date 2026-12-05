@@ -401,6 +401,7 @@ const base = {
   "v3.short.pneumococcal": { de: "Pneumokokken", fr: "Pneumocoques" },
   "v3.short.meningococcal": { de: "Meningokokken", fr: "Méningocoques" },
   "v3.short.rsv": { de: "RSV", fr: "VRS" },
+  "v3.openPdf": { de: "PDF öffnen", fr: "Ouvrir le PDF" },
   "v3.corrected": { de: "korrigiert", fr: "corrigé" },
   "v3.exampleFill": { de: "Beispiel", fr: "Exemple" },
   "v3.addressAsWritten": { de: "Adresse, wie geschrieben", fr: "Adresse, telle qu'écrite" },

@@ -11,6 +11,7 @@ import {
   type ConsultationResult,
   type FollowUpQuestion,
   type PatientInput,
+  type VaccineId,
 } from "@/lib/contracts";
 import {
   applyAnswer,
@@ -19,7 +20,6 @@ import {
   getDemoBooklets,
   getFollowUpQuestions,
   getKnowledgeBase,
-  isKnowledgeLoaded,
   loadKnowledge,
   newPatientInput,
   parseQuestion,
@@ -32,6 +32,13 @@ import { PatientForm } from "./PatientForm";
 import { ScanZone } from "./ScanZone";
 
 const READ_TIMEOUT_MS = 20_000;
+
+/** The vaccines of the patient sheet: those the pharmacist asked about, and those with a dose due or planned. */
+function sheetSelection(result: ConsultationResult): VaccineId[] {
+  if (result.refusal) return [];
+  const due = defaultSelectedVaccines(result);
+  return VACCINE_IDS.filter((vaccine) => result.input.requestedVaccines.includes(vaccine) || due.includes(vaccine));
+}
 
 /** Appends the questions not yet in the list and refreshes the ones already there (their "why asked"
  * text depends on the current input). The order of first appearance is kept, so rows never jump. */
@@ -62,7 +69,9 @@ export function NewPatientPage() {
     lang, pharmacyCanton, setPharmacyCanton, patientInput, setPatientInput, result, setResult, bookletReview, setBookletReview,
     followUpQuestions, setFollowUpQuestions, setSelectedVaccines, identity, setIdentity, answers, setAnswers,
   } = useAppState();
-  const [ready, setReady] = useState(isKnowledgeLoaded());
+  // False on the first render, on the server and in the browser alike (no hydration mismatch);
+  // it turns true once the knowledge base is there.
+  const [ready, setReady] = useState(false);
   const [editing, setEditing] = useState(false);
   const [failed, setFailed] = useState(false);
   const [scan, setScan] = useState<"idle" | "reading" | "failed">("idle");
@@ -130,6 +139,7 @@ export function NewPatientPage() {
       const recomputed = reevaluateInput(next, review);
       setPatientInput(next);
       setResult(recomputed);
+      setSelectedVaccines(sheetSelection(recomputed));
       setFailed(false);
     } catch {
       setFailed(true);
@@ -146,7 +156,7 @@ export function NewPatientPage() {
   function show(computed: ConsultationResult, used: PatientInput) {
     setPatientInput(used);
     setResult(computed);
-    setSelectedVaccines(defaultSelectedVaccines(computed));
+    setSelectedVaccines(sheetSelection(computed));
     setFollowUpQuestions(mergeQuestions(mergeQuestions(followUpQuestions, asked), computed.followUps));
     setEditing(false);
     setFailed(false);
@@ -231,6 +241,7 @@ export function NewPatientPage() {
         questions={visibleQuestions(followUpQuestions, result.followUps, answers)}
         answers={answers}
         exampleVaccines={exampleVaccines}
+        canExplain={sheetSelection(result).length > 0}
         onEdit={() => setEditing(true)}
       />
     );

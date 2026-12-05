@@ -14,7 +14,7 @@ import { HomePage } from "@/routes/index";
  * facade for the input the screen produced; the only literals are dates written in CASE.md.
  */
 
-interface Memory { input: PatientInput | null; result: ConsultationResult | null; review: BookletReview | null; identity: PatientIdentity }
+interface Memory { input: PatientInput | null; result: ConsultationResult | null; review: BookletReview | null; identity: PatientIdentity; sheet: VaccineId[] }
 
 function Shell() {
   const state = useAppState();
@@ -24,7 +24,7 @@ function Shell() {
       <button type="button" onClick={() => state.setLang("fr")}>to-fr</button>
       <button type="button" onClick={() => state.setPharmacyCanton("ZH")}>to-zh</button>
       <button type="button" onClick={() => state.resetAll()}>reset</button>
-      <output aria-label="memory">{JSON.stringify({ input: state.patientInput, result: state.result, review: state.bookletReview, identity: state.identity })}</output>
+      <output aria-label="memory">{JSON.stringify({ input: state.patientInput, result: state.result, review: state.bookletReview, identity: state.identity, sheet: state.selectedVaccines })}</output>
       <Outlet />
     </>
   );
@@ -171,6 +171,23 @@ describe("V3 form, then the answer (questions of case 1)", () => {
     await fillForm("fr", 67, []);
     const expected = facade.evaluateConsultation(memory().input!);
     expect(all("[data-row]").map((row) => row.dataset["row"])).toEqual(expected.verdicts.map((verdict) => verdict.vaccine));
+  });
+
+  it("offers the patient sheet for the vaccines asked about, even while their status is still open", async () => {
+    await openHome("fr", "ZH");
+    await fillForm("fr", 55, ["influenza", "zoster"], "unknown");
+    const result = memory().result!;
+    expect(memory().sheet).toEqual(["influenza", "zoster"]);
+    expect(screen.getByRole("link", { name: translate("fr", "result.explain") })).toBeTruthy();
+    // The other vaccines enter the sheet only with a dose due or planned, as the facade says.
+    fireEvent.click(screen.getByRole("button", { name: translate("fr", "common.edit") }));
+    for (const vaccine of ["influenza", "zoster"] as const) fireEvent.click(screen.getByRole("button", { name: translate("fr", `v3.short.${vaccine}`) }));
+    fireEvent.click(screen.getByRole("button", { name: translate("fr", "v3.showAnswer") }));
+    await waitFor(() => expect(memory().result!.input.requestedVaccines).toEqual([]));
+    const dueOrPlanned = memory().result!.verdicts.filter((verdict) => ["due", "booster_due", "catch_up_needed", "not_yet_due"].includes(verdict.status)).map((verdict) => verdict.vaccine);
+    expect(memory().sheet).toEqual(dueOrPlanned);
+    expect(screen.queryByRole("link", { name: translate("fr", "result.explain") }) !== null).toBe(dueOrPlanned.length > 0);
+    expect(result.input.requestedVaccines).toEqual(["influenza", "zoster"]);
   });
 
   it("keeps the optional identity on the screen only (not in the engine input, the URL or storage)", async () => {

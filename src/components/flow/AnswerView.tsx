@@ -22,11 +22,13 @@ interface Props {
   questions: FollowUpQuestion[];
   answers: RecordedAnswers;
   exampleVaccines: VaccineId[];
+  /** False when the patient sheet would be empty: the link is then not shown. */
+  canExplain: boolean;
   onEdit: () => void;
 }
 
 /** The answer: patient box and contents on the left, the engine's result on the right. Renders, never decides. */
-export function AnswerView({ result, review, identity, questions, answers, exampleVaccines, onEdit }: Props) {
+export function AnswerView({ result, review, identity, questions, answers, exampleVaccines, canExplain, onEdit }: Props) {
   const t = useT();
   const { lang } = useAppState();
   const [openRow, setOpenRow] = useState<VaccineId | null>(null);
@@ -72,9 +74,11 @@ export function AnswerView({ result, review, identity, questions, answers, examp
               {result.generalWarnings.map((warning, i) => <p key={i}>{render(warning, lang)}</p>)}
             </div>
           )}
-          <div className="mt-4 flex gap-[10px]">
-            <Link to="/explain" className={primaryBtn}>{t("result.explain")}</Link>
-          </div>
+          {canExplain && (
+            <div className="mt-4 flex gap-[10px]">
+              <Link to="/explain" className={primaryBtn}>{t("result.explain")}</Link>
+            </div>
+          )}
         </div>
         <ChatLauncher />
       </div>

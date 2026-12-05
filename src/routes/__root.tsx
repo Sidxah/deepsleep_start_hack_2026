@@ -125,7 +125,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-  const patientView = useRouterState({ select: (s) => s.location.pathname === "/explain" || s.location.pathname.startsWith("/info/") });
+  const patientView = useRouterState({ select: (s) => s.location.pathname === "/explain" || s.location.pathname.startsWith("/info/") || s.location.pathname.startsWith("/sheet/") });
 
   return (
     <QueryClientProvider client={queryClient}>

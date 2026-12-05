@@ -1,0 +1,166 @@
+{
+  "id": "05-b4-vs-45-dt-tbe",
+  "title": "CASE test 5, booklet B4: dTpa-IPV 14.09.2006 at 25 -> +20 y = 14.09.2026, booster due (D01 p14; D02 p4); VS Allowed (Rules 190). FSME 2 doses (02.04 and 04.05.2020), dose 3 at 6-12 months missing -> catch-up needed (D01 p22). Not in expect: how to catch up (TO VERIFY), entry B4-13.",
+  "today": "2026-12-05",
+  "input": {
+    "referenceDate": "2026-12-05",
+    "ageYears": null,
+    "birthDate": "1981-01-23",
+    "pharmacyCanton": "VS",
+    "residenceCanton": "VS",
+    "situations": {},
+    "clinical": {},
+    "pregnancyWeek": null,
+    "expectedDueDate": null,
+    "indication": "routine",
+    "hasVaccinationRecord": "yes",
+    "history": [
+      {
+        "id": "H-12",
+        "antigens": [
+          "diphtheria",
+          "tetanus",
+          "pertussis"
+        ],
+        "vaccine": "dtp_booster",
+        "productClass": null,
+        "date": "1981-04-03",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": null,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      },
+      {
+        "id": "H-13",
+        "antigens": [
+          "diphtheria",
+          "tetanus",
+          "pertussis"
+        ],
+        "vaccine": "dtp_booster",
+        "productClass": null,
+        "date": "1981-06-08",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": null,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      },
+      {
+        "id": "H-14",
+        "antigens": [
+          "diphtheria",
+          "tetanus",
+          "pertussis"
+        ],
+        "vaccine": "dtp_booster",
+        "productClass": null,
+        "date": "1981-08-10",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": null,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      },
+      {
+        "id": "H-15",
+        "antigens": [
+          "diphtheria",
+          "tetanus",
+          "pertussis",
+          "polio"
+        ],
+        "vaccine": "dtp_booster",
+        "productClass": "dTpa-IPV",
+        "date": "2006-09-14",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": null,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      },
+      {
+        "id": "H-16",
+        "antigens": [
+          "tbe"
+        ],
+        "vaccine": "tbe",
+        "productClass": null,
+        "date": "2020-04-02",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": null,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      },
+      {
+        "id": "H-17",
+        "antigens": [
+          "tbe"
+        ],
+        "vaccine": "tbe",
+        "productClass": null,
+        "date": "2020-05-04",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": null,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      }
+    ],
+    "requestedVaccines": [
+      "dtp_booster",
+      "tbe"
+    ],
+    "fromBookletId": null
+  },
+  "sourcesOfTruth": [
+    {
+      "doc": "D01",
+      "page": 14,
+      "quote": "von 20 Jahren im Alter von 25–64 Jahren"
+    },
+    {
+      "doc": "D02",
+      "page": 4,
+      "quote": "1 Dosis alle 20 Jahre (nach letzter Dosis)"
+    },
+    {
+      "doc": "D01",
+      "page": 22,
+      "quote": "3 Dosen zu den Zeitpunkten 0, 1 und 6 – 12 Monate"
+    },
+    {
+      "doc": "T01",
+      "page": null,
+      "quote": "Rules row 190"
+    }
+  ],
+  "expect": {
+    "cards": {
+      "dtp_booster": {
+        "status": "booster_due",
+        "nextDoseDate": "2026-09-14",
+        "permission": "pharmacy_may_vaccinate"
+      },
+      "tbe": {
+        "status": "catch_up_needed"
+      }
+    },
+    "refusal": false,
+    "followUpsInclude": []
+  }
+}

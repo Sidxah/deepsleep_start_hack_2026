@@ -1,0 +1,47 @@
+{
+  "id": "01c-gsk-q1-zh-immunodeficiency-55",
+  "title": "GSK Q1 with immunodeficiency: zoster recommended from 50 (D01 p24), medical order (D03 p3) and ZH excludes immunodeficiency (Cantons row 27). Exact permission value TO VERIFY: only 'restrictive' is expected.",
+  "today": "2026-12-05",
+  "input": {
+    "referenceDate": "2026-12-05",
+    "ageYears": 55,
+    "birthDate": null,
+    "pharmacyCanton": "ZH",
+    "residenceCanton": "ZH",
+    "situations": {
+      "immunodeficiency": "yes"
+    },
+    "clinical": {},
+    "pregnancyWeek": null,
+    "expectedDueDate": null,
+    "indication": "routine",
+    "hasVaccinationRecord": "yes",
+    "history": [],
+    "requestedVaccines": [
+      "zoster"
+    ],
+    "fromBookletId": null
+  },
+  "sourcesOfTruth": [
+    {
+      "doc": "D01",
+      "page": 24,
+      "quote": "Personen im Alter von ≥ 50 Jahren mit einer aktuellen oder zukünftigen (insbesondere zellulären) Immunschwäche"
+    },
+    {
+      "doc": "D03",
+      "page": 3,
+      "quote": "Versicherte mit Immunschwäche"
+    }
+  ],
+  "expect": {
+    "cards": {
+      "zoster": {
+        "status": "due",
+        "restrictive": true
+      }
+    },
+    "refusal": false,
+    "followUpsInclude": []
+  }
+}

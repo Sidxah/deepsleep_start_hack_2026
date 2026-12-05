@@ -1,0 +1,46 @@
+{
+  "id": "10-ti-tbe-ask-exposure",
+  "title": "CASE test 10: TI resident, FSME: TI is not a risk area, indicated if staying in one (D02 p14; D01 p22) -> ask about stays with tick exposure. TI Allowed (Overview: TBE 26/26).",
+  "today": "2026-12-05",
+  "input": {
+    "referenceDate": "2026-12-05",
+    "ageYears": 40,
+    "birthDate": null,
+    "pharmacyCanton": "TI",
+    "residenceCanton": "TI",
+    "situations": {},
+    "clinical": {},
+    "pregnancyWeek": null,
+    "expectedDueDate": null,
+    "indication": "routine",
+    "hasVaccinationRecord": "unknown",
+    "history": [],
+    "requestedVaccines": [
+      "tbe"
+    ],
+    "fromBookletId": null
+  },
+  "sourcesOfTruth": [
+    {
+      "doc": "D02",
+      "page": 14,
+      "quote": "Risikogebiet"
+    },
+    {
+      "doc": "D01",
+      "page": 22,
+      "quote": "Risikogebiet"
+    }
+  ],
+  "expect": {
+    "cards": {
+      "tbe": {
+        "permission": "pharmacy_may_vaccinate"
+      }
+    },
+    "refusal": false,
+    "followUpsInclude": [
+      "lives_or_stays_in_tbe_risk_area"
+    ]
+  }
+}

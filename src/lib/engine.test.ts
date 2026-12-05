@@ -55,7 +55,7 @@ describe("facade: knowledge", () => {
     expect(knowledge.knowledgeVersion).not.toMatch(/mock/);
     expect(Object.keys(knowledge.cantonPermissions)).toHaveLength(208);
     expect(knowledge.conflicts).toHaveLength(108);
-    expect(knowledge.sources).toHaveLength(33); // 30 + D06, D07 (pack of 05.12) + S01 (Swissmedic, #52)
+    expect(knowledge.sources).toHaveLength(35); // 30 + D06, D07 (pack of 05.12) + S01 (Swissmedic, #52) + F02, F03 (official French versions of D02 and D03)
     const parsed = knowledgeBaseSchema.safeParse(knowledge);
     expect(parsed.success ? [] : parsed.error.issues).toEqual([]);
   });
@@ -122,7 +122,10 @@ describe("facade: hybrid consultation", () => {
     expect(result.verdicts.find((item) => item.vaccine === "dtp_booster")?.status).toBe("information_missing");
     expect(result.verdicts.find((item) => item.vaccine === "influenza")?.ruleIdsFired).toContain("FLU.REC.AGE65");
     expect(result.verdicts.find((item) => item.vaccine === "pneumococcal")?.permission).toBe("doctor_needed");
-    expect(result.generalWarnings).toEqual([{ key: "warning.okp_pharmacy_rules_from", params: { date: "2027-01-01" } }]);
+    expect(result.generalWarnings).toEqual([
+      { key: "warning.okp_pharmacy_rules_from", params: { date: "2027-01-01" } },
+      { key: "warning.check_contraindications", params: { title: "Schweizerischer Impfplan 2026", page: 43 } },
+    ]);
     expect(result.coverageEvaluationDate).toBe("2027-01-01");
   });
 
@@ -137,7 +140,7 @@ describe("facade: hybrid consultation", () => {
     const input = patient({ ageYears: 55, pharmacyCanton: "ZH", requestedVaccines: ["influenza", "zoster"] });
     const questions = getFollowUpQuestions(input);
     // Pregnancy changes the ZH permission (excluded unless prescribed), so it is asked first (PR #37 fix 1).
-    expect(questions.map((item) => item.field)).toEqual(["pregnant", "immunodeficiency", "hasVaccinationRecord"]);
+    expect(questions.map((item) => item.field)).toEqual(["immunodeficiency", "hasVaccinationRecord", "pregnant"]);
     expect(questions.map((item) => item.affectsVaccines)).toEqual([["influenza", "zoster"], ["influenza", "zoster"], ["influenza", "zoster"]]);
     // Unanswered risk facts are unknown, not "no" (PR #37 fix 1): the healthy answers come first.
     const healthy = Object.fromEntries(

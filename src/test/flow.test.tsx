@@ -101,12 +101,16 @@ async function showStatus(lang: MandatoryLang) {
   await waitFor(() => one("[data-answer]"));
 }
 
-function expectSource(block: Element, citation: Citation, lang: MandatoryLang) {
+/** The passage the screen must show for a stored citation: the one the facade gives for the screen language. */
+function expectSource(block: Element, stored: Citation, lang: MandatoryLang) {
+  const { shown: citation, original } = facade.passageFor(stored, lang);
   const shown = text(block);
   expect(shown).toContain(`“${citation.quote}”`);
   expect(shown).toContain(citation.title);
   expect(shown).toContain(citation.version);
   expect(shown).toContain(citation.date ? formatDateCH(citation.date) : translate(lang, "v3.notStated"));
+  // the stored passage stays one click away whenever another text is shown
+  if (original) expect(shown).toContain(translate(lang, "citation.originalText", { lang: stored.quoteLang.toUpperCase() }));
 }
 
 function openSources(block: HTMLElement, lang: MandatoryLang) {
@@ -323,6 +327,31 @@ describe("V3 form, then the answer (questions of case 1)", () => {
     expect(text(one("[data-form] [role=status]"))).toBe("");
   });
 
+  it("a reading that failed shows the failure, never an empty booklet to compute from", async () => {
+    await openHome("fr", "NE", { form: false });
+    const b2 = mockDemoBooklets().find((booklet) => booklet.reading.bookletId === "B2")!;
+    reader.next = { ...b2, entries: [], reading: { ...b2.reading, status: "error", lines: [] } };
+    const input = document.querySelector<HTMLInputElement>(`input[type=file][aria-label="${translate("fr", "v3.scan")}"]`)!;
+    fireEvent.change(input, { target: { files: [new File(["fictional"], "page.jpg", { type: "image/jpeg" })] } });
+    await waitFor(() => expect(screen.getByText(translate("fr", "booklet.failed"))).toBeTruthy());
+    expect(memory().review).toBeNull();
+    expect(document.querySelector("[data-booklet-recap]")).toBeNull();
+  });
+
+  it("booklet without a pharmacy canton: the answer to the canton question reaches the engine", async () => {
+    await openHome("fr", null, { form: false });
+    const b2 = mockDemoBooklets().find((booklet) => booklet.reading.bookletId === "B2")!;
+    reader.next = { ...b2, reading: { ...b2.reading, cantonInferred: null } }; // the real reader infers no canton
+    const input = document.querySelector<HTMLInputElement>(`input[type=file][aria-label="${translate("fr", "v3.scan")}"]`)!;
+    fireEvent.change(input, { target: { files: [new File(["fictional"], "page.jpg", { type: "image/jpeg" })] } });
+    await waitFor(() => one('[data-question="fu.pharmacyCanton"] select'));
+    const select = one('[data-question="fu.pharmacyCanton"] select') as HTMLSelectElement;
+    fireEvent.change(select, { target: { value: "NE" } });
+    confirmAll("fr");
+    await showStatus("fr");
+    expect(memory().input).toMatchObject({ fromBookletId: "B2", pharmacyCanton: "NE" });
+  });
+
   it("shows the patient box and the contents on the left as soon as a booklet is read", async () => {
     await openHome("fr", "NE", { form: false });
     await openBooklet("fr", "B2");
@@ -469,7 +498,7 @@ describe("V3 booklet: read, confirm, status per vaccine", () => {
     verdict.calculation.forEach((step, i) => {
       expect(steps[i]!.dataset["step"]).toBe(String(step.step));
       expect(text(steps[i]!)).toContain(facade.render(step.text, lang));
-      if (step.citation) expect(text(steps[i]!)).toContain(`“${step.citation.quote}”`);
+      if (step.citation) expect(text(steps[i]!)).toContain(`“${facade.passageFor(step.citation, lang).shown.quote}”`);
     });
     const final = verdict.calculation.findIndex((step) => step.isResult);
     expect(final).toBeGreaterThanOrEqual(0);
@@ -495,8 +524,8 @@ describe("V3 booklet: read, confirm, status per vaccine", () => {
       const box = one(`[data-conflict="${item.conflict.id}"]`, row);
       expect(item.conflict.values.length).toBeGreaterThanOrEqual(2);
       for (const side of item.conflict.values) {
-        expect(text(box)).toContain(side.value);
-        if (side.citation) expect(text(box)).toContain(`“${side.citation.quote}”`);
+        expect(text(box)).toContain(facade.tableTextFor(side.value, "fr"));
+        if (side.citation) expect(text(box)).toContain(`“${facade.passageFor(side.citation, "fr").shown.quote}”`);
       }
       expect(text(box)).toContain(facade.render(item.applied, "fr"));
     }

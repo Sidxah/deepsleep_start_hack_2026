@@ -44,6 +44,7 @@ from .models import (
     KnowledgeBase,
     NationalRule,
     PatientExplainer,
+    QuoteVariant,
     Rule,
     Source,
 )
@@ -260,6 +261,92 @@ def check_citation(citation: dict, owner: str, sources: dict[str, dict], evidenc
     return issues
 
 
+def check_downloaded_pdf(source: dict, evidence: Evidence) -> list[Issue]:
+    """A PDF saved by hand has no metadata sheet: its title and version, typed once in
+    pipeline/sources/downloaded.json, must be printed on its first page."""
+    doc_id = _get(source, "id")
+    if _get(source, "origin") != "downloaded" or doc_id not in evidence.page_counts:
+        return []
+    first_page = evidence.page_text(doc_id, 1)
+    return [
+        Issue(str(doc_id), "metadata", f"{field} {_get(source, field)!r} is not printed on page 1 of the file")
+        for field in ("title", "dateVersionRaw")
+        if not isinstance(_get(source, field), str) or not contains(first_page, _get(source, field))
+    ]
+
+
+def check_variants(kb: dict, sources: dict[str, dict], evidence: Evidence) -> list[Issue]:
+    """Passages in the other languages (display only): each one belongs to a cited passage, an official
+    one is verbatim on its page, and every one carries the same numbers as the stored passage."""
+    from . import variants as variant_module
+
+    issues: list[Issue] = []
+    cited = variant_module.cited_passages(kb)
+    seen: set[tuple] = set()
+    for index, variant in enumerate(kb.get("quoteVariants") or []):
+        of = _get(variant, "of") or {}
+        owner = f"quoteVariants.{_get(of, 'docId')}.p{_get(of, 'page')}.{_get(variant, 'lang')}#{index}"
+        shape = _shape(QuoteVariant, variant, owner)
+        if shape:
+            issues.extend(shape)
+            continue
+        key = (of["docId"], of["page"], of["quote"])
+        lang, quote, citation = variant["lang"], variant["quote"], variant["citation"]
+        if key not in cited:
+            issues.append(Issue(owner, "variant", f"no citation of the knowledge base holds this passage: {of['quote'][:80]!r}"))
+            continue
+        if (*key, lang) in seen:
+            issues.append(Issue(owner, "variant", f"two passages in {lang!r} for the same stored passage: {of['quote'][:80]!r}"))
+        seen.add((*key, lang))
+        if cited[key] == lang:
+            issues.append(Issue(owner, "variant", f"the stored passage is already in {lang!r}"))
+        if variant["official"]:
+            if citation is None:
+                issues.append(Issue(owner, "variant", "an official passage needs its citation"))
+                continue
+            if citation["quote"] != quote or citation["quoteLang"] != lang:
+                issues.append(Issue(owner, "variant", "the citation of an official passage must carry the same quote and language"))
+            issues.extend(check_citation(citation, owner, sources, evidence))
+        elif citation is not None:
+            issues.append(Issue(owner, "variant", "our own translation carries no citation"))
+        difference = number_difference(variant)
+        # An official text is copied as printed: a difference in its numbers is the publisher's wording
+        # ("32 + 0 / 7" for "32+0", "cet âge" for "65 Jahren"), listed in the report for a person to read.
+        # Our own translation must carry exactly the numbers of the stored passage.
+        if difference and not variant["official"]:
+            issues.append(
+                Issue(owner, "numbers", f"numbers differ from the stored passage: stored only {difference[0]} / here only {difference[1]}: {quote[:80]!r}")
+            )
+    return issues
+
+
+def number_difference(variant: dict) -> tuple[str, str] | None:
+    """Numbers present on one side only (stored passage, passage in the other language), or None."""
+    stored, shown = numbers_of_quote(variant["of"]["quote"]), numbers_of_quote(variant["quote"])
+    if stored == shown:
+        return None
+
+    def fmt(numbers: set[float]) -> str:
+        return ", ".join(str(int(n)) if n == int(n) else str(n) for n in sorted(numbers)) or "none"
+
+    return fmt(stored - shown), fmt(shown - stored)
+
+
+def official_number_differences(kb: dict) -> list[dict]:
+    rows = []
+    for variant in kb.get("quoteVariants") or []:
+        try:
+            difference = number_difference(variant) if variant.get("official") else None
+        except (KeyError, TypeError):
+            continue
+        if difference:
+            of = variant["of"]
+            rows.append(
+                {"docId": of["docId"], "page": of["page"], "lang": variant["lang"], "storedOnly": difference[0], "hereOnly": difference[1], "stored": of["quote"], "here": variant["quote"]}
+            )
+    return rows
+
+
 def check_brand_antigens(mapping: dict, owner: str) -> list[Issue]:
     """A sourced brand states antigens, and they are those of every ATC code it cites (S01 column I)."""
     from .brands import ATC_ANTIGENS  # local import: brands reads the Swissmedic file only when called
@@ -381,6 +468,7 @@ def validate_kb(kb: dict, evidence: Evidence) -> list[Issue]:
 
     for row in kb.get("sources", []):
         issues.extend(_shape(Source, row, str(_get(row, "id", "<source without id>"))))
+        issues.extend(check_downloaded_pdf(row, evidence))
     for rule in rules:
         issues.extend(check_rule(rule, sources, evidence))
     for conflict in conflicts:
@@ -419,6 +507,7 @@ def validate_kb(kb: dict, evidence: Evidence) -> list[Issue]:
             issues.extend(check_citation(citation, owner, sources, evidence))
         if _get(explainer, "status") == "reviewed" and not _get(explainer, "reviewedBy"):
             issues.append(Issue(owner, "review", "a reviewed explainer needs reviewedBy"))
+    issues.extend(check_variants(kb, sources, evidence))
     for entry in kb.get("changeLog", []):
         issues.extend(_shape(ChangeLogEntry, entry, f"changeLog.{_get(entry, 'version')}"))
 
@@ -438,6 +527,7 @@ _COLLECTIONS = (
     "brandMappings",
     "glossary",
     "patientExplainers",
+    "quoteVariants",
     "changeLog",
 )
 
@@ -449,6 +539,12 @@ def count_citations(kb: dict) -> int:
     total += sum(1 for row in kb.get("glossary", []) if row.get("citation"))
     total += sum(len(row.get("citations", [])) for row in kb.get("patientExplainers", []))
     return total
+
+
+def passage_coverage(kb: dict) -> dict:
+    from . import variants as variant_module
+
+    return variant_module.coverage(kb)
 
 
 def report(kb: dict, issues: list[Issue]) -> dict:
@@ -463,7 +559,12 @@ def report(kb: dict, issues: list[Issue]) -> dict:
             "nationalRules": len(kb.get("nationalRules", [])),
             "conflicts": len(kb.get("conflicts", [])),
             "citations": count_citations(kb),
+            "quoteVariants": len(kb.get("quoteVariants") or []),
         },
+        # per document and display language: cited passages with / without a passage in that language
+        "passagesByLanguage": passage_coverage(kb),
+        # official passages whose numbers are written differently from the stored passage: to read by a person
+        "officialNumberDifferences": official_number_differences(kb),
         "issueCount": len(issues),
         "issues": [asdict(issue) for issue in issues],
     }

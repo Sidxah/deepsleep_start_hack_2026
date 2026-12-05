@@ -1,7 +1,7 @@
 /**
  * pregnancy_window: an indication during a window of gestational weeks (and, optionally, for a due
  * date in given months). applies: 1 = pregnant and inside the window, 0 = not pregnant or outside,
- * -1 = pregnancy or week not entered (pregnancy is never asked automatically: the card says so).
+ * -1 = pregnancy or week not entered (the card says so; followups.ts asks it last).
  */
 import type { PregnancyWindowRule, TemplateRef } from "@/lib/contracts";
 import { parseIso } from "../dates";

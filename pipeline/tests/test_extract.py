@@ -64,6 +64,8 @@ def test_documents_with_expected_page_counts(text_index):
         "D05": 12,
         "D06": 50,
         "D07": 50,
+        "F02": 21,  # official French versions saved under pipeline/sources/ (same page counts as D02 and D03)
+        "F03": 7,
     }
 
 

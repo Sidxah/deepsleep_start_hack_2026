@@ -88,6 +88,13 @@ const situationNames: Record<string, Record<MandatoryLang, string>> = {
     de: "Wohnsitz oder Aufenthalt in einem FSME-Risikogebiet",
     fr: "domicile ou séjour dans une zone à risque d'encéphalite à tiques",
   },
+  obesity_bmi_ge_35: { de: "BMI ≥ 35", fr: "IMC ≥ 35" },
+  trisomy_21: { de: "Downsyndrom (Trisomie 21)", fr: "syndrome de Down (trisomie 21)" },
+  transplant_sot: { de: "Organtransplantation", fr: "transplantation d'organe solide" },
+  transplant_hsct: { de: "Stammzelltransplantation", fr: "transplantation de cellules hématopoïétiques" },
+  asthma_severe: { de: "schweres oder unkontrolliertes Asthma", fr: "asthme sévère ou non contrôlé" },
+  copd: { de: "chronisch obstruktive Lungenerkrankung (COPD)", fr: "maladie pulmonaire obstructive chronique (MPOC)" },
+  complement_deficiency: { de: "Komplementdefizit", fr: "déficience en complément" },
 };
 
 function situationName(id: string, lang: MandatoryLang): string {
@@ -991,6 +998,19 @@ export const sentences = {
       `${capitalizeFirst(cantonLabel(p.canton, "fr"))} : ${situationName(p.situation, "fr")}, en pharmacie seulement sur prescription médicale.`,
     en: (p) => `${capitalizeFirst(cantonLabel(p.canton, "en"))}: ${situationNameEn(p.situation)}, in pharmacies only on a medical prescription.`,
   }),
+  "doctor.contraindication_anaphylaxis": s({
+    de: () =>
+      "Anaphylaktische Reaktion auf eine frühere Impfung oder einen Impfstoffbestandteil: Kontraindikation für alle Impfungen. Keine Impfung in der Apotheke, Ärztin oder Arzt nötig.",
+    fr: () =>
+      "Réaction anaphylactique à un vaccin administré précédemment ou à un composant vaccinal : contre-indication valable pour tous les vaccins. Pas de vaccination en pharmacie, médecin nécessaire.",
+    en: () =>
+      "Anaphylactic reaction to a previous vaccination or to a vaccine component: contraindication for all vaccinations. No vaccination in the pharmacy, a doctor is needed.",
+  }),
+  "doctor.postpone_acute_severe_illness": s({
+    de: () => "Schwere akute Erkrankung: Die Impfung ist zu verschieben. Heute keine Impfung in der Apotheke.",
+    fr: () => "Maladie aiguë sévère : il est recommandé de différer la vaccination. Pas de vaccination en pharmacie aujourd'hui.",
+    en: () => "Severe acute illness: the vaccination is to be postponed. No vaccination in the pharmacy today.",
+  }),
   "doctor.follow_up_only_unresolved": s<{ canton: string }>({
     de: (p) =>
       `${capitalizeFirst(cantonLabel(p.canton, "de"))}: in der Apotheke nur Folgeimpfungen. Die Quellen klären nicht, ob diese Dosis als Folgeimpfung gilt: restriktivste Antwort, Ärztin oder Arzt.`,
@@ -1150,6 +1170,79 @@ export const sentences = {
     fr: () => "Y a-t-il un carnet de vaccination ou un autre document de vaccination ?",
     en: () => "Is there a vaccination booklet or other vaccination record?",
   }),
+  "question.postpartum_lt_4_weeks": s({
+    de: () => "Ist die Entbindung weniger als 4 Wochen her?",
+    fr: () => "L'accouchement a-t-il eu lieu moins de 4 semaines avant ?",
+    en: () => "Has the birth been less than 4 weeks ago?",
+  }),
+  "question.obesity_bmi_ge_35": s({
+    de: () => "Ist der BMI ≥ 35?",
+    fr: () => "L'IMC est-il ≥ 35 ?",
+    en: () => "Is the BMI ≥ 35?",
+  }),
+  "question.trisomy_21": s({
+    de: () => "Hat die Person das Downsyndrom (Trisomie 21)?",
+    fr: () => "La personne a-t-elle le syndrome de Down (trisomie 21) ?",
+    en: () => "Does the person have Down syndrome (trisomy 21)?",
+  }),
+  "question.cancer_active_treatment": s({
+    de: () => "Hat die Person eine Krebserkrankung, die in Behandlung ist?",
+    fr: () => "La personne a-t-elle un cancer en cours de traitement ?",
+    en: () => "Does the person have cancer that is being treated?",
+  }),
+  "question.transplant_sot": s({
+    de: () => "Hat die Person eine Organtransplantation erhalten?",
+    fr: () => "La personne a-t-elle reçu une transplantation d'organe solide ?",
+    en: () => "Has the person received a solid organ transplant?",
+  }),
+  "question.transplant_hsct": s({
+    de: () => "Hat die Person eine Stammzelltransplantation erhalten?",
+    fr: () => "La personne a-t-elle reçu une transplantation de cellules hématopoïétiques ?",
+    en: () => "Has the person received a hematopoietic stem cell transplant?",
+  }),
+  "question.immunosuppressive_therapy": s({
+    de: () => "Nimmt die Person immunsuppressive Medikamente?",
+    fr: () => "La personne prend-elle des médicaments immunosuppresseurs ?",
+    en: () => "Is the person taking immunosuppressive medications?",
+  }),
+  "question.asthma_severe": s({
+    de: () => "Hat die Person schweres oder unkontrolliertes Asthma?",
+    fr: () => "La personne souffre-t-elle d'asthme sévère ou non contrôlé ?",
+    en: () => "Does the person have severe or uncontrolled asthma?",
+  }),
+  "question.copd": s({
+    de: () => "Hat die Person eine chronisch obstruktive Lungenerkrankung (COPD)?",
+    fr: () => "La personne souffre-t-elle d'une maladie pulmonaire obstructive chronique (MPOC) ?",
+    en: () => "Does the person have chronic obstructive pulmonary disease (COPD)?",
+  }),
+  "question.complement_deficiency": s({
+    de: () => "Hat die Person ein Komplementdefizit?",
+    fr: () => "La personne souffre-t-elle d'une déficience en complément ?",
+    en: () => "Does the person have a complement deficiency?",
+  }),
+
+  // ── Cluster gateway questions (grouped conditions) ──
+  "question.cluster.chronic_diseases": s({
+    de: () => "Hat die Person eine chronische Erkrankung (Herz, Lunge, Nieren, Leber, Diabetes)?",
+    fr: () => "La personne souffre-t-elle d'une maladie chronique (cœur, poumons, reins, foie, diabète) ?",
+    en: () => "Does the person have a chronic disease (heart, lung, kidney, liver, diabetes)?",
+  }),
+  "question.cluster.immunocompromise": s({
+    de: () => "Hat die Person ein geschwächtes Immunsystem (Immunmangel, Immunsuppression, Krebs, Transplantation)?",
+    fr: () => "La personne a-t-elle un système immunitaire affaibli (immunodéficience, immunosuppression, cancer, transplantation) ?",
+    en: () => "Does the person have a weakened immune system (immunodeficiency, immunosuppression, cancer, transplant)?",
+  }),
+  "question.cluster.genetic_rare": s({
+    de: () => "Hat die Person eine genetische oder seltene Erkrankung (Trisomie 21, Asplenie, Komplementdefizit)?",
+    fr: () => "La personne souffre-t-elle d'une maladie génétique ou rare (trisomie 21, asplénisme, déficience en complément) ?",
+    en: () => "Does the person have a genetic or rare disease (Down syndrome, asplenia, complement deficiency)?",
+  }),
+  "question.cluster.other_risk_factors": s({
+    de: () => "Hat die Person andere Risikofaktoren (hohes BMI, neurologische Erkrankung)?",
+    fr: () => "La personne a-t-elle d'autres facteurs de risque (IMC élevé, maladie neurologique) ?",
+    en: () => "Does the person have other risk factors (high BMI, neurological disease)?",
+  }),
+
   "question.why_changes_answer_for": s<{ vaccines: string }>({
     de: (p) => `Ändert die Antwort für: ${vaccineList(p.vaccines, "de")}.`,
     fr: (p) => `Change la réponse pour : ${vaccineList(p.vaccines, "fr")}.`,
@@ -1204,6 +1297,14 @@ export const sentences = {
     fr: (p) =>
       `Les règles de l'assurance de base pour la vaccination en pharmacie s'appliquent dès le ${formatDate(p.date)}. La prise en charge est calculée pour cette date.`,
     en: (p) => `The statutory health insurance rules for vaccinations in pharmacies apply from ${formatDate(p.date)}. Coverage is calculated for this date.`,
+  }),
+  "warning.check_contraindications": s<{ title: string; page: number }>({
+    de: (p) =>
+      `Vor jeder Impfung prüfen: anaphylaktische Reaktion auf eine frühere Impfung oder einen Impfstoffbestandteil (Kontraindikation); schwere akute Erkrankung (Impfung verschieben). Quelle: ${p.title}, Seite ${p.page}.`,
+    fr: (p) =>
+      `À vérifier avant chaque vaccination : réaction anaphylactique à un vaccin précédent ou à un composant vaccinal (contre-indication) ; maladie aiguë sévère (différer la vaccination). Source : ${p.title}, page ${p.page}.`,
+    en: (p) =>
+      `Check before every vaccination: anaphylactic reaction to a previous vaccination or to a vaccine component (contraindication); severe acute illness (postpone the vaccination). Source: ${p.title}, page ${p.page}.`,
   }),
 
   // ── Booklet review issues ──

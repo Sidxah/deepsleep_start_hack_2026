@@ -157,6 +157,22 @@ class Citation(Model):
     provenance: Provenance | None
 
 
+class QuoteKey(Model):
+    doc_id: DocId
+    page: PositiveInt | None
+    quote: NonEmptyStr
+
+
+class QuoteVariant(Model):
+    """The same passage in another language, for display only (pipeline/translations/quotes.jsonl)."""
+
+    of: QuoteKey
+    lang: Lang
+    quote: NonEmptyStr
+    official: bool
+    citation: Citation | None
+
+
 # ───────────────────────────── Rules ─────────────────────────────
 
 RecommendationLevel = Literal["basic", "complementary", "risk_group", "catch_up", "not_recommended"]
@@ -637,5 +653,6 @@ class KnowledgeBase(Model):
     brand_mappings: list[BrandMapping]
     glossary: list[GlossaryEntry]
     patient_explainers: list[PatientExplainer]
+    quote_variants: Optional[list[QuoteVariant]] = None
     change_log: list[ChangeLogEntry]
     test_score: TestScore | None

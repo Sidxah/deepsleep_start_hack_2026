@@ -10,6 +10,13 @@ export {
   generalWarnings,
   orderCards,
 } from "./evaluate";
-export { buildFollowUps, linkFollowUps, MAX_QUESTIONS_AT_A_TIME, type CardEvaluator } from "./followups";
+export {
+  applyClusterGatewayAnswer,
+  buildFollowUps,
+  linkFollowUps,
+  MAX_QUESTIONS_AT_A_TIME,
+  withSituationAnswer,
+  type CardEvaluator,
+} from "./followups";
 export { buildRefusal } from "./refusals";
 export { CARD_ORDER } from "./types";

@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 
-import type { BookletLine, BookletReading, BrandMapping, IsoDate } from "@/lib/contracts";
+import type { BookletLine, BookletReading, BookletSectionType, BrandMapping, IsoDate } from "@/lib/contracts";
 import { interpretLine, interpretReading, mergeReadings, parseBookletDate, unavailableReading } from "./booklet-interpret";
 
 const TODAY = "2026-12-05" as IsoDate;
@@ -243,7 +243,15 @@ describe("mergeReadings", () => {
       reading({ sectionsSeen: [{ pageNumber: 1, sectionType: "tbe", rows: 1 }], sectionsNotPhotographed: ["tbe", "mmr"] }),
       reading({ sectionsNotPhotographed: ["mmr"] }),
     ]);
-    expect(merged.sectionsNotPhotographed).toEqual(["mmr"]);
+    expect(merged.sectionsNotPhotographed).toEqual(["mmr", "dtp_polio", "influenza", "other"]);
+  });
+
+  it("a booklet table no photo shows is not photographed (B2: no TBE page); a card has no such tables", () => {
+    const seen = (...types: BookletSectionType[]) => types.map((sectionType) => ({ pageNumber: 1, sectionType, rows: 1 }));
+    const booklet = mergeReadings([reading({ sectionsSeen: seen("dtp_polio", "influenza") }), reading({ sectionsSeen: seen("other") })]);
+    expect(booklet.sectionsNotPhotographed).toEqual(["tbe"]);
+    const card = mergeReadings([reading({ sectionsSeen: seen("basic", "other") })]);
+    expect(card.sectionsNotPhotographed).toEqual([]);
   });
 
   it("no page readable: the review has no entries", () => {

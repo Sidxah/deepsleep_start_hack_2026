@@ -20,12 +20,30 @@ export function bookletReadBudgetMs(photoCount: number): number {
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
-function mimeOf(file: File): "image/jpeg" | "image/png" | null {
-  if (file.type === "image/jpeg" || file.type === "image/png") return file.type;
-  return null;
+/**
+ * JPEG and PNG go as they are (the format the reader was measured on, D6). Any other image the browser
+ * can decode (WebP, GIF, BMP, AVIF, HEIC where the browser supports it) is re-encoded as JPEG at its
+ * own size. Null: the browser cannot open it.
+ */
+async function uploadable(file: File): Promise<{ file: Blob; mimeType: "image/jpeg" | "image/png" } | null> {
+  if (file.type === "image/jpeg" || file.type === "image/png") return { file, mimeType: file.type };
+  if (typeof createImageBitmap !== "function" || typeof OffscreenCanvas !== "function") return null;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const context = canvas.getContext("2d");
+    if (!context) return null;
+    context.fillStyle = "#fff"; // a transparent PNG-like image must not turn black in JPEG
+    context.fillRect(0, 0, bitmap.width, bitmap.height);
+    context.drawImage(bitmap, 0, 0);
+    bitmap.close();
+    return { file: await canvas.convertToBlob({ type: "image/jpeg", quality: 0.92 }), mimeType: "image/jpeg" };
+  } catch {
+    return null;
+  }
 }
 
-function readBytes(file: File): Promise<ArrayBuffer> {
+function readBytes(file: Blob): Promise<ArrayBuffer> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result as ArrayBuffer);
@@ -34,7 +52,7 @@ function readBytes(file: File): Promise<ArrayBuffer> {
   });
 }
 
-async function base64Of(file: File): Promise<string> {
+async function base64Of(file: Blob): Promise<string> {
   const bytes = new Uint8Array(await readBytes(file));
   let binary = "";
   const CHUNK = 0x8000;
@@ -45,10 +63,10 @@ async function base64Of(file: File): Promise<string> {
 }
 
 async function readOnePhoto(file: File, fetchImpl: FetchLike): Promise<BookletReading> {
-  const mimeType = mimeOf(file);
-  if (mimeType === null) return unavailableReading([file.name], null);
+  const image = await uploadable(file);
+  if (image === null) return unavailableReading([file.name], null);
 
-  const body: ReadBookletRequest = { images: [{ name: file.name, mimeType, dataBase64: await base64Of(file) }] };
+  const body: ReadBookletRequest = { images: [{ name: file.name, mimeType: image.mimeType, dataBase64: await base64Of(image.file) }] };
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
@@ -86,5 +104,11 @@ export async function readBookletViaServer(
     const batch = files.slice(start, start + PARALLEL_PAGES);
     readings.push(...(await Promise.all(batch.map((file) => readOnePhoto(file, fetchImpl)))));
   }
-  return interpretReading(mergeReadings(readings), today, brands);
+  const merged = mergeReadings(readings);
+  // One photo not read is a whole booklet not read: its doses would be missing without a word, and the
+  // engine would compute from fewer doses than the patient had. The screen asks to scan again.
+  // No vaccination table on any photo (a cover, another document) is not a booklet without doses either.
+  const nothingSeen = merged.lines.length === 0 && merged.sectionsSeen.length === 0;
+  const failed = nothingSeen || readings.some((reading) => reading.status === "error" || reading.status === "timeout");
+  return interpretReading(failed ? { ...merged, status: "error" } : merged, today, brands);
 }

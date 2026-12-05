@@ -152,7 +152,22 @@ export function evaluateCoadministrationAnswer(
 /** Warnings shown above the cards. */
 export function generalWarnings(kb: KnowledgeBase, today: IsoDate): TemplateRef[] {
   const coverageDate = coverageEvaluationDate(kb, today);
-  return coverageDate > today ? [ref("warning.okp_pharmacy_rules_from", { date: coverageDate })] : [];
+  const warnings: TemplateRef[] = coverageDate > today ? [ref("warning.okp_pharmacy_rules_from", { date: coverageDate })] : [];
+  // Contraindications written as rows for every vaccination: no question asks for them, so every answer recalls them,
+  // with the document and the page of the row.
+  const general = kb.rules.find(
+    (rule) =>
+      rule.type === "refer_to_doctor" &&
+      rule.vaccine === "*" &&
+      rule.reviewStatus !== "rejected" &&
+      rule.reviewStatus !== "proposed" &&
+      isActive(rule, today),
+  );
+  const passage = general?.citations.find((citation) => citation.page !== null);
+  if (passage && passage.page !== null) {
+    warnings.push(ref("warning.check_contraindications", { title: passage.title, page: passage.page }));
+  }
+  return warnings;
 }
 
 /** Computes every card for this person. `today` is injected; the engine never reads a clock. */

@@ -134,7 +134,7 @@ const antigen = z.enum(ANTIGENS);
 // ───────────────────────────── Sources and citations ─────────────────────────────
 
 const docId = z.union([
-  z.enum(["D01", "D02", "D03", "D04", "D05", "D06", "D07", "T01", "L01", "L02", "L03", "L04", "S01"]),
+  z.enum(["D01", "D02", "D03", "D04", "D05", "D06", "D07", "T01", "L01", "L02", "L03", "L04", "S01", "F02", "F03"]),
   z.templateLiteral(["CANTON_", cantonCode]),
 ]);
 
@@ -182,6 +182,14 @@ const citation = z.strictObject({
   date: partialIsoDate.nullable(),
   url: z.string().nullable(),
   provenance: provenance.nullable(),
+});
+
+const quoteVariant = z.strictObject({
+  of: z.strictObject({ docId, page: z.number().int().positive().nullable(), quote: z.string().min(1) }),
+  lang,
+  quote: z.string().min(1),
+  official: z.boolean(),
+  citation: citation.nullable(),
 });
 
 // ───────────────────────────── Rules ─────────────────────────────
@@ -640,6 +648,7 @@ const knowledgeBase = z
     brandMappings: z.array(brandMapping),
     glossary: z.array(glossaryEntry),
     patientExplainers: z.array(patientExplainer),
+    quoteVariants: z.array(quoteVariant).exactOptional(),
     changeLog: z.array(changeLogEntry),
     testScore: z
       .strictObject({

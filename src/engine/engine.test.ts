@@ -353,7 +353,8 @@ describe("influenza", () => {
 describe("follow-up questions", () => {
   it("cites only requested vaccines and drops questions that change no requested card", () => {
     const result = run({ ageYears: 55, pharmacyCanton: "ZH", requestedVaccines: ["influenza"] });
-    expect(result.followUps.map((item) => item.field)).toEqual(["pregnant", "immunodeficiency", "chronic_lung_disease"]);
+    // Questions that decide whether a dose is due come first (D34); pregnancy is shown last in its batch.
+    expect(result.followUps.map((item) => item.field)).toEqual(["immunodeficiency", "chronic_lung_disease", "pregnant"]);
     for (const question of result.followUps) {
       expect(question.affectsVaccines).toEqual(["influenza"]);
       expect(question.whyAsked.params).toEqual({ vaccines: "influenza" });
@@ -362,14 +363,30 @@ describe("follow-up questions", () => {
     expect(cardOf(result.verdicts, "dtp_booster").followUpIds).toEqual([]);
   });
 
+  it("pregnancy, when asked, comes after the other questions of the batch (67 years, NE)", () => {
+    const fields = run({ ageYears: 67, pharmacyCanton: "NE", residenceCanton: "NE" }).followUps.map((item) => item.field);
+    expect(fields).toContain("pregnant");
+    expect(fields.at(-1)).toBe("pregnant");
+  });
+
   it("does not ask about a chronic condition when the card cannot change", () => {
     // 70 years old, dose of this season recorded: a chronic disease changes neither status, place nor coverage.
     const result = run({ ageYears: 70, pharmacyCanton: "VD", hasVaccinationRecord: "yes", requestedVaccines: ["influenza"], history: [dose("influenza", "2026-11-10")] });
-    // Pregnancy still changes the permission here (VD excludes pregnant women from pharmacy vaccination): it is the only question.
-    expect(result.followUps.map((item) => item.field)).toEqual(["pregnant"]);
-    // In ZH the general conditions exclude pregnancy, immunodeficiency and autoimmune disease: these three are asked, nothing else.
+    // The card is up to date: no dose to give, so the general conditions of the canton (VD: pregnancy) are not asked either (D34).
+    expect(cardOf(result.verdicts, "influenza").status).toBe("up_to_date");
+    expect(result.followUps).toEqual([]);
     const zurich = run({ ageYears: 70, pharmacyCanton: "ZH", hasVaccinationRecord: "yes", requestedVaccines: ["influenza"], history: [dose("influenza", "2026-11-10")] });
-    expect(zurich.followUps.map((item) => item.field)).toEqual(["pregnant", "immunodeficiency", "autoimmune_disease"]);
+    expect(zurich.followUps).toEqual([]);
+    // Same person without the dose of this season: a dose is due, so the situations ZH excludes are asked
+    // (first batch of three; autoimmune disease follows once these are answered).
+    const due = run({ ageYears: 70, pharmacyCanton: "ZH", hasVaccinationRecord: "yes", requestedVaccines: ["influenza"] });
+    expect(cardOf(due.verdicts, "influenza").status).toBe("due");
+    expect(due.followUps.map((item) => item.field)).toEqual(["immunodeficiency", "immunosuppressive_therapy", "pregnant"]);
+    const next = run({
+      ageYears: 70, pharmacyCanton: "ZH", hasVaccinationRecord: "yes", requestedVaccines: ["influenza"],
+      situations: { immunodeficiency: "no", immunosuppressive_therapy: "no", pregnant: "no" },
+    });
+    expect(next.followUps.map((item) => item.field)).toContain("autoimmune_disease");
   });
 
   it("asks for age and canton first, at most three other questions at a time, and stops once answered", () => {
@@ -380,6 +397,70 @@ describe("follow-up questions", () => {
     const answered = run({ ageYears: 55, pharmacyCanton: "ZH", requestedVaccines: ["influenza"], situations: { immunodeficiency: "no", chronic_lung_disease: "no" } });
     expect(answered.followUps.map((item) => item.field)).not.toContain("immunodeficiency");
     expect(answered.followUps.length).toBeLessThanOrEqual(3);
+  });
+
+  it("asks all risk-group conditions and gives firm verdicts when answered 'no' (regression for missing conditions)", () => {
+    // Regression test for the bug where missing follow-up conditions (BMI, trisomy, immunosuppressive therapy, etc.)
+    // prevented firm verdicts. All conditions except age and vaccination record should be asked or have "no" as default.
+    const riskConditions: Array<{ situation: string; answerChangesCard?: boolean }> = [
+      { situation: "pregnant" },
+      { situation: "postpartum_lt_4_weeks" },
+      { situation: "immunodeficiency" },
+      { situation: "immunosuppressive_therapy" },
+      { situation: "cancer_active_treatment" },
+      { situation: "transplant_sot" },
+      { situation: "transplant_hsct" },
+      { situation: "chronic_lung_disease" },
+      { situation: "asthma_severe" },
+      { situation: "copd" },
+      { situation: "chronic_heart_disease" },
+      { situation: "diabetes" },
+      { situation: "chronic_kidney_disease" },
+      { situation: "chronic_liver_disease" },
+      { situation: "neuromuscular_disease" },
+      { situation: "asplenia" },
+      { situation: "autoimmune_disease" },
+      { situation: "nursing_home_resident" },
+      { situation: "obesity_bmi_ge_35" },
+      { situation: "trisomy_21" },
+      { situation: "complement_deficiency" },
+      { situation: "lives_or_stays_in_tbe_risk_area" },
+    ];
+
+    // Create input with all conditions answered "no"
+    const allNo: Record<string, "no"> = {};
+    for (const { situation } of riskConditions) {
+      allNo[situation] = "no";
+    }
+
+    // Include flu dose this season (makes flu verdict firm) and dT dose history (makes dT verdict firm)
+    const result = run({
+      ageYears: 40,
+      pharmacyCanton: "NE",
+      hasVaccinationRecord: "yes",
+      situations: allNo,
+      history: [dose("influenza", "2026-11-01"), dose("dtp_booster", "2004-09-07")],
+    });
+
+    // All vaccines should have firm verdicts (not "information_missing") when all conditions are answered
+    for (const card of result.verdicts) {
+      expect(
+        ["due", "booster_due", "catch_up_needed", "up_to_date", "not_indicated", "not_yet_due"].includes(card.status),
+        `vaccine ${card.vaccine} should not have status "information_missing" when all conditions answered`,
+      ).toBe(true);
+    }
+
+    // No follow-up questions should ask about the conditions we just answered
+    for (const followUp of result.followUps) {
+      expect(riskConditions.map((r) => r.situation)).not.toContain(followUp.field);
+    }
+  });
+
+  it("still shows information_missing for dT when no history is recorded", () => {
+    // This ensures we didn't break the case where information_missing is actually needed
+    const result = run({ ageYears: 40, pharmacyCanton: "NE", hasVaccinationRecord: "unknown" });
+    const dtp = cardOf(result.verdicts, "dtp_booster");
+    expect(dtp.status).toBe("information_missing");
   });
 });
 

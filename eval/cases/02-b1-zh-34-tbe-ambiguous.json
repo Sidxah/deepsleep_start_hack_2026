@@ -1,0 +1,133 @@
+{
+  "id": "02-b1-zh-34-tbe-ambiguous",
+  "title": "CASE test 2, booklet B1: FSME '19/11.16' read 19.01.2016 or 19.11.2016 -> booster due under both readings (D01 p22); dTpa 22.05.2017 at 25 -> next 22.05.2037 (D01 p14). Not in expect: 18-month gap if November (TO VERIFY).",
+  "today": "2026-12-05",
+  "input": {
+    "referenceDate": "2026-12-05",
+    "ageYears": null,
+    "birthDate": "1992-03-14",
+    "pharmacyCanton": "ZH",
+    "residenceCanton": "ZH",
+    "situations": {},
+    "clinical": {},
+    "pregnancyWeek": null,
+    "expectedDueDate": null,
+    "indication": "routine",
+    "hasVaccinationRecord": "yes",
+    "history": [
+      {
+        "id": "H-7",
+        "antigens": [
+          "diphtheria",
+          "tetanus"
+        ],
+        "vaccine": "dtp_booster",
+        "productClass": null,
+        "date": "2006-10-03",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": null,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      },
+      {
+        "id": "H-8",
+        "antigens": [
+          "diphtheria",
+          "tetanus",
+          "pertussis"
+        ],
+        "vaccine": "dtp_booster",
+        "productClass": "dTpa",
+        "date": "2017-05-22",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": null,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      },
+      {
+        "id": "H-9",
+        "antigens": [
+          "tbe"
+        ],
+        "vaccine": "tbe",
+        "productClass": null,
+        "date": "2015-04-03",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": null,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      },
+      {
+        "id": "H-10",
+        "antigens": [
+          "tbe"
+        ],
+        "vaccine": "tbe",
+        "productClass": null,
+        "date": "2015-05-08",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": null,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      },
+      {
+        "id": "H-11",
+        "antigens": [
+          "tbe"
+        ],
+        "vaccine": "tbe",
+        "productClass": null,
+        "date": null,
+        "datePrecision": "unknown",
+        "dateAlternatives": [
+          "2016-01-19",
+          "2016-11-19"
+        ],
+        "doseNumber": null,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      }
+    ],
+    "requestedVaccines": [],
+    "fromBookletId": null
+  },
+  "sourcesOfTruth": [
+    {
+      "doc": "D01",
+      "page": 22,
+      "quote": "Eine Auffrischimpfung wird alle 10 Jahre empfohlen."
+    },
+    {
+      "doc": "D01",
+      "page": 14,
+      "quote": "Diphtherie, Tetanus und Pertussis im Alter von 25 Jahren mit einem dTpa-Kombinationsimpfstoff empfohlen"
+    }
+  ],
+  "expect": {
+    "cards": {
+      "dtp_booster": {
+        "status": "up_to_date",
+        "nextDoseDate": "2037-05-22"
+      },
+      "tbe": {
+        "status": "booster_due"
+      }
+    },
+    "refusal": false,
+    "followUpsInclude": []
+  }
+}

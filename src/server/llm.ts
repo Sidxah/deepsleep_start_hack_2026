@@ -2,7 +2,7 @@
  * llm.ts: the one way the server calls Nebius Token Factory (OpenAI-compatible chat completions).
  * 20 s timeout per attempt, ONE extra attempt in total (retry after a timeout / 5xx / 429, or a
  * repair re-ask after invalid JSON), then a fallback: the caller shows "information missing".
- * Nothing is ever logged: no request, no answer, no key (D21).
+ * Nothing is ever logged: no request, no answer, no key (D22).
  */
 import type { z } from "zod";
 import type { LlmCallMeta } from "@/lib/contracts";

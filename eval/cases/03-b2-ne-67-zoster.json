@@ -1,0 +1,145 @@
+{
+  "id": "03-b2-ne-67-zoster",
+  "title": "CASE test 3, booklet B2: zoster dose 1 on 15.10.2026 -> dose 2 at 2 months = 15.12.2026, not yet due (D01 p15); NE Allowed from 65 (Rules 101). Not in expect: coverage of a dose given before 01.01.2027 (TO VERIFY).",
+  "today": "2026-12-05",
+  "input": {
+    "referenceDate": "2026-12-05",
+    "ageYears": null,
+    "birthDate": "1959-08-02",
+    "pharmacyCanton": "NE",
+    "residenceCanton": "NE",
+    "situations": {},
+    "clinical": {},
+    "pregnancyWeek": null,
+    "expectedDueDate": null,
+    "indication": "routine",
+    "hasVaccinationRecord": "yes",
+    "history": [
+      {
+        "id": "H-1",
+        "antigens": [
+          "diphtheria",
+          "tetanus"
+        ],
+        "vaccine": "dtp_booster",
+        "productClass": null,
+        "date": "1984-05-14",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": null,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      },
+      {
+        "id": "H-2",
+        "antigens": [
+          "diphtheria",
+          "tetanus"
+        ],
+        "vaccine": "dtp_booster",
+        "productClass": null,
+        "date": "2004-09-07",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": null,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      },
+      {
+        "id": "H-3",
+        "antigens": [
+          "influenza"
+        ],
+        "vaccine": "influenza",
+        "productClass": null,
+        "date": "2024-10-21",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": null,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      },
+      {
+        "id": "H-4",
+        "antigens": [
+          "influenza"
+        ],
+        "vaccine": "influenza",
+        "productClass": null,
+        "date": "2025-11-03",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": null,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      },
+      {
+        "id": "H-5",
+        "antigens": [
+          "covid19"
+        ],
+        "vaccine": "covid19",
+        "productClass": null,
+        "date": "2025-11-03",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": null,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      },
+      {
+        "id": "H-6",
+        "antigens": [
+          "zoster"
+        ],
+        "vaccine": "zoster",
+        "productClass": "adjuvanted_subunit_zoster",
+        "date": "2026-10-15",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": 1,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      }
+    ],
+    "requestedVaccines": [
+      "zoster"
+    ],
+    "fromBookletId": null
+  },
+  "sourcesOfTruth": [
+    {
+      "doc": "D01",
+      "page": 15,
+      "quote": "zu den Zeitpunkten 0 und 2 Monate"
+    },
+    {
+      "doc": "T01",
+      "page": null,
+      "quote": "Rules row 101"
+    }
+  ],
+  "expect": {
+    "cards": {
+      "zoster": {
+        "status": "not_yet_due",
+        "nextDoseDate": "2026-12-15",
+        "permission": "pharmacy_may_vaccinate"
+      }
+    },
+    "refusal": false,
+    "followUpsInclude": []
+  }
+}

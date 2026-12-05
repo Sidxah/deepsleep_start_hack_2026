@@ -9,7 +9,7 @@ import { hasTemplate, render } from "@/i18n/answers";
 import { knowledgeBaseSchema } from "@/knowledge/schema";
 import type { ConsultationResult, PatientInput, TemplateRef } from "@/lib/contracts";
 import { mockDemoBooklets } from "@/mocks/booklets";
-import { cardOf, dose, input, kb, narrowKb, officialKb, SENIOR_BIRTH, TODAY } from "./__fixtures__/test-kb";
+import { cardOf, dose, input, kb, narrowKb, officialKb, ruleById, SENIOR_BIRTH, TODAY } from "./__fixtures__/test-kb";
 import { historyFromReview, inputFromBooklet } from "./booklet";
 import { citeFromSourceDocument, sourceLabel } from "./conflicts";
 import { evaluate } from "./evaluate";
@@ -51,7 +51,8 @@ describe("knowledge the engine reads", () => {
     expect(parsed.success ? [] : parsed.error.issues).toEqual([]);
     expect(Object.keys(kb.cantonPermissions)).toHaveLength(208);
     expect(kb.conflicts).toHaveLength(officialKb.conflicts.length);
-    expect(kb.rules).toHaveLength(narrowKb.rules.length);
+    // Since T13/T14 knowledge.json holds the rows itself; the fixture only fills vaccines it lacks.
+    expect(kb.rules.length).toBeGreaterThanOrEqual(officialKb.rules.length);
   });
 
   it("has a template for every key named by a rule row or a conflict", () => {
@@ -284,7 +285,17 @@ describe("influenza", () => {
   });
 
   it("CASE test 1: healthy 55-year-old in ZH -> not a routine recommendation, not covered, pharmacy allowed", () => {
-    const result = run({ ageYears: 55, pharmacyCanton: "ZH", requestedVaccines: ["influenza", "dtp_booster"] });
+    // Unanswered risk facts are unknown, not "no" (PR #37 fix 1): the pharmacist answers them first.
+    const healthy = Object.fromEntries(
+      ruleById("FLU.REC.RISK_COMPLICATIONS", "risk_group").params.tiers.flatMap((tier) =>
+        tier.anyOf === "all" ? [] : tier.anyOf.map((item) => [item.fact, "no"]),
+      ),
+    );
+    const unanswered = run({ ageYears: 55, pharmacyCanton: "ZH", requestedVaccines: ["influenza", "dtp_booster"] });
+    expect(cardOf(unanswered.verdicts, "influenza").status).toBe("information_missing");
+    expect(unanswered.followUps.map((item) => item.field)).toContain("pregnant");
+
+    const result = run({ ageYears: 55, pharmacyCanton: "ZH", requestedVaccines: ["influenza", "dtp_booster"], situations: healthy });
     const card = cardOf(result.verdicts, "influenza");
     expect(card.status).toBe("not_indicated");
     expect(card.reasons[0]?.key).toBe("reason.flu_optional_private");
@@ -345,7 +356,7 @@ describe("influenza", () => {
 describe("follow-up questions", () => {
   it("cites only requested vaccines and drops questions that change no requested card", () => {
     const result = run({ ageYears: 55, pharmacyCanton: "ZH", requestedVaccines: ["influenza"] });
-    expect(result.followUps.map((item) => item.field)).toEqual(["immunodeficiency", "chronic_lung_disease", "hasVaccinationRecord"]);
+    expect(result.followUps.map((item) => item.field)).toEqual(["pregnant", "immunodeficiency", "chronic_lung_disease"]);
     for (const question of result.followUps) {
       expect(question.affectsVaccines).toEqual(["influenza"]);
       expect(question.whyAsked.params).toEqual({ vaccines: "influenza" });
@@ -357,10 +368,11 @@ describe("follow-up questions", () => {
   it("does not ask about a chronic condition when the card cannot change", () => {
     // 70 years old, dose of this season recorded: a chronic disease changes neither status, place nor coverage.
     const result = run({ ageYears: 70, pharmacyCanton: "VD", hasVaccinationRecord: "yes", requestedVaccines: ["influenza"], history: [dose("influenza", "2026-11-10")] });
-    expect(result.followUps).toEqual([]);
-    // In ZH the general conditions exclude immunodeficiency and autoimmune disease: these two are asked, nothing else.
+    // Pregnancy still changes the permission here (VD excludes pregnant women from pharmacy vaccination): it is the only question.
+    expect(result.followUps.map((item) => item.field)).toEqual(["pregnant"]);
+    // In ZH the general conditions exclude pregnancy, immunodeficiency and autoimmune disease: these three are asked, nothing else.
     const zurich = run({ ageYears: 70, pharmacyCanton: "ZH", hasVaccinationRecord: "yes", requestedVaccines: ["influenza"], history: [dose("influenza", "2026-11-10")] });
-    expect(zurich.followUps.map((item) => item.field)).toEqual(["immunodeficiency", "autoimmune_disease"]);
+    expect(zurich.followUps.map((item) => item.field)).toEqual(["pregnant", "immunodeficiency", "autoimmune_disease"]);
   });
 
   it("asks for age and canton first, at most three other questions at a time, and stops once answered", () => {
@@ -376,9 +388,12 @@ describe("follow-up questions", () => {
 
 describe("vaccines without rule rows", () => {
   it("answers 'information missing' with a place to check, never a status", () => {
-    const result = run({ ageYears: 67, pharmacyCanton: "NE" });
+    // Rows of four vaccines removed, so the test holds whichever vaccines are encoded today.
+    const missing = ["covid19", "tbe", "rsv", "meningococcal"] as const;
+    const partialKb = { ...kb, rules: kb.rules.filter((rule) => !(missing as readonly string[]).includes(rule.vaccine)) };
+    const result = evaluate(input({ ageYears: 67, pharmacyCanton: "NE" }), partialKb, TODAY);
     expect(result.verdicts.map((item) => item.vaccine)).toEqual(["dtp_booster", "influenza", "covid19", "zoster", "pneumococcal", "tbe", "rsv", "meningococcal"]);
-    for (const vaccine of ["covid19", "zoster", "pneumococcal", "tbe", "rsv", "meningococcal"] as const) {
+    for (const vaccine of missing) {
       const card = cardOf(result.verdicts, vaccine);
       expect(card.status).toBe("information_missing");
       expect(card.reasons[0]?.key).toBe("reason.no_rule_encoded");
@@ -415,6 +430,13 @@ describe("booklet and refusals", () => {
     expect(history[0]).toMatchObject({ id: second.line.id, date: "1985-05-14", confirmedByPharmacist: true, datePrecision: "day" });
     const filled = inputFromBooklet(review, input());
     expect(filled).toMatchObject({ birthDate: review.birthDate, pharmacyCanton: "NE", hasVaccinationRecord: "yes", fromBookletId: "B2" });
+  });
+
+  it("the booklet postcode canton is also the residence canton, unless one was entered (T17: TBE risk area)", () => {
+    const review = mockDemoBooklets().find((item) => item.reading.bookletId === "B2");
+    if (!review) throw new Error("demo booklet B2 missing");
+    expect(inputFromBooklet(review, input()).residenceCanton).toBe("NE");
+    expect(inputFromBooklet(review, input({ residenceCanton: "TI" })).residenceCanton).toBe("TI");
   });
 
   it("builds the four refusals with a place to check", () => {

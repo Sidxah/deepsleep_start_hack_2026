@@ -4,10 +4,13 @@
  *
  * 1. Indication: age_range and risk_group rows say whether the vaccination is recommended at all.
  *    A vaccine without such rows (e.g. a booster for everyone) is indicated by its schedule alone.
- * 2. Schedule: seasonal_window (one dose per season) or booster_every_n_years (last dose + N years).
+ *    exposure (where the person lives or stays) and pregnancy_window rows are indications too.
+ * 2. Schedule: seasonal_window (one dose per season), product_transition (next product class),
+ *    dose_count (a series, then booster_every_n_years if a row exists), interval (minimum time since
+ *    the last dose) or booster_every_n_years (last dose + N years).
  * 3. Anything the rows do not cover gives "information missing" and a place to check.
  */
-import type { Citation, HistoryEntry, IsoDate, TemplateRef, VaccineId, VerdictStatus } from "@/lib/contracts";
+import type { Citation, HistoryEntry, IsoDate, Rule, TemplateRef, VaccineId, VerdictStatus } from "@/lib/contracts";
 import { ref } from "@/i18n/answers";
 import { addDays, addYears, ageOn, isIsoDay } from "./dates";
 import { dosesFor, lastDoseReadings } from "./history";
@@ -16,9 +19,15 @@ import { evaluateBooster, type BoosterValue } from "./rules/booster-every-n-year
 import { evaluateCatchupMatrix } from "./rules/catchup-matrix";
 import { isNotEncoded } from "./rules/not-encoded";
 import { evaluateRiskGroup } from "./rules/risk-group";
+import { evaluateDoseCount } from "./rules/dose-count";
+import { evaluateExposure } from "./rules/exposure";
+import { evaluateInterval } from "./rules/interval";
+import { evaluatePregnancyWindow } from "./rules/pregnancy-window";
+import { evaluateProductTransition } from "./rules/product-transition";
+import { ageInBand } from "./conditions";
 import { classifySeasonDose, evaluateSeasonalWindow, type SeasonDoseClass } from "./rules/seasonal-window";
 import { isActive, rulesOf, sentence, step, type EngineContext, type RuleOutcome, type StepDraft } from "./types";
-import { evaluateReadings } from "./uncertain";
+import { evaluateReadings, readings } from "./uncertain";
 
 export interface StatusResult {
   status: VerdictStatus;
@@ -69,11 +78,15 @@ function ignoredEntryReasons(undocumented: number, withoutDate: number): Templat
 
 interface Indication {
   /** "none" = the vaccine has no indication rows: the schedule alone decides. */
-  state: "indicated" | "not_indicated" | "age_missing" | "none";
+  state: "indicated" | "not_indicated" | "information_missing" | "age_missing" | "none";
   reason: TemplateRef | null;
+  /** Lines added to a "not indicated" card (e.g. pregnancy not entered). */
+  extraReasons?: TemplateRef[];
   steps: StepDraft[];
   citations: Citation[];
   ruleIds: string[];
+  /** A matched risk tier says "refer to the doctor" (e.g. RSV 18-64 at very high risk, D05 p6). */
+  referToDoctor?: { reason: TemplateRef; citation: Citation | null } | null;
 }
 
 function evaluateIndication(vaccine: VaccineId, context: EngineContext): Indication {
@@ -83,18 +96,27 @@ function evaluateIndication(vaccine: VaccineId, context: EngineContext): Indicat
   const riskRules = rulesOf(context.kb, vaccine, "risk_group", context.today)
     .filter((rule) => rule.layer === "recommendation")
     .map((rule) => evaluateRiskGroup(rule, context));
-  if (ageRules.length === 0 && riskRules.length === 0) {
+  const exposureRules = rulesOf(context.kb, vaccine, "exposure", context.today)
+    .filter((rule) => rule.layer === "recommendation")
+    .map((rule) => evaluateExposure(rule, context));
+  const pregnancyRules = rulesOf(context.kb, vaccine, "pregnancy_window", context.today)
+    .filter((rule) => rule.layer === "recommendation")
+    .map((rule) => evaluatePregnancyWindow(rule, context));
+  if (ageRules.length === 0 && riskRules.length === 0 && exposureRules.length === 0 && pregnancyRules.length === 0) {
     return { state: "none", reason: null, steps: [], citations: [], ruleIds: [] };
   }
 
   const positiveAge = ageRules.filter((item) => item.value.level !== "not_recommended");
   const matchedAge = positiveAge.find((item) => item.applies === 1);
   const matchedRisk = riskRules.filter((item) => item.applies === 1);
-  const matched: RuleOutcome<{ reason: TemplateRef }>[] = [...(matchedAge ? [matchedAge] : []), ...matchedRisk];
+  const matchedOther = [...exposureRules, ...pregnancyRules].filter((item) => item.applies === 1);
+  const matched: RuleOutcome<{ reason: TemplateRef }>[] = [...(matchedAge ? [matchedAge] : []), ...matchedRisk, ...matchedOther];
   const first = matched[0];
   if (first) {
+    const referring = matchedRisk.find((item) => item.value.referToDoctor);
     return {
       state: "indicated",
+      referToDoctor: referring ? { reason: referring.value.reason, citation: referring.citations[0] ?? null } : null,
       reason: first.value.reason,
       steps: matched.flatMap((item) => item.steps),
       citations: matched.flatMap((item) => item.citations),
@@ -105,11 +127,27 @@ function evaluateIndication(vaccine: VaccineId, context: EngineContext): Indicat
   const ageUndecided = context.age === null && positiveAge.some((item) => item.value.needsAge);
   if (ageUndecided) return { state: "age_missing", reason: null, steps: [], citations: [], ruleIds: [] };
 
+  // Pregnancy is never asked automatically: when it was not entered, the card says so instead of a silent "no".
+  const pregnancyOpen = pregnancyRules.some((item) => item.applies === -1);
+  // An unknown fact may still turn the answer into "indicated": "not indicated" needs every indication rule at 0.
+  const unknownFact = [...positiveAge, ...riskRules, ...exposureRules, ...pregnancyRules].some((item) => item.applies === -1);
+  if (unknownFact) {
+    return {
+      state: "information_missing",
+      reason: ref("reason.indication_facts_missing", {}),
+      extraReasons: pregnancyOpen ? [ref("reason.pregnancy_not_entered", {})] : [],
+      steps: [],
+      citations: [],
+      ruleIds: [],
+    };
+  }
+
   // No recommendation applies to the entered facts. A "may be considered" row supplies the sentence.
   const optional = ageRules.find((item) => item.value.level === "not_recommended" && item.applies === 1);
   return {
     state: "not_indicated",
     reason: optional ? optional.value.reason : ref("reason.not_indicated_from_inputs", {}),
+    extraReasons: pregnancyOpen ? [ref("reason.pregnancy_not_entered", {})] : [],
     steps: [],
     citations: optional ? optional.citations : [],
     ruleIds: optional ? [optional.ruleId] : [],
@@ -426,6 +464,183 @@ function noDocumentedDose(vaccine: VaccineId, context: EngineContext, extraReaso
   });
 }
 
+// ───────────────────────────── Series, interval, product class (T11) ─────────────────────────────
+
+/** A record exists (booklet reviewed or "yes" answered): "no dose recorded" then means none was given. */
+function recordKnown(context: EngineContext): boolean {
+  return context.input.hasVaccinationRecord === "yes" || context.input.fromBookletId !== null;
+}
+
+function indicationBase(indication: Indication, ruleIds: string[], citations: Citation[]) {
+  return { citations: [...indication.citations, ...citations], ruleIdsFired: [...indication.ruleIds, ...ruleIds] };
+}
+
+function withIndication(indication: Indication, reasons: TemplateRef[]): TemplateRef[] {
+  return [...reasons, ...(indication.reason ? [indication.reason] : [])];
+}
+
+function productTransitionStatus(vaccine: VaccineId, context: EngineContext, indication: Indication): StatusResult {
+  const rule = rulesOf(context.kb, vaccine, "product_transition", context.today)[0];
+  if (!rule) return notEncoded();
+  const band = ageInBand(context.age, rule.params.minAgeYears, null);
+  if (band === -1) return result("information_missing", [ref("reason.age_missing", {})], { whereToCheck: ref("check.answer_follow_ups", {}) });
+  if (band === 0 && indication.state !== "indicated") {
+    return result("not_indicated", [ref("reason.not_indicated_from_inputs", {})], { citations: rule.citations, ruleIdsFired: [rule.id] });
+  }
+  const doses = dosesFor(vaccine, context.input.history);
+  const extraReasons = ignoredEntryReasons(doses.undocumented, doses.withoutDate);
+  if (doses.counted.length === 0 && !recordKnown(context)) return noDocumentedDose(vaccine, context, extraReasons);
+  const outcome = evaluateProductTransition(rule, context, doses.counted);
+  const extra = { ...indicationBase(indication, [rule.id], rule.citations), steps: [...indication.steps, ...outcome.steps] };
+  if (outcome.applies === -1) {
+    return result("information_missing", [ref("reason.prior_product_unknown", {}), ...extraReasons], {
+      ...extra,
+      whereToCheck: ref("check.booklet_or_enter_dose", {}),
+    });
+  }
+  // An unclear date is computed with its earliest and with its latest reading; the answer stands only if both agree.
+  // The answer is the same when the class is the same and the dose is due (or not yet due) under both readings.
+  const earliestOutcome = evaluateProductTransition(rule, context, doses.counted, "earliest");
+  const answerOf = (item: typeof outcome) => ({
+    applies: item.applies,
+    next: item.value.next.join(","),
+    notYetDue: item.value.earliest !== null && item.value.earliest > context.today,
+  });
+  const latestAnswer = answerOf(outcome);
+  const earliestAnswer = answerOf(earliestOutcome);
+  const disagree =
+    earliestAnswer.applies !== latestAnswer.applies ||
+    earliestAnswer.next !== latestAnswer.next ||
+    earliestAnswer.notYetDue !== latestAnswer.notYetDue;
+  if (disagree) {
+    const days = doses.counted.flatMap((entry) => readings(entry)).sort();
+    return result("information_missing", withIndication(indication, [ref("reason.confirm_date", { a: days[0] ?? "", b: days.at(-1) ?? "" }), ...extraReasons]), {
+      ...extra,
+      whereToCheck: ref("check.booklet_or_enter_dose", {}),
+      steps: [...extra.steps, step("conclude", ref("calc.readings_disagree", { today: context.today }), { isResult: true, result: -1 })],
+    });
+  }
+  if (outcome.applies === 0) return result("up_to_date", withIndication(indication, [ref("reason.no_further_product", {}), ...extraReasons]), extra);
+  const earliest = outcome.value.earliest;
+  const classes = outcome.value.next.join(",");
+  if (earliest !== null && earliest > context.today) {
+    return result("not_yet_due", withIndication(indication, [ref("reason.next_product_from", { classes, date: earliest }), ...extraReasons]), {
+      ...extra,
+      nextDoseDate: earliest,
+    });
+  }
+  return result("due", withIndication(indication, [ref("reason.next_product", { classes }), ...extraReasons]), {
+    ...extra,
+    nextDoseDate: earliest,
+  });
+}
+
+function seriesStatus(vaccine: VaccineId, context: EngineContext, indication: Indication): StatusResult {
+  const rule = rulesOf(context.kb, vaccine, "dose_count", context.today)[0];
+  if (!rule) return notEncoded();
+  const doses = dosesFor(vaccine, context.input.history);
+  const extraReasons = ignoredEntryReasons(doses.undocumented, doses.withoutDate);
+  if (doses.counted.length === 0) {
+    if (!recordKnown(context)) return noDocumentedDose(vaccine, context, extraReasons);
+    const outcome = evaluateDoseCount(rule, context, []);
+    return result("due", withIndication(indication, [ref("reason.series_start", { doses: rule.params.doses }), ...extraReasons]), {
+      ...indicationBase(indication, [rule.id], rule.citations),
+      steps: [...indication.steps, ...outcome.steps],
+    });
+  }
+
+  // An unclear date is computed with its earliest and with its latest reading; the answer stands only if both agree.
+  const early = doses.counted.map((entry) => readings(entry)[0] as IsoDate);
+  const late = doses.counted.map((entry) => readings(entry).at(-1) as IsoDate);
+  const branches = [early, late].map((dates) => {
+    const outcome = evaluateDoseCount(rule, context, dates);
+    return { outcome, status: seriesBranchStatus(outcome.value, outcome.applies, context.today) };
+  });
+  const [first, second] = branches;
+  if (!first || !second) return notEncoded();
+  if (first.status !== second.status) {
+    return result("information_missing", [ref("reason.confirm_date", { a: early.join(","), b: late.join(",") }), ...extraReasons], {
+      ...indicationBase(indication, [rule.id], rule.citations),
+      whereToCheck: ref("check.answer_follow_ups", {}),
+      steps: [...indication.steps, step("conclude", ref("calc.readings_disagree", { today: context.today }), { isResult: true, result: -1 })],
+    });
+  }
+  const { outcome, status } = first;
+  const value = outcome.value;
+  const extra = { ...indicationBase(indication, [rule.id], rule.citations), steps: [...indication.steps, ...outcome.steps] };
+  if (status === "complete") {
+    if (rulesOf(context.kb, vaccine, "booster_every_n_years", context.today).length > 0) return boosterStatus(vaccine, context, indication);
+    return result("up_to_date", withIndication(indication, [ref("reason.series_complete", { doses: value.doses }), ...extraReasons]), extra);
+  }
+  const date = value.nextEarliest ?? context.today;
+  const dose = value.nextDose ?? value.given + 1;
+  if (status === "not_yet_due") {
+    return result("not_yet_due", withIndication(indication, [ref("reason.next_dose_from", { dose, date }), ...extraReasons]), { ...extra, nextDoseDate: date });
+  }
+  if (status === "catch_up_needed") {
+    return result("catch_up_needed", withIndication(indication, [ref("reason.series_window_passed", { dose, end: value.nextLatest ?? date }), ...extraReasons]), {
+      ...extra,
+      whereToCheck: ref("check.official_documents", {}),
+    });
+  }
+  if (status === "unknown") return notEncoded();
+  return result("due", withIndication(indication, [ref("reason.due_since", { date }), ...extraReasons]), { ...extra, nextDoseDate: date });
+}
+
+function seriesBranchStatus(
+  value: { nextEarliest: IsoDate | null; nextLatest: IsoDate | null },
+  applies: -1 | 0 | 1,
+  today: IsoDate,
+): "complete" | "not_yet_due" | "due" | "catch_up_needed" | "unknown" {
+  if (applies === 1) return "complete";
+  if (applies === -1 || value.nextEarliest === null) return "unknown";
+  if (value.nextEarliest > today) return "not_yet_due";
+  if (value.nextLatest !== null && value.nextLatest < today) return "catch_up_needed";
+  return "due";
+}
+
+function intervalStatus(vaccine: VaccineId, context: EngineContext, indication: Indication): StatusResult {
+  const rule = rulesOf(context.kb, vaccine, "interval", context.today)[0];
+  if (!rule) return notEncoded();
+  const doses = dosesFor(vaccine, context.input.history);
+  const extraReasons = ignoredEntryReasons(doses.undocumented, doses.withoutDate);
+  const lastReadings = lastDoseReadings(doses.counted);
+  if (lastReadings.length === 0) {
+    if (!recordKnown(context)) return noDocumentedDose(vaccine, context, extraReasons);
+    return result("due", withIndication(indication, [ref("reason.no_documented_dose", {}), ...extraReasons]), {
+      ...indicationBase(indication, [rule.id], rule.citations),
+      steps: [...indication.steps, step("read_input", ref("calc.no_documented_dose", {}), { result: 0 })],
+    });
+  }
+  const outcomes = lastReadings.map((day) => evaluateInterval(rule, context, day));
+  const reached = new Set(outcomes.map((item) => item.applies));
+  const first = outcomes[0];
+  const firstDay = lastReadings[0];
+  const lastDay = lastReadings[lastReadings.length - 1];
+  if (!first || !firstDay || !lastDay) return notEncoded();
+  if (reached.size > 1) {
+    return result("information_missing", [ref("reason.confirm_date", { a: firstDay, b: lastDay }), ...extraReasons], {
+      ...indicationBase(indication, [rule.id], rule.citations),
+      whereToCheck: ref("check.answer_follow_ups", {}),
+      steps: [...indication.steps, step("read_input", ref("calc.ambiguous_date", { a: firstDay, b: lastDay }), { result: -1 })],
+    });
+  }
+  // Same answer under every reading: the latest reading gives the safe (latest) earliest date.
+  const chosen = outcomes[outcomes.length - 1] ?? first;
+  const earliest = chosen.value.earliest ?? context.today;
+  const extra = {
+    ...indicationBase(indication, [rule.id], rule.citations),
+    steps: [
+      ...indication.steps,
+      step("read_input", ref("calc.last_documented_dose", { vaccine, date: lastDay }), { inputDate: lastDay }),
+      ...chosen.steps,
+    ],
+    nextDoseDate: earliest,
+  };
+  if (chosen.applies === 1) return result("due", withIndication(indication, [ref("reason.due_since", { date: earliest }), ...extraReasons]), extra);
+  return result("not_yet_due", withIndication(indication, [ref("reason.not_before", { date: earliest }), ...extraReasons]), extra);
+}
+
 // ───────────────────────────── Entry point ─────────────────────────────
 
 /** The history entries that count for this vaccine (used by tests and the booklet screen). */
@@ -451,13 +666,34 @@ export function evaluateStatus(vaccine: VaccineId, context: EngineContext): Stat
     });
   }
   if (indication.state === "not_indicated") {
-    return result("not_indicated", indication.reason ? [indication.reason] : [], {
+    return result("not_indicated", [...(indication.reason ? [indication.reason] : []), ...(indication.extraReasons ?? [])], {
       citations: indication.citations,
       ruleIdsFired: indication.ruleIds,
     });
   }
+  if (indication.state === "information_missing") {
+    return result("information_missing", [...(indication.reason ? [indication.reason] : []), ...(indication.extraReasons ?? [])], {
+      whereToCheck: ref("check.answer_follow_ups", {}),
+    });
+  }
 
+  const scheduled = scheduleStatus(vaccine, rules, context, indication);
+  const refer = indication.referToDoctor;
+  if (refer && scheduled.referToDoctor === null && ACTIONABLE.includes(scheduled.status)) {
+    return { ...scheduled, referToDoctor: refer };
+  }
+  return scheduled;
+}
+
+/** Statuses where a dose would be given now: a "refer to doctor" tier applies to them. */
+const ACTIONABLE: readonly VerdictStatus[] = ["due", "booster_due", "catch_up_needed"];
+
+function scheduleStatus(vaccine: VaccineId, rules: readonly Rule[], context: EngineContext, indication: Indication): StatusResult {
   if (rules.some((rule) => rule.type === "seasonal_window")) return seasonalStatus(vaccine, context, indication);
+  if (rules.some((rule) => rule.type === "product_transition")) return productTransitionStatus(vaccine, context, indication);
+  if (rules.some((rule) => rule.type === "dose_count")) return seriesStatus(vaccine, context, indication);
+  if (rules.some((rule) => rule.type === "interval")) return intervalStatus(vaccine, context, indication);
   if (rules.some((rule) => rule.type === "booster_every_n_years")) return boosterStatus(vaccine, context, indication);
+  // Indicated but no schedule row: no answer without a rule. A single dose (e.g. RSV, D05) needs its own dose_count row.
   return notEncoded();
 }

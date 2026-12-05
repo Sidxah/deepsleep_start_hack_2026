@@ -1,0 +1,161 @@
+{
+  "id": "04-b2-ne-67-pneumococcal-and-demo-cards",
+  "title": "CASE test 4 + demo flow, booklet B2: no PCV recorded, 65+ -> 1 conjugate dose (D01 p16); NE 'Not in cantonal list' vs pharmaSuisse 'Allowed' (Rules 103) -> doctor needed. dT dose at 45 on 07.09.2004 -> +20 y = 07.09.2024, booster due (D01 p7, p14-15). COVID-19 last dose 03.11.2025 + 6 months -> due (D01 p30). Not in expect: influenza window (TO VERIFY, mentor Q8).",
+  "today": "2026-12-05",
+  "input": {
+    "referenceDate": "2026-12-05",
+    "ageYears": null,
+    "birthDate": "1959-08-02",
+    "pharmacyCanton": "NE",
+    "residenceCanton": "NE",
+    "situations": {},
+    "clinical": {},
+    "pregnancyWeek": null,
+    "expectedDueDate": null,
+    "indication": "routine",
+    "hasVaccinationRecord": "yes",
+    "history": [
+      {
+        "id": "H-1",
+        "antigens": [
+          "diphtheria",
+          "tetanus"
+        ],
+        "vaccine": "dtp_booster",
+        "productClass": null,
+        "date": "1984-05-14",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": null,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      },
+      {
+        "id": "H-2",
+        "antigens": [
+          "diphtheria",
+          "tetanus"
+        ],
+        "vaccine": "dtp_booster",
+        "productClass": null,
+        "date": "2004-09-07",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": null,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      },
+      {
+        "id": "H-3",
+        "antigens": [
+          "influenza"
+        ],
+        "vaccine": "influenza",
+        "productClass": null,
+        "date": "2024-10-21",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": null,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      },
+      {
+        "id": "H-4",
+        "antigens": [
+          "influenza"
+        ],
+        "vaccine": "influenza",
+        "productClass": null,
+        "date": "2025-11-03",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": null,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      },
+      {
+        "id": "H-5",
+        "antigens": [
+          "covid19"
+        ],
+        "vaccine": "covid19",
+        "productClass": null,
+        "date": "2025-11-03",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": null,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      },
+      {
+        "id": "H-6",
+        "antigens": [
+          "zoster"
+        ],
+        "vaccine": "zoster",
+        "productClass": "adjuvanted_subunit_zoster",
+        "date": "2026-10-15",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": 1,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      }
+    ],
+    "requestedVaccines": [
+      "pneumococcal"
+    ],
+    "fromBookletId": null
+  },
+  "sourcesOfTruth": [
+    {
+      "doc": "D01",
+      "page": 16,
+      "quote": "Bisher keine PCV-Impfdosis erhalten: 1 Dosis mit PCV20 oder PCV21"
+    },
+    {
+      "doc": "T01",
+      "page": null,
+      "quote": "Rules row 103"
+    },
+    {
+      "doc": "D01",
+      "page": 7,
+      "quote": "Zwischen 25 – 64 Jahren werden dT-Auffrischimpfungen im Intervall von 20 Jahren empfohlen"
+    },
+    {
+      "doc": "D01",
+      "page": 30,
+      "quote": "6 Monate"
+    }
+  ],
+  "expect": {
+    "cards": {
+      "pneumococcal": {
+        "status": "due",
+        "permission": "doctor_needed"
+      },
+      "dtp_booster": {
+        "status": "booster_due",
+        "nextDoseDate": "2024-09-07"
+      },
+      "covid19": {
+        "status": "due"
+      }
+    },
+    "refusal": false,
+    "followUpsInclude": []
+  }
+}

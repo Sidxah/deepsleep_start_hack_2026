@@ -67,7 +67,7 @@ The front end builds against `src/lib/contracts.ts` through the facade `src/lib/
 - **The data pack stays internal** (00_README §4; details and commands in `docs/case/FABLE_KICKOFF.md` §7):
   - never copy a file from `docs/case/data/` anywhere else (another repo, gist, chat tool, `public/`, the bundle, Slack, Drive); `src/` imports only `src/knowledge/knowledge.json` (short quotes + table rows);
   - booklet images never in `public/` nor imported (the demo loads them from the laptop; SVG placeholders in mocks); never real patient data to any API; the booklet reader transcribes name and address for prefill only: memory only, never stored or logged (D20); pipeline 1 calls no external API;
-  - any public link or the submission ZIP = a filtered copy without history (`git archive` excluding `docs/case`, `eval/gold`, `pipeline/build`).
+  - any public link or the submission ZIP = a filtered copy without history (`git archive` excluding `docs/case`, `eval/gold`, `eval/cases`, `pipeline/build`).
 - **Zero hard-coding** on demo names, IDs or scenario titles. Judges may use data we have never seen.
 - **Git.** Never rename or delete shared branches. Never rewrite pushed history (no force push, no amend or rebase of pushed commits). Merge commits only. No files over 100 MB. `git pull` before working.
 - **No invented numbers or citations**, anywhere (UI copy, README, pitch, defense).

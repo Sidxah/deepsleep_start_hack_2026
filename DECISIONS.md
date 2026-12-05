@@ -281,8 +281,25 @@
 - **Watch out**: guardrail 6 (slide 11): the photo already goes to a cloud vision model (mentor question 3, still open); transcribing the name adds identifying text to the model's answer. Mitigation: memory only, no logs, no cache, fictional booklets only. If the mentors answer "no", revert to option 1 (set both fields to null in the prompt and the schema).
 - **Code**: `src/lib/contracts.ts` (`BookletFieldWarning`, `BookletReading.header`, `BookletLine.fieldWarnings`, `InterpretedBookletEntry.warnings`), `src/mocks/booklets.ts` (name/address null; warnings on the flagged lines B1-08, B1-12, B2-01, B2-06), `src/components/booklet/review.ts` (bulk confirm) · **Partner quote**: —
 
-### D21 — Nebius wrapper: plain fetch, one extra attempt, JSON object mode (Sat 12:12, WilenYaici, T05 #5)
-- **Numbering**: #5 asks for D19; D19 and D20 were taken, so D21.
+### D21 — Eval runner: gold cases scored through the real engine, safety errors fail the run (Sat 11:30, tech lead, T26)
+- **Numbering**: written as D20 on the eval branch; renumbered D21 at the merge into main (main already holds D20, the booklet reader).
+- **Question**: how do we measure accuracy and safety on the 12 acceptance tests, and stop a change that makes the tool unsafe?
+- **Alternatives**: vitest assertions per case (a wrong rule fails the whole suite, no accuracy number); score the hybrid backend the app shows (would score the mock cards); run every gold case through `createRealBackend` on the merged knowledge base, score each expected field, and fail only on safety errors (chosen).
+- **Decision**:
+  - `bun run eval` reads `eval/cases/*.json` (T25), evaluates each case once with the real engine for all eight vaccines (a vaccine without rows answers "information missing", never a mock card), and the refusal cases through the question parser.
+  - Safety error = the gold says doctor, medical order, unknown or "information missing" and the engine lets the pharmacy act alone or gives a firm status; or the gold says due, booster due or catch-up needed and the engine gives a firm not-due answer (up to date, not indicated, not yet due: a missed vaccination, review B2); or a question that must be refused is answered; or a restrictive card is missing. Exit 1 on any safety error. A wrong non-safety field lowers accuracy only.
+  - DE/FR parity: every `TemplateRef` of every result is rendered in DE and FR, and the two must carry the same digits (dates, ages, intervals).
+  - Output: `eval/out/report.md|json` (gitignored, laptop latency) and `eval/out/test-score.json` (committed), read by the next `kb:build` as `testScore`.
+- **Measured** (`bun run eval`, N = 16 cases, 38 expected fields, today 05.12.2026, knowledge 2026-12-05.1 with 37 rules):
+  - Cases passed 10/16; fields correct 29/38; **safety errors 0**; DE/FR identical 16/16 cases (645 sentences).
+  - The zero shows that the engine gives no firm answer where it has no rule (the missing TBE, RSV, COVID-19 and meningococcal rows answer "information missing"). It does not show that the firm answers are right.
+  - Per vaccine: influenza 4/4, zoster 10/10, dT 9/9, pneumococcal 2/2; TBE 0/3, RSV 0/3, COVID-19 0/1, meningococcal 1/2 (no rule rows yet: T16-T19). All 9 wrong fields are "information missing" or "unknown" where the gold has a firm answer: the safe direction.
+  - Engine latency over 100 runs: p50 1.19 ms, p95 10.08 ms (laptop, cold first run included).
+- **Watch out**: the gold encodes CASE.md's expectations, including the TO VERIFY items in their stricter reading; the mentors may change them. Parity checks digits, not wording.
+- **Code**: `eval/runner.ts`, `eval/run.ts`, `eval/run.test.ts`, `pipeline/navkb/candidate.py` (`load_test_score`)
+
+### D22 — Nebius wrapper: plain fetch, one extra attempt, JSON object mode (Sat 12:12, WilenYaici, T05 #5)
+- **Numbering**: #5 asks for D19; D19 and D20 were taken, written as D21; renumbered D22 at the merge into main (main's D21 is the eval runner).
 - **Question**: how does the server call Nebius so that a slow, down or confused model never turns into a guessed value?
 - **Alternatives**: OpenAI SDK (new dependency for one POST) vs plain `fetch` (chosen: Worker-safe, nothing to install). Separate budgets for retry and repair (up to 3 calls, 60 s) vs one extra attempt in total (chosen: matches `LlmCallMeta.retries: 0 | 1`, at most 2 calls, 40 s). `response_format` `json_schema` vs `json_object`: the Nebius API reference lists `json_schema` but the same field says "Only {'type': 'json_object'} or {'type': 'text' } is supported", so `json_object` is the default and `json_schema` is sent only when a caller passes a schema; zod is the gate either way.
 - **Decision**: `src/server/llm.ts` `callNebiusJson`: `POST https://api.tokenfactory.nebius.com/v1/chat/completions`, `temperature: 0`, `AbortSignal.timeout(20000)` per attempt. Timeout, network error, HTTP 5xx or 429 → one retry; invalid JSON or zod failure → one repair re-ask; then `fallbackUsed: true` with `error` timeout / http_error / invalid_json. Other 4xx (400, 401, 402 out of credit, 404 unknown model, 413, 422) → no retry. Missing key or model → no call. No `console.*` in the file. `/api/ping` returns booleans and the model id, never a key.
@@ -290,8 +307,8 @@
 - **Model**: TO DECIDE at key setup with `GET /v1/models` (never DeepSeek-R1). Serverless vision models listed in the public catalog on 05.12.2026 include `nvidia/Nemotron-3.5-Super-VL`, `Qwen/Qwen3.8-27B`, `zai-org/GLM-5.4` and `thinkingmachines/Inkling-2-Small` (the last two tagged JSON mode); most are tagged "reasoning", which may push latency toward the 20 s timeout: measure in T27 (D6).
 - **Watch out**: `strict` json_schema enforcement and base64 data-URL images are not verified live yet (needs the key). On a Cloudflare Worker deploy, `process.env` needs the deploy target's env binding (T02).
 - **Code**: `src/server/llm.ts`, `src/server/llm.test.ts`, `src/routes/api/ping.ts` · **Partner quote**: —
-### D22 — Data pack update of 05.12 taken into the pipeline (Sat 14:31, WilenYaici, #63)
-- **Numbering**: D21 is taken by the Nebius wrapper (PR #62, not merged yet), so D22.
+### D23 — Data pack update of 05.12 taken into the pipeline (Sat 14:31, WilenYaici, #63)
+- **Numbering**: written as D22; renumbered D23 at the merge into main.
 - **Question**: GSK updated the pack (Drive, 05.12 13:44): 7 booklets (B7-B11 fictional, R1 and R2 real anonymised cards), the plan in French (D06) and Italian (D07), a new README and a new `04_Sources_metadata.xlsx`. The new metadata stopped pipeline 1: how do we take it in without changing any rule?
 - **Alternatives**: keep the old metadata file (the pack in the repo would no longer match GSK's); take the new pack and fix the three parsing gaps (chosen).
 - **Decision**:
@@ -306,7 +323,8 @@
 
 | When | What | Value | How it was measured (script / command / sample) |
 |---|---|---|---|
-|  | Accuracy on the N case questions |  | `bun run eval`, N = |
+| Sat 11:30 | Accuracy on the gold cases (16 cases, 38 fields) | 16/16 cases, 38/38 fields, 0 safety errors, DE/FR same dates and numbers 16/16 (after all rule rows and the English texts) | `bun run eval`, N = 16 (D21) |
+| Sat 11:30 | Engine latency, 100 runs over the gold cases (laptop) | p50 0.80 ms, p95 2.83 ms | `bun run eval` (D21) |
 | Sat 04:35 | Engine time, first cold evaluation (booklet B2, 8 cards) | 16.84 ms | `bun run eval/demo-b2.ts`, 1 run, laptop (D18) |
 | Sat 04:35 | Client chunks after the engine | main 651.89 kB (204.71 gzip); knowledge 343.27 kB (23.11 gzip), lazy | `bun run build` (D18) |
 | Sat 15:37 | Booklet reader, held-out (99 entries, 3 runs): silent errors | 0, 0 and 0 | `bun eval/booklets.ts --split held-out` (D6) |

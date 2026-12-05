@@ -12,11 +12,12 @@
  * Raw readings go to eval/out/booklets/ (git-ignored; name and address are blanked before saving). Run locally only.
  */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { fallbackReading, mergeReadings, readBookletImage, withDateChecks, type CallOutcome } from "@/server/booklet-read";
 import type { BookletLine, BookletReading } from "@/lib/contracts";
 
-const ROOT = join(import.meta.dir, "..");
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GOLD_DIR = join(ROOT, "eval", "gold", "booklets");
 const PHOTO_DIR = join(ROOT, "docs", "case", "data", "03_Vaccination_booklets");
 const OUT_DIR = join(ROOT, "eval", "out", "booklets");
@@ -274,7 +275,7 @@ function report(run: Run, golds: Gold[]) {
     const group = gold.real ? "real" : gold.layout === "card" ? "card" : "booklet";
     for (const target of [all, (groups[group] ??= {})]) for (const [k, v] of Object.entries(t)) bump(target, k, v);
     const silent = Object.entries(t).filter(([k]) => k.endsWith("_silent")).reduce((s, [, v]) => s + v, 0);
-    console.log(`  ${b.id.padEnd(4)} ${String(t.found ?? 0).padStart(2)}/${t.entries} found, silent errors ${silent}, wall ${(b.wallMs / 1000).toFixed(1)} s`);
+    console.log(`  ${b.id.padEnd(4)} ${String(t["found"] ?? 0).padStart(2)}/${t["entries"]} found, silent errors ${silent}, wall ${(b.wallMs / 1000).toFixed(1)} s`);
     for (const d of details) console.log(`       ${d}`);
   }
   const pageMs = run.booklets.flatMap((b) => b.pages.map((p) => p.ms));
@@ -293,14 +294,14 @@ function report(run: Run, golds: Gold[]) {
     const cells = fields
       .filter((f) => (t[`${f}_ok`] ?? 0) + (t[`${f}_flagged`] ?? 0) + (t[`${f}_silent`] ?? 0) > 0)
       .map((f) => `${f} ${t[`${f}_ok`] ?? 0}/${t[`${f}_flagged`] ?? 0}/${t[`${f}_silent`] ?? 0}`);
-    console.log(`  [${name}] found ${t.found ?? 0}/${t.entries}; ok/flagged/SILENT: ${cells.join(", ")}`);
-    console.log(`  [${name}] false alerts (blocking) ${t.false_alerts ?? 0}/${t.found ?? 0}, lines with a blocking warning ${t.warned_lines ?? 0}`);
+    console.log(`  [${name}] found ${t["found"] ?? 0}/${t["entries"]}; ok/flagged/SILENT: ${cells.join(", ")}`);
+    console.log(`  [${name}] false alerts (blocking) ${t["false_alerts"] ?? 0}/${t["found"] ?? 0}, lines with a blocking warning ${t["warned_lines"] ?? 0}`);
   }
   console.log(
-    `  pages ${all.pages}, fallback ${all.fallback_pages ?? 0}, retried ${all.retried_pages ?? 0}; ` +
+    `  pages ${all["pages"]}, fallback ${all["fallback_pages"] ?? 0}, retried ${all["retried_pages"] ?? 0}; ` +
       `page p50 ${(pct(pageMs, 50) / 1000).toFixed(1)} s p95 ${(pct(pageMs, 95) / 1000).toFixed(1)} s; ` +
       `booklet (pages in parallel) p50 ${(pct(wallMs, 50) / 1000).toFixed(1)} s p95 ${(pct(wallMs, 95) / 1000).toFixed(1)} s; ` +
-      `cost ${Number.isNaN(cost) ? "n/a" : `${anyLate ? ">= " : ""}$${cost.toFixed(4)} total, ${((cost / all.pages!) * 100).toFixed(2)} US ct/page`}`,
+      `cost ${Number.isNaN(cost) ? "n/a" : `${anyLate ? ">= " : ""}$${cost.toFixed(4)} total, ${((cost / all["pages"]!) * 100).toFixed(2)} US ct/page`}`,
   );
   console.log(`  calls per photo: ${run.model} [${calls(0)}]${run.checkModel ? `; ${run.checkModel} [${calls(1)}]` : ""}`);
 }

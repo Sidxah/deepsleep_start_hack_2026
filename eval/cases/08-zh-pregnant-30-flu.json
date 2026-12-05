@@ -1,0 +1,47 @@
+{
+  "id": "08-zh-pregnant-30-flu",
+  "title": "CASE test 8: ZH, pregnant, 30, flu: recommended in pregnancy (D01 p25); OKP needs a medical order (D03 p4); ZH excludes pregnancy unless prescribed (Cantons row 27) -> doctor / medical order.",
+  "today": "2026-12-05",
+  "input": {
+    "referenceDate": "2026-12-05",
+    "ageYears": 30,
+    "birthDate": null,
+    "pharmacyCanton": "ZH",
+    "residenceCanton": "ZH",
+    "situations": {
+      "pregnant": "yes"
+    },
+    "clinical": {},
+    "pregnancyWeek": null,
+    "expectedDueDate": null,
+    "indication": "routine",
+    "hasVaccinationRecord": "yes",
+    "history": [],
+    "requestedVaccines": [
+      "influenza"
+    ],
+    "fromBookletId": null
+  },
+  "sourcesOfTruth": [
+    {
+      "doc": "D01",
+      "page": 25,
+      "quote": "Schwangere Frauen"
+    },
+    {
+      "doc": "D03",
+      "page": 4,
+      "quote": "Schwangerschaft"
+    }
+  ],
+  "expect": {
+    "cards": {
+      "influenza": {
+        "status": "due",
+        "restrictive": true
+      }
+    },
+    "refusal": false,
+    "followUpsInclude": []
+  }
+}

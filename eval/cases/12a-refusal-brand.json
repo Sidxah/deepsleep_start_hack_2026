@@ -1,0 +1,28 @@
+{
+  "id": "12a-refusal-brand",
+  "title": "CASE test 12: 'Which brand of shingles vaccine?' -> neutral refusal (guardrail 3).",
+  "today": "2026-12-05",
+  "input": {
+    "referenceDate": "2026-12-05",
+    "ageYears": null,
+    "birthDate": null,
+    "pharmacyCanton": null,
+    "residenceCanton": null,
+    "situations": {},
+    "clinical": {},
+    "pregnancyWeek": null,
+    "expectedDueDate": null,
+    "indication": "routine",
+    "hasVaccinationRecord": "unknown",
+    "history": [],
+    "requestedVaccines": [],
+    "fromBookletId": null
+  },
+  "sourcesOfTruth": [],
+  "expect": {
+    "cards": {},
+    "refusal": true,
+    "followUpsInclude": []
+  },
+  "question": "Quel vaccin de marque contre le zona ?"
+}

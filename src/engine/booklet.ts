@@ -35,12 +35,16 @@ export function historyFromReview(review: BookletReview): HistoryEntry[] {
     });
 }
 
-/** The input of a booklet consultation: birth date and canton from the booklet unless already entered. */
+/**
+ * The input of a booklet consultation: birth date and canton from the booklet unless already entered.
+ * The canton is inferred from the patient's postcode, so it is the residence canton too (TBE risk area).
+ */
 export function inputFromBooklet(review: BookletReview, input: PatientInput): PatientInput {
   return {
     ...input,
     birthDate: input.birthDate ?? review.birthDate,
     pharmacyCanton: input.pharmacyCanton ?? review.reading.cantonInferred,
+    residenceCanton: input.residenceCanton ?? review.reading.cantonInferred,
     hasVaccinationRecord: "yes",
     history: historyFromReview(review),
     fromBookletId: review.reading.bookletId,

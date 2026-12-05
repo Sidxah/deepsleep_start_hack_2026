@@ -421,6 +421,13 @@ describe("booklet and refusals", () => {
     expect(filled).toMatchObject({ birthDate: review.birthDate, pharmacyCanton: "NE", hasVaccinationRecord: "yes", fromBookletId: "B2" });
   });
 
+  it("the booklet postcode canton is also the residence canton, unless one was entered (T17: TBE risk area)", () => {
+    const review = mockDemoBooklets().find((item) => item.reading.bookletId === "B2");
+    if (!review) throw new Error("demo booklet B2 missing");
+    expect(inputFromBooklet(review, input()).residenceCanton).toBe("NE");
+    expect(inputFromBooklet(review, input({ residenceCanton: "TI" })).residenceCanton).toBe("TI");
+  });
+
   it("builds the four refusals with a place to check", () => {
     expect(buildRefusal("brand_choice", kb)).toMatchObject({ message: { key: "refusal.brand_choice" }, whereToCheck: { key: "check.product_information" } });
     expect(buildRefusal("diagnosis", kb).whereToCheck?.key).toBe("check.doctor");

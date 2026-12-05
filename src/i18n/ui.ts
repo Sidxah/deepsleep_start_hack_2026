@@ -381,6 +381,7 @@ const base = {
   "v3.vaccines": { de: "Impfungen", fr: "Vaccins" },
   "v3.booklet": { de: "Impfausweis", fr: "Carnet" },
   "v3.entries": { de: "{n} Einträge", fr: "{n} inscriptions" },
+  "v3.confirmAll": { de: "Alle {n} bestätigen", fr: "Tout confirmer ({n})" },
   "v3.born": { de: "Geboren am", fr: "Né(e) le" },
   "v3.readFromBooklet": { de: "aus dem Impfausweis gelesen", fr: "lu sur le carnet" },
   "v3.notRead": { de: "Nicht gelesen", fr: "Non lu" },

@@ -401,6 +401,19 @@ describe("V3 form, then the answer (questions of case 1)", () => {
 });
 
 describe("V3 booklet: read, confirm, status per vaccine", () => {
+  it.each(["fr", "de"] as const)("Confirm all confirms every waiting line at once and unblocks the status (%s)", async (lang) => {
+    await openHome(lang, "NE");
+    await openBooklet(lang, "B2");
+    const waiting = screen.getAllByRole("button", { name: translate(lang, "booklet.confirm") }).length;
+    expect(waiting).toBeGreaterThan(1);
+    expect(screen.getByRole("button", { name: translate(lang, "v3.showStatus") })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: translate(lang, "v3.confirmAll", { n: waiting }) }));
+    expect(screen.queryAllByRole("button", { name: translate(lang, "booklet.confirm") })).toHaveLength(0);
+    expect(screen.queryByRole("button", { name: translate(lang, "v3.confirmAll", { n: waiting }) })).toBeNull();
+    expect(memory().review!.entries.filter((entry) => entry.needsPharmacistConfirmation).every((entry) => entry.confirmation === "confirmed")).toBe(true);
+    expect(screen.getByRole("button", { name: translate(lang, "v3.showStatus") })).toBeEnabled();
+  });
+
   it.each(["fr", "de"] as const)("shows every entry as written and blocks the status until confirmed (%s)", async (lang) => {
     await openHome(lang, "NE");
     await openBooklet(lang, "B2");

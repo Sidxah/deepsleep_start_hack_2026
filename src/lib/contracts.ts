@@ -819,6 +819,9 @@ export interface AppliedConflict {
   conflict: Conflict;
   impactsThisPatient: boolean; // computed by the engine, never by the UI
   applied: TemplateRef; // e.g. "doctor needed (most restrictive answer)"
+  /** Readable name of the source of each `conflict.values[i]` (same order), e.g. "Kanton Neuenburg (NE)".
+   * Optional: when absent, the screen falls back to `values[i].sourceId`. */
+  valueLabels?: TemplateRef[];
 }
 
 /** The answer for one vaccine (one result card). */

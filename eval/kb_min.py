@@ -114,7 +114,12 @@ FLU_RISK_GROUPS = [
      "Bewohnende und Patientinnen und Patienten in Pflegeheimen und in Einrichtungen für Personen mit chronischen Erkrankungen", 7),
 ]
 
-flu_risk_citations = [FLU_RISK_HEADER] + [pdf("D01", 25, "3.1 e", d01) for _, d01, _, _ in FLU_RISK_GROUPS if d01]
+# One passage per condition, in the same order as `anyOf` (the engine cites the passage of the condition
+# that matched: citations[i + 1] belongs to anyOf[i]). "postpartum" shares the passage of "pregnant".
+_PREGNANCY_PASSAGE = FLU_RISK_GROUPS[0][1]
+flu_risk_citations = [FLU_RISK_HEADER] + [
+    pdf("D01", 25, "3.1 e", d01 or _PREGNANCY_PASSAGE) for _, d01, _, _ in FLU_RISK_GROUPS
+]
 
 rules: list[dict] = [
     rule("FLU.REC.AGE65", "age_range", "recommendation", "influenza", "reason.flu_recommended_from_age",

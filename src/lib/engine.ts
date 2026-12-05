@@ -51,6 +51,7 @@ import {
 import { ref } from "@/i18n/answers";
 import { mockBackend } from "@/mocks";
 import { readBookletViaServer } from "@/lib/booklet-client";
+export { bookletReadBudgetMs } from "@/lib/booklet-client";
 
 export { render } from "@/i18n/answers";
 

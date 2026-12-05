@@ -937,7 +937,7 @@ export type BookletWarningReason =
   | "misplaced_section" // interpretation: the product does not belong to the printed section (e.g. COVID-19 in the influenza section)
   | "copied_or_no_stamp" // interpretation: "(recopié)", "lt. Pat.", no stamp or signature; counted as a documented dose from T07 on (#7 amendment (c), mentor question 9 open)
   | "century_conflict" // interpretation: label EXP and birth date give a different century for a 2-digit year
-  | "unknown_brand"; // interpretation: brand not in kb.brandMappings; antigens taken from the printed section (#7 amendment (d))
+  | "unknown_brand"; // interpretation: product not recognised (brand only, kb.brandMappings empty): no vaccine, no antigens, needs confirmation (D27; replaces #7 amendment (d) until #52)
 
 /** One warning on one field. `needsPharmacistConfirmation` stays the single gate; warnings say why. */
 export interface BookletFieldWarning {

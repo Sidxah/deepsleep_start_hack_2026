@@ -15,6 +15,7 @@ import {
 } from "@/lib/contracts";
 import {
   applyAnswer,
+  bookletReadBudgetMs,
   evaluateBooklet,
   evaluateConsultationWhenReady,
   getDemoBooklets,
@@ -33,7 +34,6 @@ import { PatientForm } from "./PatientForm";
 import { SideColumn } from "./SideColumn";
 import { ScanZone } from "./ScanZone";
 
-const READ_TIMEOUT_MS = 20_000;
 
 /** The vaccines of the patient sheet: those the pharmacist asked about, and those with a dose due or planned. */
 function sheetSelection(result: ConsultationResult): VaccineId[] {
@@ -199,7 +199,7 @@ export function NewPatientPage() {
     setScan("reading");
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("timeout")), READ_TIMEOUT_MS); });
+      const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("timeout")), bookletReadBudgetMs(files.length)); });
       const read = await Promise.race([readBooklet(files), timeout]);
       if (id === request.current) startBooklet(read);
     } catch {

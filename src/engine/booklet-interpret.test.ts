@@ -37,6 +37,25 @@ function line(overrides: Partial<BookletLine> = {}): BookletLine {
   };
 }
 
+describe("products the code cannot recognise", () => {
+  it("a brand alone in the flu section (Spikevax) is not counted silently as flu", () => {
+    const entry = interpretLine(line({ productRaw: "Spikevax LP.8.1" }), 2026);
+    expect(entry.warnings).toContainEqual({ field: "product", reason: "unknown_brand" });
+    expect(entry.needsPharmacistConfirmation).toBe(true);
+    expect(entry).toMatchObject({ vaccine: null, antigens: [] }); // Confirm alone records no flu dose
+  });
+
+  it("a product that names its disease is recognised, with no extra warning", () => {
+    const entry = interpretLine(line({ productRaw: "Vaxigrip Tetra Grippe 2025/26" }), 2026);
+    expect(entry.warnings).toEqual([]);
+    expect(entry.vaccine).toBe("influenza");
+  });
+
+  it("a line with no product text gets no brand warning", () => {
+    expect(interpretLine(line({ productRaw: null }), 2026).warnings).not.toContainEqual({ field: "product", reason: "unknown_brand" });
+  });
+});
+
 function reading(overrides: Partial<BookletReading> = {}): BookletReading {
   return { ...unavailableReading(["page.png"], null, "ok"), status: "ok", ...overrides };
 }

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 
 from . import constants as C
@@ -72,7 +73,7 @@ def assemble() -> dict:
 
     release = load_release()
     by_id = {source["id"]: source for source in sources}
-    return {
+    kb = {
         "schemaVersion": 1,
         "knowledgeVersion": release["knowledgeVersion"],
         "sourcesSha256": sources_fingerprint(sources),
@@ -91,3 +92,8 @@ def assemble() -> dict:
         "changeLog": release["changeLog"],
         "testScore": load_test_score(),
     }
+    # The knowledge-base agent builds from rule rows it has just rewritten (D38): a passage in another
+    # language whose stored passage is gone is left out. A normal build keeps it and the validator refuses it.
+    if os.environ.get("NAVKB_ORPHAN_VARIANTS") == "drop":
+        kb["quoteVariants"] = variants.attached(kb)
+    return kb

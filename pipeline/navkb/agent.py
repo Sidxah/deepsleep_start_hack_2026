@@ -47,7 +47,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Callable
 
-from . import agent_llm, llm, update
+from . import agent_llm, llm, update, variants
 from .candidate import sources_fingerprint
 from .metadata import cell_text, sha256_of
 from .paths import BUILD_DIR, DATA_DIR, DECISIONS_CSV, KNOWLEDGE_JSON, PROPOSALS_DIR, ROOT, UPDATES_DIR, display
@@ -181,6 +181,7 @@ def _child(folder: Path, data_dir: Path, args: list[str], extra: dict[str, str] 
         "NAVKB_VALIDATION_REPORT": str(folder / "validation.json"),
         "PYTHONPATH": str(ROOT / "pipeline"),
         "PYTHONIOENCODING": "utf-8",  # Windows pipes default to cp1252
+        "NAVKB_ORPHAN_VARIANTS": "drop",  # a rewritten passage loses its translation; it does not stop the proposal
         **(extra or {}),
     }
     env.pop("NAVKB_CANTONAL_TABLE", None)  # the table is the one in the data folder
@@ -574,6 +575,8 @@ def compose(current: dict, candidate: dict, items: list[dict], accepted: set[str
                 rules.append(copy.deepcopy(new_rules[rule["id"]]))
         rules += [copy.deepcopy(new_rules[rule_id]) for rule_id in sorted(rule_ids - old_ids) if rule_id in new_rules]
         kb["rules"] = rules
+        if kb.get("quoteVariants"):
+            kb["quoteVariants"] = variants.attached(kb)  # the translation of a passage that is no longer cited goes with it
     pending = {source for item in items if item["id"] not in accepted for source in item["sourceIds"]}
     known = {source["id"] for source in kb["sources"]}
     new_sources = {source["id"]: source for source in candidate["sources"]}

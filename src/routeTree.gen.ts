@@ -14,6 +14,7 @@ import { Route as BookletRouteImport } from './routes/booklet'
 import { Route as ConsultationRouteImport } from './routes/consultation'
 import { Route as ExplainRouteImport } from './routes/explain'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as KbAgentRouteImport } from './routes/kb-agent'
 import { Route as ResultRouteImport } from './routes/result'
 import { Route as ApiBookletRouteImport } from './routes/api/booklet'
 import { Route as ApiPingRouteImport } from './routes/api/ping'
@@ -43,6 +44,11 @@ const ExplainRoute = ExplainRouteImport.update({
 const HowItWorksRoute = HowItWorksRouteImport.update({
   id: '/how-it-works',
   path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KbAgentRoute = KbAgentRouteImport.update({
+  id: '/kb-agent',
+  path: '/kb-agent',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResultRoute = ResultRouteImport.update({
@@ -77,6 +83,7 @@ export interface FileRoutesByFullPath {
   '/consultation': typeof ConsultationRoute
   '/explain': typeof ExplainRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/kb-agent': typeof KbAgentRoute
   '/result': typeof ResultRoute
   '/api/booklet': typeof ApiBookletRoute
   '/api/ping': typeof ApiPingRoute
@@ -89,6 +96,7 @@ export interface FileRoutesByTo {
   '/consultation': typeof ConsultationRoute
   '/explain': typeof ExplainRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/kb-agent': typeof KbAgentRoute
   '/result': typeof ResultRoute
   '/api/booklet': typeof ApiBookletRoute
   '/api/ping': typeof ApiPingRoute
@@ -102,6 +110,7 @@ export interface FileRoutesById {
   '/consultation': typeof ConsultationRoute
   '/explain': typeof ExplainRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/kb-agent': typeof KbAgentRoute
   '/result': typeof ResultRoute
   '/api/booklet': typeof ApiBookletRoute
   '/api/ping': typeof ApiPingRoute
@@ -116,6 +125,7 @@ export interface FileRouteTypes {
     | '/consultation'
     | '/explain'
     | '/how-it-works'
+    | '/kb-agent'
     | '/result'
     | '/api/booklet'
     | '/api/ping'
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/consultation'
     | '/explain'
     | '/how-it-works'
+    | '/kb-agent'
     | '/result'
     | '/api/booklet'
     | '/api/ping'
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/consultation'
     | '/explain'
     | '/how-it-works'
+    | '/kb-agent'
     | '/result'
     | '/api/booklet'
     | '/api/ping'
@@ -153,6 +165,7 @@ export interface RootRouteChildren {
   ConsultationRoute: typeof ConsultationRoute
   ExplainRoute: typeof ExplainRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  KbAgentRoute: typeof KbAgentRoute
   ResultRoute: typeof ResultRoute
   ApiBookletRoute: typeof ApiBookletRoute
   ApiPingRoute: typeof ApiPingRoute
@@ -195,6 +208,13 @@ declare module '@tanstack/react-router' {
       path: '/how-it-works'
       fullPath: '/how-it-works'
       preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kb-agent': {
+      id: '/kb-agent'
+      path: '/kb-agent'
+      fullPath: '/kb-agent'
+      preLoaderRoute: typeof KbAgentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/result': {
@@ -241,6 +261,7 @@ const rootRouteChildren: RootRouteChildren = {
   ConsultationRoute: ConsultationRoute,
   ExplainRoute: ExplainRoute,
   HowItWorksRoute: HowItWorksRoute,
+  KbAgentRoute: KbAgentRoute,
   ResultRoute: ResultRoute,
   ApiBookletRoute: ApiBookletRoute,
   ApiPingRoute: ApiPingRoute,

@@ -1207,6 +1207,29 @@ export const sentences = {
     fr: () => "La personne souffre-t-elle d'une déficience en complément ?",
     en: () => "Does the person have a complement deficiency?",
   }),
+
+  // ── Cluster gateway questions (umbrella questions for groups of conditions) ──
+  "question.cluster.chronic_diseases": s({
+    de: () => "Hat die Person eine chronische Erkrankung (Herz-, Lungen-, Nieren- oder Lebererkrankung, Diabetes, Asthma oder COPD)?",
+    fr: () => "La personne souffre-t-elle d'une maladie chronique (maladie cardiaque, pulmonaire, rénale ou hépatique, diabète, asthme ou MPOC) ?",
+    en: () => "Does the person have a chronic disease (heart, lung, kidney or liver disease, diabetes, asthma or COPD)?",
+  }),
+  "question.cluster.immunocompromise": s({
+    de: () => "Hat die Person ein geschwächtes Immunsystem (Immunschwäche, Immunsuppression, Krebs in Behandlung oder eine Organtransplantation)?",
+    fr: () => "La personne a-t-elle un système immunitaire affaibli (immunodéficience, traitement immunosuppresseur, cancer traité ou transplantation d'organe) ?",
+    en: () => "Does the person have a weakened immune system (immunodeficiency, immunosuppressive therapy, cancer treatment, or organ transplant)?",
+  }),
+  "question.cluster.genetic_rare": s({
+    de: () => "Hat die Person eine seltene genetische oder immunologische Erkrankung (Downsyndrom, Asplenie oder Komplementmangel)?",
+    fr: () => "La personne a-t-elle une maladie génétique ou immunologique rare (syndrome de Down, asplénie ou déficience en complément) ?",
+    en: () => "Does the person have a rare genetic or immunological condition (Down syndrome, asplenia, or complement deficiency)?",
+  }),
+  "question.cluster.other_risk_factors": s({
+    de: () => "Hat die Person andere Risikofaktoren (sehr hoher BMI oder neurologische Erkrankung)?",
+    fr: () => "La personne a-t-elle d'autres facteurs de risque (très haut IMC ou maladie neurologique) ?",
+    en: () => "Does the person have other risk factors (very high BMI or neurological disease)?",
+  }),
+
   "question.why_changes_answer_for": s<{ vaccines: string }>({
     de: (p) => `Ändert die Antwort für: ${vaccineList(p.vaccines, "de")}.`,
     fr: (p) => `Change la réponse pour : ${vaccineList(p.vaccines, "fr")}.`,

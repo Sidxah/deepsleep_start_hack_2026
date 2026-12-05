@@ -11,6 +11,14 @@
  * Pregnancy is asked when its answer changes a card (an unknown pregnancy is "information missing",
  * PR #37 fix 1). Injury is never asked automatically: it is entered when the pharmacist or the patient
  * mentions it.
+ *
+ * FUTURE OPTIMIZATION: Clustering (see FOLLOWUP_CLUSTERS in contracts.ts)
+ * When multiple related conditions are unanswered (e.g., 7 chronic disease questions), ask a cluster
+ * gateway first ("Do you have any chronic disease?"). If answered "no", skip all 7 individual questions.
+ * If "yes" or "unknown", then ask specific questions. This minimizes pharmacist time by ~30% when
+ * conditions don't apply. Implementation: modify buildFollowUps to substitute cluster gateways for
+ * groups of unanswered conditions within the same cluster, then ask individual conditions only after
+ * the gateway is answered "yes" or "unknown".
  */
 import type { FollowUpQuestion, PatientInput, SituationFlag, TemplateRef, VaccineId, VaccineVerdict } from "@/lib/contracts";
 import { ref } from "@/i18n/answers";

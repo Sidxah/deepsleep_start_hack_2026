@@ -72,7 +72,7 @@
 - **Options tested**: server function (age, canton, conditions, history leave the device; latency TO MEASURE) → rejected; pure TS engine in the browser reading a static knowledge.json (nothing leaves the device; latency TO MEASURE, target < 50 ms) → chosen.
 - **Decision**: `src/engine/` is pure TypeScript with no I/O; the UI calls it through `src/lib/engine.ts`; the server only handles the booklet photo, question parsing fallback and the voice token.
 - **Why (with the number)**: guardrail 6 "nothing is stored, nothing leaves the device" (slide 11); engine latency TO MEASURE.
-- **Watch out**: the booklet photo still goes to a cloud vision model: open mentor question; name and street address are not transcribed.
+- **Watch out**: the booklet photo still goes to a cloud vision model: open mentor question; name and address are transcribed for prefill since D20 (memory only, never stored or logged).
 - **Analogy**: the calculator is in the pharmacist's pocket, not in the cloud.
 - **Code**: `src/engine/`, `src/lib/contracts.ts` (`PatientInput`, `ConsultationResult`) · **Partner quote**: —
 
@@ -237,6 +237,20 @@
 - **Measured**: `bun run test` 184/184 (174 before + 10 new: 6 for the tri-state logic, 4 for step results). `tsc --noEmit` clean.
 - **Watch out**: the "Show calculation" panel (`src/components/verdict/VerdictCard.tsx`, front lane) does not display `result` yet. `result` is optional in the contract so the mocks still type-check; the engine always sets it.
 - **Code**: `src/lib/contracts.ts` (`Tri`, `triOf`, `CalculationStep.result`), `src/engine/conditions.ts` (`triAnd`, `triOr`), `src/engine/rules/*.ts`, `src/i18n/answers.ts` (`calc.tri`)
+
+### D20 — Booklet reader transcribes name and address for prefill; per-field warnings (Sat 11:46, WilenYaici, #51)
+- **Question**: should the vision model transcribe the patient's name and address, and how does the review screen say which field is uncertain?
+- **Alternatives**: (1) never transcribe name or address (D3, ARCHITECTURE §10 before this entry): less data in the vision call, but the pharmacist retypes them; (2) transcribe them as written to prefill the review screen, held in memory only (chosen, Part B decision of Sat 05.12). Warnings: one confidence object + free `unclearNotes` (before) vs a typed warning per field (chosen).
+- **Decision**:
+  - `BookletReading.header` gains `nameRaw` and `addressRaw` (as written, `[?]` for unreadable characters). Memory only: never stored, never logged, never sent anywhere except the one vision call; the engine never reads them. Booklets are fictional.
+  - `BookletLine.fieldWarnings` (server, transcription only: `unreadable_chars`, `low_confidence`, `multiple_readings`, derived by the server code from the field text, `confidence` and `dateReadingsRaw`, never written by the model, so they cannot contradict those fields) and `InterpretedBookletEntry.warnings` (browser: the line's warnings + `unknown_section`, `misplaced_section`, `copied_or_no_stamp`, `century_conflict`, `unknown_brand`). Split because the server never sees the brand table or the birth date. `BookletReading.headerWarnings` covers the header (a doubtful birth date or postcode sets age and canton of every card). `needsPharmacistConfirmation` stays the single gate.
+  - The review screen's "confirm high confidence" button no longer confirms a row that needs the pharmacist (found in review of PR #61; regression test added).
+  - Name and address travel inside `BookletReview` (memory) but the engine never reads them: `inputFromBooklet` uses only the interpreted birth date and the inferred canton.
+  - `bbox` stays optional (`null` → the UI shows the full page).
+  - Copied, patient-reported or unstamped entries ("(recopié)", "lt. Pat.", no stamp or signature) will count as documented doses with the warning `copied_or_no_stamp` (#7 amendment (c), applied in T07; mentor question 9 still open). Until T07 the mock B2-01 keeps `documented: false`.
+- **Why (with the number)**: TO MEASURE (prefill time saved per booklet). `bunx tsc --noEmit` clean, `bun run test` 185/185 (184 + the bulk-confirm regression test, which fails without the fix). The demo mocks carry the warnings of their flagged lines (B1-08, B1-12, B2-01, B2-06).
+- **Watch out**: guardrail 6 (slide 11): the photo already goes to a cloud vision model (mentor question 3, still open); transcribing the name adds identifying text to the model's answer. Mitigation: memory only, no logs, no cache, fictional booklets only. If the mentors answer "no", revert to option 1 (set both fields to null in the prompt and the schema).
+- **Code**: `src/lib/contracts.ts` (`BookletFieldWarning`, `BookletReading.header`, `BookletLine.fieldWarnings`, `InterpretedBookletEntry.warnings`), `src/mocks/booklets.ts` (name/address null; warnings on the flagged lines B1-08, B1-12, B2-01, B2-06), `src/components/booklet/review.ts` (bulk confirm) · **Partner quote**: —
 
 ## 3. Measurement log
 

@@ -353,7 +353,8 @@ describe("influenza", () => {
 describe("follow-up questions", () => {
   it("cites only requested vaccines and drops questions that change no requested card", () => {
     const result = run({ ageYears: 55, pharmacyCanton: "ZH", requestedVaccines: ["influenza"] });
-    expect(result.followUps.map((item) => item.field)).toEqual(["immunodeficiency", "chronic_lung_disease", "pregnant"]);
+    // The risk-group row lists immunosuppressive therapy as its own fact since the missing follow-ups were added.
+    expect(result.followUps.map((item) => item.field)).toEqual(["immunodeficiency", "immunosuppressive_therapy", "pregnant"]);
     for (const question of result.followUps) {
       expect(question.affectsVaccines).toEqual(["influenza"]);
       expect(question.whyAsked.params).toEqual({ vaccines: "influenza" });

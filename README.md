@@ -161,7 +161,27 @@ Copy `.env.example` to `.env` and fill in the values. They are read on the serve
 | `eval/` | Acceptance cases, the evaluation runner and the booklet reference |
 | `docs/case/` | Architecture, data map, case definition and the GSK data pack |
 | `defense/` | Technical defense (LaTeX and PDF) |
+| `CLAUDE.md`, `AGENTS.md`, `.claude/`, `.lovable/` | How AI was used and framed (see below) |
 | `docs/slides/` | Pitch slides |
+
+## How we used AI to build it
+
+AI wrote much of this code, under rules we kept in the repository. The files are left in on purpose: they show how the work was framed and checked.
+
+| Path | What it is |
+|---|---|
+| `CLAUDE.md` | Project rules for the coding assistant: architecture principle, deadlines, "no invented number", "the model never decides", secrets on the server, data pack internal |
+| `AGENTS.md` | Front-end rules, each with its reason |
+| `.claude/agents/` | Four helper agents: `reviewer` (demo-breaking bugs, secrets, hard-coding), `judge` (scores against the case grid), `researcher` (verified papers and fresh API docs), `demo-scripter` (pitch and submission texts) |
+| `.claude/skills/` | Repeatable procedures: `ideate`, `technical-defense`, `ship-check`, `kb-update` |
+| `.claude/hooks/` | Guards run before every shell command: no reading of key files, no force push, no branch deletion |
+| `.lovable/`, `.mcp.json` | The first interface template came from Lovable (dropped on Saturday morning for local development); documentation lookup for SDK calls |
+
+What kept the AI honest:
+
+- every change went through a pull request with tests; the 16 acceptance cases fail the run on any safety error;
+- every decision and every number is logged in `DECISIONS.md` with the command that measured it, or marked "to measure";
+- inside the product the same principle applies: the model reads and parses, code and a human decide.
 
 ## Data and privacy
 

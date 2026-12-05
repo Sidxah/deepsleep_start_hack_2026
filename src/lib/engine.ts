@@ -138,7 +138,7 @@ export function createRealBackend(knowledge: KnowledgeBase): EngineBackend {
     knowledgeBase: knowledge,
     parseQuestion: mockBackend.parseQuestion,
     evaluateConsultation: (input) => evaluate(input, knowledge, input.referenceDate),
-    getDemoBooklets: mockBackend.getDemoBooklets,
+    getDemoBooklets: () => [], // no demo booklet in the app: real photos only (#7 amendment a)
     readBooklet: (files) => readBookletViaServer(files, newPatientInput().referenceDate, undefined, knowledge.brandMappings),
     evaluateBooklet: (review, input) => {
       const filled = inputFromBooklet(review, input);
@@ -196,7 +196,7 @@ export function createHybridBackend(knowledge: KnowledgeBase): EngineBackend {
     knowledgeBase,
     parseQuestion: mockBackend.parseQuestion,
     evaluateConsultation: evaluateHybrid,
-    getDemoBooklets: mockBackend.getDemoBooklets,
+    getDemoBooklets: () => [], // no demo booklet in the app: real photos only (#7 amendment a)
     readBooklet: (files) => readBookletViaServer(files, newPatientInput().referenceDate, undefined, knowledge.brandMappings),
     evaluateBooklet: (review, input) => withUnphotographedSections(evaluateHybrid(inputFromBooklet(review, input)), review),
   };

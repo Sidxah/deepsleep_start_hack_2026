@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render as mount, screen, waitFor, within } from "@testing-library/react";
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, Outlet, RouterProvider } from "@tanstack/react-router";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppStateProvider, useAppState, type PatientIdentity } from "@/components/app/AppState";
 import { coverageMeta, permissionMeta, statusMeta } from "@/components/verdict/meta";
 import { formatDateCH } from "@/i18n/display";
@@ -8,6 +8,17 @@ import { translate } from "@/i18n/ui";
 import * as facade from "@/lib/engine";
 import type { BookletReview, CantonCode, Citation, ConsultationResult, MandatoryLang, PatientInput, VaccineId, VaccineVerdict } from "@/lib/contracts";
 import { HomePage } from "@/routes/index";
+import { mockDemoBooklets } from "@/mocks/booklets";
+
+// The app has no demo booklet (#7 amendment a): a test "photographs" a file and the reader returns a fixture.
+const reader = vi.hoisted(() => ({ next: null as BookletReview | null }));
+vi.mock("@/lib/engine", async (original) => ({
+  ...(await original<typeof import("@/lib/engine")>()),
+  readBooklet: async () => {
+    if (!reader.next) throw new Error("no booklet fixture");
+    return reader.next;
+  },
+}));
 
 /**
  * Proofs for the V3 flow (form first, then the answer). Every expected text is computed from the
@@ -68,10 +79,12 @@ async function fillForm(lang: MandatoryLang, age: number, vaccines: VaccineId[],
   await waitFor(() => one("[data-answer]"));
 }
 
-/** Opens a demo booklet by its place in the facade's list: the buttons show a number and the canton, never an id. */
+/** Scans one photo; the reader returns the fictional transcription `id` of the test fixtures. */
 async function openBooklet(lang: MandatoryLang, id: string) {
-  const index = facade.getDemoBooklets().findIndex((booklet) => booklet.reading.bookletId === id);
-  fireEvent.click(await screen.findByRole("button", { name: new RegExp(`^${translate(lang, "v3.demoBooklet", { n: index + 1 })}\\b`) }));
+  reader.next = mockDemoBooklets().find((booklet) => booklet.reading.bookletId === id) ?? null;
+  const input = document.querySelector<HTMLInputElement>(`input[type=file][aria-label="${translate(lang, "v3.scan")}"]`);
+  if (!input) throw new Error("Not on screen: the scan input");
+  fireEvent.change(input, { target: { files: [new File(["fictional"], "page.jpg", { type: "image/jpeg" })] } });
   await waitFor(() => one("[data-booklet-recap]"));
 }
 
@@ -267,12 +280,10 @@ describe("V3 form, then the answer (questions of case 1)", () => {
     expect(screen.getByRole("button", { name: translate(lang, "v3.scan") })).toBeTruthy(); // scanning stays possible
   });
 
-  it("names the demo booklets by number and canton, and shows no hint next to the buttons", async () => {
+  it("offers no demo booklet: only a real photo is read (#7 amendment a), and shows no hint next to the buttons", async () => {
     await openHome("fr", "NE", { form: false });
-    const booklets = facade.getDemoBooklets();
-    const names = booklets.map((booklet, i) => `${translate("fr", "v3.demoBooklet", { n: i + 1 })}${booklet.reading.cantonInferred ? ` · ${translate("fr", `canton.${booklet.reading.cantonInferred}`)}` : ""}`);
-    for (const name of names) expect(await screen.findByRole("button", { name })).toBeTruthy();
-    for (const booklet of booklets) expect(screen.queryByRole("button", { name: new RegExp(`^${booklet.reading.bookletId}\\b`) })).toBeNull();
+    expect(facade.getDemoBooklets()).toEqual([]);
+    expect(screen.queryByText(translate("fr", "v3.demo"))).toBeNull();
     expect(text(one("[data-form] [role=status]"))).toBe("");
   });
 

@@ -18,7 +18,6 @@ import {
   bookletReadBudgetMs,
   evaluateBooklet,
   evaluateConsultationWhenReady,
-  getDemoBooklets,
   getFollowUpQuestions,
   getKnowledgeBase,
   loadKnowledge,
@@ -129,7 +128,6 @@ export function NewPatientPage() {
     return VACCINE_IDS.filter((vaccine) => !real.includes(vaccine));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
-  const demoBooklets = useMemo(() => (ready ? getDemoBooklets() : []), [ready]);
 
   // Changing the pharmacy canton on the answer recomputes it through the facade (same provenance).
   useEffect(() => {
@@ -306,7 +304,7 @@ export function NewPatientPage() {
         <SideColumn input={manualInput} review={null} identity={identity} questions={questions} answers={answers} contents={contents} />
         <section className="flex min-w-0 flex-[0_1_808px] flex-col gap-[18px]">
           <h1 className="m-0">{t("v3.newPatient")}</h1>
-          <ScanZone state={scan} demoBooklets={demoBooklets} formOpen onOpenForm={() => undefined} onFiles={(files) => void readFiles(files)} onDemo={startBooklet} />
+          <ScanZone state={scan} formOpen onOpenForm={() => undefined} onFiles={(files) => void readFiles(files)} />
           <div className="flex items-center gap-[14px] text-[13px] text-faint">
             <span className="h-px flex-1 bg-border" />{t("v3.orForm")}<span className="h-px flex-1 bg-border" />
           </div>
@@ -334,11 +332,9 @@ export function NewPatientPage() {
       <h1 className="m-0">{t("v3.newPatient")}</h1>
       <ScanZone
         state={scan}
-        demoBooklets={demoBooklets}
         formOpen={false}
         onOpenForm={() => { setPatientInput({ ...blank }); setFailed(false); }}
         onFiles={(files) => void readFiles(files)}
-        onDemo={startBooklet}
       />
     </section>
   );

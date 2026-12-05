@@ -9,13 +9,16 @@ import { ResultPage } from "@/routes/result";
 import { translate } from "@/i18n/ui";
 import * as facade from "@/lib/engine";
 import type { BookletReview, ConsultationResult, PatientInput } from "@/lib/contracts";
+import { mockDemoBooklets } from "@/mocks/booklets";
 
-function demo(id = "B1") { const review = facade.getDemoBooklets().find((review) => review.reading.bookletId === id); if (!review) throw new Error("Missing demo"); return review; }
+function demo(id = "B1") { const review = mockDemoBooklets().find((review) => review.reading.bookletId === id); if (!review) throw new Error("Missing demo"); return review; }
 function ambiguous(review = demo()) { const entry = review.entries.find((entry) => entry.line.dateRaw === "19/11.16"); if (!entry) throw new Error("Missing ambiguous row"); return entry; }
 beforeEach(() => { localStorage.clear(); sessionStorage.clear(); vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: vi.fn(() => "blob:booklet-test"), revokeObjectURL: vi.fn() })); Object.defineProperty(HTMLElement.prototype, "scrollIntoView", { configurable: true, value: vi.fn() }); });
 afterEach(() => { vi.useRealTimers(); cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
-async function openBooklet(operations = bookletOperations) {
+// The app offers no demo booklet (#7 amendment a); this older screen still lists the fictional test transcriptions.
+const withDemos = { ...bookletOperations, getDemoBooklets: mockDemoBooklets };
+async function openBooklet(operations = withDemos) {
   function Shell() {
     const state = useAppState();
     return <><Button onClick={() => state.setLang("fr")}>FR</Button><Button onClick={() => state.setPharmacyCanton("NE")}>NE</Button><output aria-label="booklet-state">{JSON.stringify({ review: state.bookletReview, input: state.patientInput, result: state.result })}</output><Outlet /></>;
@@ -82,7 +85,7 @@ describe("Booklet review rules", () => {
 describe("Booklet interactions", () => {
   it("reviews B1, corrects its ambiguous date, computes via the facade and reads the result back privately", async () => {
     const evaluateBooklet = vi.fn(facade.evaluateBooklet);
-    const router = await openBooklet({ ...bookletOperations, evaluateBooklet });
+    const router = await openBooklet({ ...withDemos, evaluateBooklet });
     choose();
     const compute = screen.getByRole("button", { name: translate("de", "booklet.compute") });
     expect(compute).toBeDisabled();
@@ -131,7 +134,7 @@ describe("Booklet interactions", () => {
   });
   it("uses the pharmacy canton in preference to the inferred canton", async () => {
     const evaluateBooklet = vi.fn(facade.evaluateBooklet);
-    await openBooklet({ ...bookletOperations, evaluateBooklet });
+    await openBooklet({ ...withDemos, evaluateBooklet });
     fireEvent.click(screen.getByRole("button", { name: "NE" }));
     choose();
     const review = stored().review;
@@ -146,7 +149,7 @@ describe("Booklet interactions", () => {
   it("cancels a reading, ignores a late response and revokes thumbnail URLs on unmount", async () => {
     let finish: ((review: BookletReview) => void) | undefined;
     const readBooklet = vi.fn(() => new Promise<BookletReview>((resolve) => { finish = resolve; }));
-    await openBooklet({ ...bookletOperations, readBooklet });
+    await openBooklet({ ...withDemos, readBooklet });
     upload();
     fireEvent.click(screen.getByRole("button", { name: translate("de", "booklet.read") }));
     expect(readBooklet.mock.calls[0]).toBeDefined();
@@ -159,7 +162,7 @@ describe("Booklet interactions", () => {
   it.each(["timeout", "error"] as const)("offers retry and a consultation exit after %s", async (status) => {
     const failed = demo(); failed.reading.status = status;
     const readBooklet = vi.fn().mockResolvedValueOnce(failed).mockResolvedValueOnce(demo());
-    await openBooklet({ ...bookletOperations, readBooklet });
+    await openBooklet({ ...withDemos, readBooklet });
     upload(); fireEvent.click(screen.getByRole("button", { name: translate("de", "booklet.read") }));
     await screen.findByRole("alert");
     expect(stored().review).toBeNull();
@@ -169,7 +172,7 @@ describe("Booklet interactions", () => {
   });
   it("proceeds with a partial reading and preserves missing versus empty sections", async () => {
     const partial = demo("B2"); partial.reading.status = "partial";
-    await openBooklet({ ...bookletOperations, readBooklet: vi.fn().mockResolvedValue(partial) });
+    await openBooklet({ ...withDemos, readBooklet: vi.fn().mockResolvedValue(partial) });
     upload(); fireEvent.click(screen.getByRole("button", { name: translate("de", "booklet.read") }));
     await screen.findByRole("alert");
     expect(stored().review?.reading.status).toBe("partial");
@@ -178,7 +181,7 @@ describe("Booklet interactions", () => {
   });
   it("times out after 30 seconds and cannot accept the timed-out response", async () => {
     let finish: ((review: BookletReview) => void) | undefined;
-    await openBooklet({ ...bookletOperations, readBooklet: () => new Promise<BookletReview>((resolve) => { finish = resolve; }) });
+    await openBooklet({ ...withDemos, readBooklet: () => new Promise<BookletReview>((resolve) => { finish = resolve; }) });
     upload();
     vi.useFakeTimers();
     fireEvent.click(screen.getByRole("button", { name: translate("de", "booklet.read") }));
@@ -191,7 +194,7 @@ describe("Booklet interactions", () => {
     expect(stored().review).toBeNull();
   });
   it("continues to consultation after a rejected reading without carrying booklet data", async () => {
-    const router = await openBooklet({ ...bookletOperations, readBooklet: () => Promise.reject(new Error("reader unavailable")) });
+    const router = await openBooklet({ ...withDemos, readBooklet: () => Promise.reject(new Error("reader unavailable")) });
     upload(); fireEvent.click(screen.getByRole("button", { name: translate("de", "booklet.read") }));
     await screen.findByRole("alert");
     fireEvent.click(screen.getByRole("link", { name: translate("de", "booklet.consultationOnly") }));

@@ -49,6 +49,7 @@ import {
   type CardEvaluator,
 } from "@/engine";
 import { ref } from "@/i18n/answers";
+import { parseQuestionWithFallback } from "@/lib/question-client";
 import { mockBackend } from "@/mocks";
 import { readBookletViaServer } from "@/lib/booklet-client";
 export { bookletReadBudgetMs } from "@/lib/booklet-client";
@@ -136,7 +137,7 @@ export function mergeKnowledge(official: KnowledgeBase, narrow: KnowledgeBase): 
 export function createRealBackend(knowledge: KnowledgeBase): EngineBackend {
   return {
     knowledgeBase: knowledge,
-    parseQuestion: mockBackend.parseQuestion,
+    parseQuestion: (text, lang) => parseQuestionWithFallback(text, lang, knowledge),
     evaluateConsultation: (input) => evaluate(input, knowledge, input.referenceDate),
     getDemoBooklets: () => [], // no demo booklet in the app: real photos only (#7 amendment a)
     readBooklet: (files) => readBookletViaServer(files, newPatientInput().referenceDate, undefined, knowledge.brandMappings),
@@ -194,7 +195,7 @@ export function createHybridBackend(knowledge: KnowledgeBase): EngineBackend {
 
   return {
     knowledgeBase,
-    parseQuestion: mockBackend.parseQuestion,
+    parseQuestion: (text, lang) => parseQuestionWithFallback(text, lang, knowledge),
     evaluateConsultation: evaluateHybrid,
     getDemoBooklets: () => [], // no demo booklet in the app: real photos only (#7 amendment a)
     readBooklet: (files) => readBookletViaServer(files, newPatientInput().referenceDate, undefined, knowledge.brandMappings),

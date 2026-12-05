@@ -76,6 +76,7 @@ function line(spec: LineSpec): BookletLine {
     label: null,
     lotRaw: null,
     doseNoteRaw: null,
+    markedColumnsRaw: [],
     stampPresent: true,
     signaturePresent: true,
     struckThrough: false,

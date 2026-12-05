@@ -139,6 +139,8 @@ export type DocId =
   | "D03"
   | "D04"
   | "D05"
+  | "D06" // French version of D01 (official BAG translation)
+  | "D07" // Italian version of D01 (official BAG translation)
   | "T01"
   | "L01"
   | "L02"
@@ -893,8 +895,12 @@ export interface ConsultationResult {
 
 // ───────────────────────────── Booklet reader (server function + engine) ─────────────────────────────
 
-/** Section type, classified from the printed heading (never from the page number). */
-export type BookletSectionType = "dtp_polio" | "mmr" | "tbe" | "influenza" | "other" | "unknown";
+/**
+ * Section type, classified from the printed heading (never from the page number).
+ * "basic": the "Basisimpfungen / Vaccinations de base" grid of the official card, where the antigens
+ * of a row are the columns marked with an X (BookletLine.markedColumnsRaw).
+ */
+export type BookletSectionType = "dtp_polio" | "mmr" | "tbe" | "influenza" | "basic" | "other" | "unknown";
 
 /** Visual flags raised while transcribing or interpreting. */
 export type BookletFlag =
@@ -931,7 +937,7 @@ export type BookletWarningReason =
   | "misplaced_section" // interpretation: the product does not belong to the printed section (e.g. COVID-19 in the influenza section)
   | "copied_or_no_stamp" // interpretation: "(recopié)", "lt. Pat.", no stamp or signature; counted as a documented dose from T07 on (#7 amendment (c), mentor question 9 open)
   | "century_conflict" // interpretation: label EXP and birth date give a different century for a 2-digit year
-  | "unknown_brand"; // interpretation: brand not in kb.brandMappings; antigens taken from the printed section (#7 amendment (d))
+  | "unknown_brand"; // interpretation: product not recognised (brand only, kb.brandMappings empty): no vaccine, no antigens, needs confirmation (D27; replaces #7 amendment (d) until #52)
 
 /** One warning on one field. `needsPharmacistConfirmation` stays the single gate; warnings say why. */
 export interface BookletFieldWarning {
@@ -964,6 +970,7 @@ export interface BookletLine {
   label: { brandRaw: string | null; descriptorRaw: string | null; lotRaw: string | null; expRaw: string | null } | null;
   lotRaw: string | null;
   doseNoteRaw: string | null; // "1re dose", "1/2", "2.", "Booster", "Auffrischung", "2x", "lt. Pat.", "(recopié)"
+  markedColumnsRaw: string[]; // card layout: headers of the columns marked with an X on this row, as printed or handwritten ("Grippe"); [] in booklets
   stampPresent: boolean | null;
   signaturePresent: boolean | null;
   struckThrough: boolean;

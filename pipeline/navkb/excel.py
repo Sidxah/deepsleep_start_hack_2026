@@ -6,7 +6,7 @@
   National_2027 (8 rows)                     -> nationalRules
   Overview                                   -> control only (its cells are formulas over Rules)
 04_Sources_metadata.xlsx
-  Sources                                    -> sources D01..D05, T01, L01..L04 (+ booklet rows, kept
+  Sources                                    -> sources D01..D07, T01, L01..L04 (+ booklet rows, kept
                                                 out of knowledge.json: see `read_sources`)
 
 Rules of this module:
@@ -102,9 +102,14 @@ NATIONAL_LIST_IDS = {"N-medical-order"}  # rule text is a "; " separated list
 ASSUMED_CONDITIONS = re.compile(r"not checked: assume", re.I)
 PRE_REFORM = re.compile(r"reimbursed|paid by patient", re.I)
 
-GERMAN_MONTHS = {
+# Month names of the "Date / version" column: German (D01), French (D06) and Italian (D07) plan.
+MONTHS = {
     "Januar": 1, "Februar": 2, "März": 3, "April": 4, "Mai": 5, "Juni": 6,
     "Juli": 7, "August": 8, "September": 9, "Oktober": 10, "November": 11, "Dezember": 12,
+    "Janvier": 1, "Février": 2, "Mars": 3, "Avril": 4, "Juin": 6,
+    "Juillet": 7, "Août": 8, "Septembre": 9, "Octobre": 10, "Novembre": 11, "Décembre": 12,
+    "Gennaio": 1, "Febbraio": 2, "Marzo": 3, "Aprile": 4, "Maggio": 5, "Giugno": 6,
+    "Luglio": 7, "Agosto": 8, "Settembre": 9, "Ottobre": 10, "Dicembre": 12,
 }  # fmt: skip
 
 _DMY = r"(\d{2})\.(\d{2})\.(\d{4})"
@@ -164,9 +169,9 @@ def parse_version_date(raw: str) -> str | None:
     first = re.search(_DMY, raw)
     if first:
         return iso(*first.groups())
-    month = re.search(r"(" + "|".join(GERMAN_MONTHS) + r") (\d{4})", raw)
+    month = re.search(r"(" + "|".join(MONTHS) + r") (\d{4})", raw)
     if month:
-        return f"{month[2]}-{GERMAN_MONTHS[month[1]]:02d}"
+        return f"{month[2]}-{MONTHS[month[1]]:02d}"
     if raw == "Live":
         return None
     raise ExcelError(f"unknown 'Date / version' format: {raw!r}")
@@ -208,7 +213,7 @@ def source_from_metadata(row: MetadataRow) -> Source:
 
 
 def read_sources() -> tuple[list[Source], list[MetadataRow]]:
-    """(sources D01..D05, T01, L01..L04 ; booklet rows B1.1..B5.2).
+    """(sources D01..D07, T01, L01..L04 ; booklet rows B1.1..B11.3, R1.1..R2.2).
 
     The booklet rows are parsed but NOT turned into `Source` objects: `DocId` (contracts.ts) has no
     booklet id, and their file names must not reach the app bundle (fictional patient names).
@@ -216,7 +221,7 @@ def read_sources() -> tuple[list[Source], list[MetadataRow]]:
     sources: list[Source] = []
     booklets: list[MetadataRow] = []
     for row in read_metadata_rows():
-        if re.fullmatch(r"B\d\.\d", row.id):
+        if re.fullmatch(r"[BR]\d+\.\d+", row.id):
             booklets.append(row)
         else:
             sources.append(source_from_metadata(row))

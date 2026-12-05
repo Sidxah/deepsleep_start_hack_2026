@@ -230,21 +230,23 @@ def test_split_source_cell():
 
 def test_sources(data):
     sources = {source.id: source for source in data["sources"]}
-    assert len(sources) == len(data["sources"]) == 30
+    assert len(sources) == len(data["sources"]) == 32
     assert [s for s in sources if not s.startswith("CANTON_")] == [
-        "D01", "D02", "D03", "D04", "D05", "T01", "L01", "L02", "L03", "L04",
+        "D01", "D02", "D03", "D04", "D05", "D06", "D07", "T01", "L01", "L02", "L03", "L04",
     ]  # fmt: skip
     assert len([s for s in sources if s.startswith("CANTON_")]) == 20
-    assert {s: sources[s].version_date for s in ("D01", "D02", "D03", "D04", "D05", "T01", "L01")} == {
+    assert {s: sources[s].version_date for s in ("D01", "D02", "D03", "D04", "D05", "D06", "D07", "T01", "L01")} == {
         "D01": "2026-02",
         "D02": "2027-01-01",
         "D03": "2026-06-24",
         "D04": "2026-11-11",
         "D05": "2026-09-29",
+        "D06": "2026-02",  # "Février 2026"
+        "D07": "2026-02",  # "Febbraio 2026"
         "T01": "2026-12-02",
         "L01": None,
     }
-    for doc in ("D01", "D02", "D03", "D04", "D05", "T01"):
+    for doc in ("D01", "D02", "D03", "D04", "D05", "D06", "D07", "T01"):
         assert sources[doc].file and len(sources[doc].sha256) == 64
         assert sources[doc].origin == "metadata"
     assert sources["T01"].url is None and sources["T01"].file == "02_Cantonal_table.xlsx"
@@ -254,6 +256,13 @@ def test_sources(data):
 
 
 def test_booklet_rows_stay_out_of_the_sources(data):
-    assert len(data["bookletRows"]) == 12
+    assert len(data["bookletRows"]) == 28  # B1-B5, B7-B11, R1, R2 (pack of 05.12)
+    assert {row.id for row in data["bookletRows"]} >= {"B10.1", "B11.3", "R1.1", "R2.2"}
     assert not any(source.id.startswith("B") for source in data["sources"])
     assert not any("booklet" in (source.file or "").lower() for source in data["sources"])
+
+
+def test_version_date_month_names_in_german_french_and_italian():
+    assert excel.parse_version_date("Februar 2026") == "2026-02"
+    assert excel.parse_version_date("Février 2026") == "2026-02"
+    assert excel.parse_version_date("Febbraio 2026") == "2026-02"

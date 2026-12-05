@@ -1,0 +1,426 @@
+{
+ "id": "R2",
+ "canton": "ZH",
+ "language": "de",
+ "layout": "card",
+ "split": "held-out",
+ "real": true,
+ "note": "Reference transcription, read on the photo (docs/case/data/03_Vaccination_booklets). No names or addresses. dates = accepted ISO readings (several = ambiguous); product = keywords that must appear; lot null = no lot; lotUnclear = lot not scored; mustFlag = the reader must raise a warning; mustRead = exact text expected; columns = antigen columns marked X (card layout); child = childhood entry (README: read, not counted for adult recommendations).",
+ "pages": [
+  "p1",
+  "p2"
+ ],
+ "header": {
+  "birthDate": "1975-03-30",
+  "postcode": "8004"
+ },
+ "entries": [
+  {
+   "id": "R2-01",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "1975-05-28"
+   ],
+   "product": [
+    "infanrix",
+    "hexa"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "diphtherie",
+    "starrkrampf",
+    "keuchhusten",
+    "kinderlähmung",
+    "haemophilus",
+    "hepatitis b"
+   ]
+  },
+  {
+   "id": "R2-02",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "1975-05-28"
+   ],
+   "product": [
+    "prevenar"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "pneumokokken"
+   ]
+  },
+  {
+   "id": "R2-03",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "1975-08-06"
+   ],
+   "product": [
+    "infanrix",
+    "hexa"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "diphtherie",
+    "starrkrampf",
+    "keuchhusten",
+    "kinderlähmung",
+    "haemophilus",
+    "hepatitis b"
+   ]
+  },
+  {
+   "id": "R2-04",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "1975-08-06"
+   ],
+   "product": [
+    "prevenar"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "pneumokokken"
+   ]
+  },
+  {
+   "id": "R2-05",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "1976-01-04"
+   ],
+   "product": [
+    "priorix",
+    "tetra"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "masern",
+    "mumps",
+    "röteln"
+   ]
+  },
+  {
+   "id": "R2-06",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "1976-04-09"
+   ],
+   "product": [
+    "infanrix",
+    "hexa"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "diphtherie",
+    "starrkrampf",
+    "keuchhusten",
+    "kinderlähmung",
+    "haemophilus",
+    "hepatitis b"
+   ]
+  },
+  {
+   "id": "R2-07",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "1976-04-09"
+   ],
+   "product": [
+    "prevenar"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "pneumokokken"
+   ]
+  },
+  {
+   "id": "R2-08",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "1976-04-09"
+   ],
+   "product": [
+    "priorix",
+    "tetra"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "masern",
+    "mumps",
+    "röteln"
+   ]
+  },
+  {
+   "id": "R2-09",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "1981-06-11"
+   ],
+   "product": [
+    "infanrix",
+    "ipv"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "diphtherie",
+    "starrkrampf",
+    "keuchhusten",
+    "kinderlähmung"
+   ]
+  },
+  {
+   "id": "R2-10",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "1991-03-14"
+   ],
+   "product": [
+    "td-pur"
+   ],
+   "lot": "39811",
+   "child": true,
+   "columns": [
+    "diphtherie",
+    "starrkrampf"
+   ]
+  },
+  {
+   "id": "R2-11",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "2000-08-22"
+   ],
+   "product": [
+    "boostrix"
+   ],
+   "lot": "AC37A045BB",
+   "columns": [
+    "diphtherie",
+    "starrkrampf",
+    "keuchhusten"
+   ]
+  },
+  {
+   "id": "R2-12",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "1975-10-16"
+   ],
+   "product": [
+    "bexsero"
+   ],
+   "lot": "ABXB42AD",
+   "child": true,
+   "columns": [
+    "meningokokken"
+   ],
+   "trap": "two dates in one row"
+  },
+  {
+   "id": "R2-13",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "1976-01-04"
+   ],
+   "product": [
+    "bexsero"
+   ],
+   "lot": "ABXB42AD",
+   "child": true,
+   "columns": [
+    "meningokokken"
+   ],
+   "trap": "two dates in one row"
+  },
+  {
+   "id": "R2-14",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "1976-01-04"
+   ],
+   "product": [
+    "priorix",
+    "tetra"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "windpocken"
+   ]
+  },
+  {
+   "id": "R2-15",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "1976-04-09"
+   ],
+   "product": [
+    "priorix",
+    "tetra"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "windpocken"
+   ]
+  },
+  {
+   "id": "R2-16",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "1976-05-07"
+   ],
+   "product": [
+    "bexsero"
+   ],
+   "lot": "ABXB42AD",
+   "child": true,
+   "columns": [
+    "meningokokken"
+   ],
+   "trap": "month written as a word (7.Mai76)"
+  },
+  {
+   "id": "R2-17",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "1976-10-15"
+   ],
+   "product": [
+    "menveo"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "meningokokken"
+   ]
+  },
+  {
+   "id": "R2-18",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "1979-06-28"
+   ],
+   "product": [
+    "encepur"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "zecken"
+   ],
+   "trap": "two dates in one row"
+  },
+  {
+   "id": "R2-19",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "1979-09-06"
+   ],
+   "product": [
+    "encepur"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "zecken"
+   ],
+   "trap": "two dates in one row"
+  },
+  {
+   "id": "R2-20",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "1980-12-22"
+   ],
+   "product": [
+    "encepur"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "zecken"
+   ]
+  },
+  {
+   "id": "R2-21",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "1994-04-15"
+   ],
+   "product": [
+    "fsme",
+    "immun"
+   ],
+   "lot": "VNR1D11A",
+   "columns": [
+    "zecken"
+   ],
+   "trap": "last digit of the year partly hidden by the column line"
+  },
+  {
+   "id": "R2-22",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2008-02-12"
+   ],
+   "product": [
+    "twinrix"
+   ],
+   "lot": "AHAB8417AD",
+   "columns": [
+    "hepatitis a"
+   ],
+   "lotUnclear": true,
+   "trap": "lot AHAB8417AD or AHABB417AD (8 vs B)"
+  },
+  {
+   "id": "R2-23",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2017-05-03"
+   ],
+   "product": [
+    "encepur"
+   ],
+   "lot": "309741D",
+   "lotUnclear": true,
+   "columns": [
+    "zecken"
+   ]
+  }
+ ]
+}

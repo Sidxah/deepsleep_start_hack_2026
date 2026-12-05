@@ -52,7 +52,7 @@ def test_knowledge_base_matches_the_pydantic_mirror(kb):
 def test_acceptance_counts(kb):
     assert len(kb["cantonPermissions"]) == 208
     assert Counter(row["code"] for row in kb["cantonPermissions"].values()) == {"Y": 171, "N": 32, "F": 5}
-    assert len(kb["cantons"]) == 26 and len(kb["nationalRules"]) == 8 and len(kb["sources"]) == 30
+    assert len(kb["cantons"]) == 26 and len(kb["nationalRules"]) == 8 and len(kb["sources"]) == 32
     assert [c["id"] for c in kb["conflicts"] if c["canton"] == "NE"] == [
         "C-NE-zoster-age",
         "C-NE-pneumococcal-status",

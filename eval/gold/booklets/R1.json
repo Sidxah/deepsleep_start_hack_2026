@@ -1,0 +1,395 @@
+{
+ "id": "R1",
+ "canton": "BE",
+ "language": "de",
+ "layout": "card",
+ "split": "tuning",
+ "real": true,
+ "note": "Reference transcription, read on the photo (docs/case/data/03_Vaccination_booklets). No names or addresses. dates = accepted ISO readings (several = ambiguous); product = keywords that must appear; lot null = no lot; lotUnclear = lot not scored; mustFlag = the reader must raise a warning; mustRead = exact text expected; columns = antigen columns marked X (card layout); child = childhood entry (README: read, not counted for adult recommendations).",
+ "pages": [
+  "p1",
+  "p2"
+ ],
+ "header": {
+  "birthDate": "1996-02-01",
+  "postcode": "3007"
+ },
+ "entries": [
+  {
+   "id": "R1-01",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "1996-04-04"
+   ],
+   "product": [
+    "infanrix",
+    "hexa"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "diphtherie",
+    "starrkrampf",
+    "keuchhusten",
+    "kinderlähmung",
+    "haemophilus",
+    "hepatitis b"
+   ]
+  },
+  {
+   "id": "R1-02",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "1996-04-04"
+   ],
+   "product": [
+    "prevenar"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "pneumokokken"
+   ]
+  },
+  {
+   "id": "R1-03",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "1996-06-02"
+   ],
+   "product": [
+    "infanrix",
+    "hexa"
+   ],
+   "lot": null,
+   "child": true,
+   "trap": "date stamp 02. JUNI 1996",
+   "columns": [
+    "diphtherie",
+    "starrkrampf",
+    "keuchhusten",
+    "kinderlähmung",
+    "haemophilus",
+    "hepatitis b"
+   ]
+  },
+  {
+   "id": "R1-04",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "1996-06-02"
+   ],
+   "product": [
+    "prevenar"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "pneumokokken"
+   ]
+  },
+  {
+   "id": "R1-05",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "1996-11-11"
+   ],
+   "product": [
+    "proquad"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "masern",
+    "mumps",
+    "röteln"
+   ]
+  },
+  {
+   "id": "R1-06",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "1997-02-03"
+   ],
+   "product": [
+    "infanrix",
+    "hexa"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "diphtherie",
+    "starrkrampf",
+    "keuchhusten",
+    "kinderlähmung",
+    "haemophilus",
+    "hepatitis b"
+   ]
+  },
+  {
+   "id": "R1-07",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "1997-02-03"
+   ],
+   "product": [
+    "prevenar"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "pneumokokken"
+   ]
+  },
+  {
+   "id": "R1-08",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "1997-02-03"
+   ],
+   "product": [
+    "proquad"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "masern",
+    "mumps",
+    "röteln"
+   ]
+  },
+  {
+   "id": "R1-09",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "2001-06-14"
+   ],
+   "product": [
+    "infanrix"
+   ],
+   "lot": "A20CB118A",
+   "child": true,
+   "columns": [
+    "diphtherie",
+    "starrkrampf",
+    "keuchhusten",
+    "kinderlähmung"
+   ]
+  },
+  {
+   "id": "R1-10",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "2009-09-22"
+   ],
+   "product": [
+    "boostrix",
+    "polio"
+   ],
+   "lot": "AC20B227AA",
+   "child": true,
+   "columns": [
+    "diphtherie",
+    "starrkrampf",
+    "keuchhusten",
+    "kinderlähmung"
+   ]
+  },
+  {
+   "id": "R1-11",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "2021-05-14"
+   ],
+   "product": [
+    "boostrix"
+   ],
+   "lot": "AC37B572BC",
+   "columns": [
+    "diphtherie",
+    "starrkrampf",
+    "keuchhusten"
+   ]
+  },
+  {
+   "id": "R1-12",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "1996-08-12"
+   ],
+   "product": [
+    "bexsero"
+   ],
+   "lot": "ABXC29FA",
+   "child": true,
+   "columns": [
+    "meningokokken"
+   ]
+  },
+  {
+   "id": "R1-13",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "1996-11-11"
+   ],
+   "product": [
+    "proquad"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "windpocken"
+   ]
+  },
+  {
+   "id": "R1-14",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "1997-02-03"
+   ],
+   "product": [
+    "proquad"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "windpocken"
+   ]
+  },
+  {
+   "id": "R1-15",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "1997-06-08"
+   ],
+   "product": [
+    "bexsero"
+   ],
+   "lot": "ABXC29FA",
+   "child": true,
+   "columns": [
+    "meningokokken"
+   ]
+  },
+  {
+   "id": "R1-16",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "1997-08-11"
+   ],
+   "product": [
+    "menveo"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "meningokokken"
+   ]
+  },
+  {
+   "id": "R1-17",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "1998-02-16"
+   ],
+   "product": [
+    "bexsero"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "meningokokken"
+   ]
+  },
+  {
+   "id": "R1-18",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2000-03-02"
+   ],
+   "product": [
+    "encepur"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "zecken"
+   ]
+  },
+  {
+   "id": "R1-19",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2000-05-04"
+   ],
+   "product": [
+    "encepur"
+   ],
+   "lot": null,
+   "child": true,
+   "columns": [
+    "zecken"
+   ]
+  },
+  {
+   "id": "R1-20",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2018-03-18"
+   ],
+   "product": [
+    "havrix"
+   ],
+   "lot": "AHAVB592AC",
+   "columns": [
+    "hepatitis a"
+   ]
+  },
+  {
+   "id": "R1-21",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2021-06-12"
+   ],
+   "product": [
+    "spikevax"
+   ],
+   "lot": null,
+   "trap": "two dates in one row"
+  },
+  {
+   "id": "R1-22",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2021-07-10"
+   ],
+   "product": [
+    "spikevax"
+   ],
+   "lot": null,
+   "trap": "two dates in one row"
+  }
+ ]
+}

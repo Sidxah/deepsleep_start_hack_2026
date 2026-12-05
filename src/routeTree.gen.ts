@@ -15,7 +15,10 @@ import { Route as ConsultationRouteImport } from './routes/consultation'
 import { Route as ExplainRouteImport } from './routes/explain'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as ResultRouteImport } from './routes/result'
+import { Route as ApiBookletRouteImport } from './routes/api/booklet'
+import { Route as ApiPingRouteImport } from './routes/api/ping'
 import { Route as InfoVaccineIdRouteImport } from './routes/info/$vaccineId'
+import { Route as SheetVaccineIdsRouteImport } from './routes/sheet.$vaccineIds'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -47,9 +50,24 @@ const ResultRoute = ResultRouteImport.update({
   path: '/result',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiBookletRoute = ApiBookletRouteImport.update({
+  id: '/api/booklet',
+  path: '/api/booklet',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPingRoute = ApiPingRouteImport.update({
+  id: '/api/ping',
+  path: '/api/ping',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InfoVaccineIdRoute = InfoVaccineIdRouteImport.update({
   id: '/info/$vaccineId',
   path: '/info/$vaccineId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SheetVaccineIdsRoute = SheetVaccineIdsRouteImport.update({
+  id: '/sheet/$vaccineIds',
+  path: '/sheet/$vaccineIds',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -60,7 +78,10 @@ export interface FileRoutesByFullPath {
   '/explain': typeof ExplainRoute
   '/how-it-works': typeof HowItWorksRoute
   '/result': typeof ResultRoute
+  '/api/booklet': typeof ApiBookletRoute
+  '/api/ping': typeof ApiPingRoute
   '/info/$vaccineId': typeof InfoVaccineIdRoute
+  '/sheet/$vaccineIds': typeof SheetVaccineIdsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -69,7 +90,10 @@ export interface FileRoutesByTo {
   '/explain': typeof ExplainRoute
   '/how-it-works': typeof HowItWorksRoute
   '/result': typeof ResultRoute
+  '/api/booklet': typeof ApiBookletRoute
+  '/api/ping': typeof ApiPingRoute
   '/info/$vaccineId': typeof InfoVaccineIdRoute
+  '/sheet/$vaccineIds': typeof SheetVaccineIdsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -79,7 +103,10 @@ export interface FileRoutesById {
   '/explain': typeof ExplainRoute
   '/how-it-works': typeof HowItWorksRoute
   '/result': typeof ResultRoute
+  '/api/booklet': typeof ApiBookletRoute
+  '/api/ping': typeof ApiPingRoute
   '/info/$vaccineId': typeof InfoVaccineIdRoute
+  '/sheet/$vaccineIds': typeof SheetVaccineIdsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -90,7 +117,10 @@ export interface FileRouteTypes {
     | '/explain'
     | '/how-it-works'
     | '/result'
+    | '/api/booklet'
+    | '/api/ping'
     | '/info/$vaccineId'
+    | '/sheet/$vaccineIds'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -99,7 +129,10 @@ export interface FileRouteTypes {
     | '/explain'
     | '/how-it-works'
     | '/result'
+    | '/api/booklet'
+    | '/api/ping'
     | '/info/$vaccineId'
+    | '/sheet/$vaccineIds'
   id:
     | '__root__'
     | '/'
@@ -108,7 +141,10 @@ export interface FileRouteTypes {
     | '/explain'
     | '/how-it-works'
     | '/result'
+    | '/api/booklet'
+    | '/api/ping'
     | '/info/$vaccineId'
+    | '/sheet/$vaccineIds'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -118,7 +154,10 @@ export interface RootRouteChildren {
   ExplainRoute: typeof ExplainRoute
   HowItWorksRoute: typeof HowItWorksRoute
   ResultRoute: typeof ResultRoute
+  ApiBookletRoute: typeof ApiBookletRoute
+  ApiPingRoute: typeof ApiPingRoute
   InfoVaccineIdRoute: typeof InfoVaccineIdRoute
+  SheetVaccineIdsRoute: typeof SheetVaccineIdsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -165,11 +204,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResultRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/booklet': {
+      id: '/api/booklet'
+      path: '/api/booklet'
+      fullPath: '/api/booklet'
+      preLoaderRoute: typeof ApiBookletRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ping': {
+      id: '/api/ping'
+      path: '/api/ping'
+      fullPath: '/api/ping'
+      preLoaderRoute: typeof ApiPingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/info/$vaccineId': {
       id: '/info/$vaccineId'
       path: '/info/$vaccineId'
       fullPath: '/info/$vaccineId'
       preLoaderRoute: typeof InfoVaccineIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sheet/$vaccineIds': {
+      id: '/sheet/$vaccineIds'
+      path: '/sheet/$vaccineIds'
+      fullPath: '/sheet/$vaccineIds'
+      preLoaderRoute: typeof SheetVaccineIdsRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -182,7 +242,10 @@ const rootRouteChildren: RootRouteChildren = {
   ExplainRoute: ExplainRoute,
   HowItWorksRoute: HowItWorksRoute,
   ResultRoute: ResultRoute,
+  ApiBookletRoute: ApiBookletRoute,
+  ApiPingRoute: ApiPingRoute,
   InfoVaccineIdRoute: InfoVaccineIdRoute,
+  SheetVaccineIdsRoute: SheetVaccineIdsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,4 +1,4 @@
-"""Source watcher (T31, decision D22): fetch each official URL, detect a new version, ask the update
+"""Source watcher (T31, decision D28): fetch each official URL, detect a new version, ask the update
 agent (T24) for a proposal and notify the developer. It never writes knowledge.json: a human applies.
 
     python -m navkb watch --once              one pass over pipeline/sources/watchlist.json

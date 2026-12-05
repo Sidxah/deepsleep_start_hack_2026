@@ -20776,6 +20776,48 @@
       "versionDate": "2026-09-29"
     },
     {
+      "dateVersionRaw": "Février 2026",
+      "file": "01_Official_documents/BAG_Plan_de_vaccination_2026_FR.pdf",
+      "id": "D06",
+      "language": "FR",
+      "origin": "metadata",
+      "provenance": {
+        "file": "04_Sources_metadata.xlsx",
+        "page": null,
+        "row": 7,
+        "sheet": "Sources"
+      },
+      "publisher": "OFSP / CFV",
+      "retrievedOn": "2026-12-05",
+      "sha256": "bb589c75fdcb86ebabadebd351460cc1465c29099eb6364c568fd62c498e26bf",
+      "title": "Plan de vaccination suisse 2026 (official French version)",
+      "type": "Official recommendation (PDF, 50 p.)",
+      "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+      "usedFor": "French version of D01 (same content). German is the reference version for the case.",
+      "versionDate": "2026-02"
+    },
+    {
+      "dateVersionRaw": "Febbraio 2026",
+      "file": "01_Official_documents/BAG_Calendario_vaccinale_svizzero_2026_IT.pdf",
+      "id": "D07",
+      "language": "IT",
+      "origin": "metadata",
+      "provenance": {
+        "file": "04_Sources_metadata.xlsx",
+        "page": null,
+        "row": 8,
+        "sheet": "Sources"
+      },
+      "publisher": "UFSP / CFV",
+      "retrievedOn": "2026-12-05",
+      "sha256": "669473f8db4ca74d2edc396a6f2e019918e30e105b27c1dc97cafeeeb55d414a",
+      "title": "Calendario vaccinale svizzero 2026 (official Italian version)",
+      "type": "Official recommendation (PDF, 50 p.)",
+      "url": "https://www.bag.admin.ch/it/calendario-vaccinale-svizzero",
+      "usedFor": "Italian version of D01 (same content). German is the reference version for the case.",
+      "versionDate": "2026-02"
+    },
+    {
       "dateVersionRaw": "Freeze date 02.12.2026",
       "file": "02_Cantonal_table.xlsx",
       "id": "T01",
@@ -20784,7 +20826,7 @@
       "provenance": {
         "file": "04_Sources_metadata.xlsx",
         "page": null,
-        "row": 7,
+        "row": 9,
         "sheet": "Sources"
       },
       "publisher": "START Global, based on cantonal law and pharmaSuisse",
@@ -20805,7 +20847,7 @@
       "provenance": {
         "file": "04_Sources_metadata.xlsx",
         "page": null,
-        "row": 20,
+        "row": 38,
         "sheet": "Sources"
       },
       "publisher": "Infovac (Univ. Geneva)",
@@ -20826,7 +20868,7 @@
       "provenance": {
         "file": "04_Sources_metadata.xlsx",
         "page": null,
-        "row": 21,
+        "row": 39,
         "sheet": "Sources"
       },
       "publisher": "Swissmedic / HCI",
@@ -20847,7 +20889,7 @@
       "provenance": {
         "file": "04_Sources_metadata.xlsx",
         "page": null,
-        "row": 22,
+        "row": 40,
         "sheet": "Sources"
       },
       "publisher": "BAG",
@@ -20868,7 +20910,7 @@
       "provenance": {
         "file": "04_Sources_metadata.xlsx",
         "page": null,
-        "row": 23,
+        "row": 41,
         "sheet": "Sources"
       },
       "publisher": "BAG",
@@ -21301,7 +21343,7 @@
       "versionDate": "2026-09-22"
     }
   ],
-  "sourcesSha256": "019b7386417fd619fcda63affbfb8ac12496de0f91d0bc7458258b93851b6c89",
+  "sourcesSha256": "5eaf8d0f1332e7d21ec55c8163b5d93c6da3b03a21792af66351ceb82a81cb27",
   "testScore": {
     "deFrIdentical": 16,
     "passed": 16,

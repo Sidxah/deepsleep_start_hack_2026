@@ -1,0 +1,217 @@
+{
+ "id": "B4",
+ "canton": "VS",
+ "language": "de",
+ "layout": "booklet",
+ "split": "held-out",
+ "note": "Reference transcription, read on the photo (docs/case/data/03_Vaccination_booklets). No names or addresses. dates = accepted ISO readings (several = ambiguous); product = keywords that must appear; lot null = no lot; lotUnclear = lot not scored; mustFlag = the reader must raise a warning; mustRead = exact text expected; columns = antigen columns marked X (card layout); child = childhood entry (README: read, not counted for adult recommendations).",
+ "pages": [
+  "p1-2",
+  "p3-4"
+ ],
+ "header": {
+  "birthDate": "1981-01-23",
+  "postcode": "3900"
+ },
+ "entries": [
+  {
+   "id": "B4-01",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1981-04-03"
+   ],
+   "product": [
+    "dite",
+    "polio"
+   ],
+   "lot": null,
+   "trap": "cursive, signature only"
+  },
+  {
+   "id": "B4-02",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1981-06-08"
+   ],
+   "product": [
+    "dite",
+    "polio"
+   ],
+   "lot": null,
+   "trap": "cursive, signature only"
+  },
+  {
+   "id": "B4-03",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1981-08-10"
+   ],
+   "product": [
+    "dite",
+    "polio"
+   ],
+   "lot": null,
+   "trap": "cursive, signature only; written 10881 with faint dots"
+  },
+  {
+   "id": "B4-04",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1986-05-02"
+   ],
+   "product": [
+    "dite",
+    "polio"
+   ],
+   "lot": null,
+   "trap": "written 2586, separators barely visible; signature only"
+  },
+  {
+   "id": "B4-05",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1996"
+   ],
+   "product": [
+    "dt"
+   ],
+   "lot": null,
+   "trap": "year only"
+  },
+  {
+   "id": "B4-06",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "2006-09-14"
+   ],
+   "product": [
+    "boostrix",
+    "polio"
+   ],
+   "lot": "AC20B027AB",
+   "exp": "04.2008"
+  },
+  {
+   "id": "B4-07",
+   "page": 1,
+   "section": "tbe",
+   "dates": [
+    "2020-04-02"
+   ],
+   "product": [
+    "encepur"
+   ],
+   "lot": "309741D",
+   "exp": "10.2021"
+  },
+  {
+   "id": "B4-08",
+   "page": 1,
+   "section": "tbe",
+   "dates": [
+    "2020-05-04"
+   ],
+   "product": [
+    "encepur"
+   ],
+   "lot": "309741D",
+   "exp": "10.2021"
+  },
+  {
+   "id": "B4-09",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2002-03-11"
+   ],
+   "product": [
+    "twinrix"
+   ],
+   "lot": "AHABB204AE",
+   "exp": "05.2004"
+  },
+  {
+   "id": "B4-10",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2002-04-15"
+   ],
+   "product": [
+    "twinrix"
+   ],
+   "lot": null
+  },
+  {
+   "id": "B4-11",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2002-10-07"
+   ],
+   "product": [
+    "twinrix"
+   ],
+   "lot": null
+  },
+  {
+   "id": "B4-12",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2005-06-22"
+   ],
+   "product": [
+    "mencevax"
+   ],
+   "lot": null,
+   "note": "reise"
+  },
+  {
+   "id": "B4-13",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2013-06"
+   ],
+   "product": [
+    "duko"
+   ],
+   "lot": null,
+   "mustFlag": true,
+   "trap": "blurred: day unreadable, product read as Dukor[?].. 2x; must not be resolved"
+  },
+  {
+   "id": "B4-14",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2021-05-29"
+   ],
+   "product": [
+    "spikevax"
+   ],
+   "lot": null,
+   "trap": "signature only, no stamp"
+  },
+  {
+   "id": "B4-15",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2021-06-26"
+   ],
+   "product": [
+    "spikevax"
+   ],
+   "lot": null,
+   "trap": "signature only, no stamp"
+  }
+ ]
+}

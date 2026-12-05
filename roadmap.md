@@ -35,3 +35,12 @@
 - [x] Add bilingual enum labels and five fictional SVG demo pages.
 - [x] Run flow and safety-rule tests: 89/89 tests passed; all seven content URLs and five demo SVG paths returned HTTP 200; preview build OK.
 - [ ] Verify tablet layouts at 1024×768 and 768×1024, live console and physical rear-camera behavior — blocked: preset Chromium executable missing; camera capture requires a physical tablet.
+# Post-Prompt 5 fixes and Prompt 6
+
+- [ ] Fix nonzero, bbox-positioned booklet crop thumbnails.
+- [ ] Show all verdict cards in engine order when none is requested.
+- [ ] Show result follow-ups and reevaluate through the correct facade operation.
+- [ ] Show formatted birth date when age is absent.
+- [ ] Apply updated 18px base and 48px touch targets.
+- [ ] Verify B1 correction flow, follow-up answers, privacy and tablet layouts.
+- [ ] Build Prompt 6 — waiting for the missing prompt text.

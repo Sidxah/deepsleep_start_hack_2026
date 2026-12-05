@@ -281,6 +281,18 @@
 - **Watch out**: the gate is the gold: 16 cases cannot cover every row of the table. Default stays the human apply (D8). The banner itself is front-lane work, not in this change.
 - **Code**: `pipeline/navkb/update.py` (`apply(..., auto=True)`), `src/lib/engine.ts` (`isUnreviewedVersion`)
 
+### D23 — Demo runs locally from the production build under wrangler, not `vite preview` (Sat 13:30, tech lead, T02)
+- **Numbering**: next free number on this branch; renumber at merge time if another entry took D23.
+- **Question**: Lovable is dropped (Sat 09:19); how does the demo laptop serve the app the way it will run, without touching `vite.config.ts`?
+- **Alternatives**: `bun run dev` (dev server, not the build the jury would get); `bun run preview` (**broken**: `vite preview` looks for `dist/server/server.js`, the build writes `.output/` for the nitro preset `cloudflare-module` → HTTP 500 on every route); `wrangler dev` on `.output/`, the command nitro itself writes in `.output/nitro.json` (chosen).
+- **Decision**: `bun run demo:local` = `bun run build` + `npx wrangler@4 dev --ip 127.0.0.1 --port 8787` in `.output/` (IPv4 bind: the sandbox has no IPv6). No change to `vite.config.ts` or the preset. Secrets: names in `.env.example`, values in each laptop's `.env` (never committed); no server function reads them yet.
+- **Measured** (sandbox, Chromium 1024×768, production build):
+  - Routes `/`, `/consultation`, `/booklet`, `/explain`, `/how-it-works` → 200; `/info/zoster` → 307 (language redirect); `/api/ping` → 404 (no API route exists yet).
+  - Booklet B2 flow: confirm 2 flagged entries → 8 cards; dT due since 07.09.2024 with the 5-step trace, COVID-19 due since 03.05.2026, zoster dose 2 from 15.12.2026, pneumococcal "doctor needed" in NE with both sources. DE → FR: 45 dates, identical and in the same order. Canton → VD: dT and zoster flip to "doctor needed" (follow-up doses only) with the "changed" badge. `/explain` FR renders the T20 texts with the draft badge. "Fièvre jaune ?" → refusal with healthytravel.ch. 0 request to another origin.
+  - Found and fixed: TBE card "start the series" although the TBE page was not photographed (#56, PR #57).
+  - Found, front lane: `/consultation` shows "MOCK · 0.1.0-mock" for as long as the page stays open and logs React error #418 (hydration mismatch) on every load, on a normal and on a Slow 3G network: the route reads `getKnowledgeBase()` once, before the lazy knowledge chunk arrives. Clicks made before hydration are lost (booklet demo button, about 1 s after load).
+- **Watch out**: wrangler is fetched by `npx` on first run: run `bun run demo:local` once on the demo laptop with network before the pitch.
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |

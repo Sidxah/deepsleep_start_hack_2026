@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PagePlaceholder } from "@/components/app/PagePlaceholder";
+import { HowItWorksPage } from "@/components/kb/HowItWorksPage";
 
 export const Route = createFileRoute("/how-it-works")({
   head: () => ({ meta: [
@@ -10,5 +10,5 @@ export const Route = createFileRoute("/how-it-works")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
   ] }),
-  component: () => <PagePlaceholder titleKey="page.howItWorks" />,
+  component: HowItWorksPage,
 });

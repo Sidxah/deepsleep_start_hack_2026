@@ -564,6 +564,14 @@
   - `ELEVENLABS_VOICE_ID` and `ELEVENLABS_MODEL` are optional and not yet listed in `.env.example`.
 - **Analogy**: the reader is handed the printed leaflet number and the language, fetches the leaflet from the shelf and reads it aloud; nobody can slip another page into their hands.
 - **Code**: `src/server/voice.ts`, `src/routes/api/tts.ts`, `src/lib/voice-client.ts`, `src/lib/engine.ts` (`readAloud`), `src/components/patient/voice.ts` (`useReadAloud`), `PatientWorkspace.tsx`, `PatientExplainerSection.tsx`, `PublicVaccineInfo.tsx`, `src/i18n/ui.ts`, `src/server/voice.test.ts`, `src/test/patient.test.tsx` · **Partner quote**: —
+### D40 — The age is computed from the birth date; a typed age is used only without one (Sat 23:40, tech lead)
+- **Numbering**: D35 to D39 are on open pull requests (knowledge-base agent, read-aloud).
+- **Question**: the form had an age field and an optional birth date. Which one decides when both are filled, and who computes the age?
+- **Alternatives**: keep the typed age when both are filled (two values that can disagree on screen); compute the age in the screen (the UI must not compute a medical input); send the birth date to the engine, which computes the age at the reference date (chosen). A year of birth alone was not taken: the age would be uncertain by one year, and several rules turn on one year (65, 75).
+- **Decision**: with a valid birth date, the engine input carries `birthDate` and `ageYears: null`; the engine computes the age (`ageOn`, the function it already used for booklets). The age field then shows that age, read-only, with the note "computed from the birth date"; the facade function `ageFromBirthDate` gives the number shown, so the screen computes nothing. A birth date in the future or more than 120 years back is marked invalid and the typed age is used. The birth date stays in memory only, like the rest of the identity.
+- **Measured**: `bun run test` 421/421 on the branch after the merge of main, `tsc` clean. 2 new screen tests through the real facade (birth date 02.08.1959 → 67 years shown read-only and in the patient box, engine input `{ ageYears: null, birthDate }`; future birth date → invalid, typed age used).
+- **Watch out**: the pharmacist can no longer type an age that differs from the birth date; to do so they clear the birth date.
+- **Code**: `src/lib/engine.ts` (`ageFromBirthDate`), `src/engine/index.ts`, `src/components/flow/NewPatientPage.tsx`, `PatientForm.tsx`, `ProfileBox.tsx`, `src/i18n/ui.ts`, `src/test/flow.test.tsx` · **Partner quote**: —
 
 ## 3. Measurement log
 

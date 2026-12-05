@@ -3,6 +3,7 @@ import type { PatientIdentity, RecordedAnswers } from "@/components/app/AppState
 import { validAge, validBirthDate } from "@/components/consultation/facts";
 import { useT } from "@/i18n/ui";
 import { VACCINE_IDS, type FollowUpQuestion, type PatientInput, type VaccineId } from "@/lib/contracts";
+import { ageFromBirthDate } from "@/lib/engine";
 import { card, field, fieldLabel, primaryBtn, seg } from "./classes";
 import { Questions } from "./Questions";
 import { SexChoice } from "./SexChoice";
@@ -35,7 +36,9 @@ export function PatientForm({ identity, onIdentity, input, onInput, questions, a
     });
   }, [input.ageYears]);
   const ageInvalid = ageText.trim() !== "" && !(/^\d+$/.test(ageText.trim()) && validAge(Number(ageText.trim())));
-  const birthInvalid = identity.birthDate.trim() !== "" && validBirthDate(identity.birthDate) === null;
+  // A birth date that gives an age fills the age field: the value comes from the engine's date rule (facade).
+  const ageFromBirth = ageFromBirthDate(validBirthDate(identity.birthDate), input.referenceDate);
+  const birthInvalid = identity.birthDate.trim() !== "" && ageFromBirth === null;
   const toggle = (vaccine: VaccineId) => {
     const on = input.requestedVaccines.includes(vaccine);
     onInput({ ...input, requestedVaccines: on ? input.requestedVaccines.filter((id) => id !== vaccine) : VACCINE_IDS.filter((id) => id === vaccine || input.requestedVaccines.includes(id)) });
@@ -79,10 +82,13 @@ export function PatientForm({ identity, onIdentity, input, onInput, questions, a
               className={field}
               inputMode="numeric"
               autoComplete="off"
-              aria-invalid={ageInvalid}
+              aria-invalid={ageFromBirth === null && ageInvalid}
+              aria-describedby={ageFromBirth !== null ? "age-from-birth" : undefined}
+              readOnly={ageFromBirth !== null}
               placeholder={t("v3.agePh")}
-              value={ageText}
+              value={ageFromBirth !== null ? String(ageFromBirth) : ageText}
               onChange={(event) => {
+                if (ageFromBirth !== null) return;
                 const next = event.target.value;
                 setAgeText(next);
                 const trimmed = next.trim();
@@ -90,6 +96,7 @@ export function PatientForm({ identity, onIdentity, input, onInput, questions, a
                 if (age !== input.ageYears) onInput({ ...input, ageYears: age });
               }}
             />
+            {ageFromBirth !== null && <span id="age-from-birth" className="mt-1 block text-[12px] leading-[1.3] text-faint">{t("v3.ageFromBirth")}</span>}
           </label>
           <div role="group" aria-label={t("v3.vaccinesAsked")}>
             <span className={fieldLabel}>{t("v3.vaccinesAsked")} <span className="text-faint">· {t("v3.allVaccines")}</span></span>

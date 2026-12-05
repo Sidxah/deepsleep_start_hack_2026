@@ -14,6 +14,7 @@ import {
   type VaccineId,
 } from "@/lib/contracts";
 import {
+  ageFromBirthDate,
   applyAnswer,
   bookletReadBudgetMs,
   evaluateBooklet,
@@ -90,12 +91,16 @@ export function NewPatientPage() {
   const blank = useMemo(() => newPatientInput(), [ready]);
   const draft = patientInput ?? blank;
 
-  // What the engine receives. The name never enters it; the birth date only when no age was typed.
+  // What the engine receives. The name never enters it. A birth date that gives an age wins over a typed age:
+  // the engine computes the age from it (the form shows that age, read from the facade).
+  const typedBirthDate = validBirthDate(identity.birthDate);
+  const birthDate = ageFromBirthDate(typedBirthDate, draft.referenceDate) === null ? null : typedBirthDate;
   const manualInput: PatientInput = {
     ...draft,
     situations: situationsForSex(draft.situations, identity.sex),
     pharmacyCanton,
-    birthDate: draft.ageYears === null ? validBirthDate(identity.birthDate) : null,
+    ageYears: birthDate === null ? draft.ageYears : null,
+    birthDate,
     fromBookletId: null,
   };
   // The booklet's birth date sets the age; without one, the age the pharmacist gives to the engine's question.

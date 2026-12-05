@@ -160,6 +160,13 @@
 - **Measured**: 73/73 tests passed (17 result-specific tests). All seven content URLs returned HTTP 200 with distinct page titles. Focused UI tests cover the exact age-67 NE question, ZH sheet reevaluation with changed feedback, checkbox selection, source passage integrity across DE/FR, popover Escape dismissal, language-aware browser titles, refusal and private navigation.
 - **Watch out**: these are mock-backed results, not clinically validated answers. Live tablet layout, screenshots and console checks remain blocked because the sandbox’s preset Chromium executable is missing; no substitute browser was installed.
 
+### D14 — Booklet pharmacist review stays data entry (front end)
+- **Question**: how to handle ambiguous handwriting and corrections without duplicating medical interpretation in the UI?
+- **Alternatives**: UI vaccine/antigen mapping and status computation (rejected); immutable review patches with explicit antigen data entry, then facade evaluation (chosen).
+- **Decision**: raw reading is preserved, confirmation/correction/unreadable are entered in AppState memory, engine-flagged pending rows block computation, and the facade alone applies corrections to history and returns statuses. The UI bounds a reading attempt at 20 seconds and ignores cancelled or timed-out responses. Demo SVG pages are fictional and anonymous. A head observer keeps the language-aware title authoritative when route HeadContent writes its initial title later.
+- **Measured**: 89/89 tests passed, including 15 booklet tests and one all-route title regression test. B1 ambiguous dates 19.01.2016 and 19.11.2016 both return the facade's TBE booster-due status; the correction → FR result card flow was exercised in the rendered test UI. Seven content URLs and five fictional SVG paths returned HTTP 200; preview build OK.
+- **Watch out**: reading is currently mock-backed, not actual photo recognition. The facade has no cancellation signal, so Cancel discards the response rather than aborting underlying work. Live tablet layout and physical rear-camera behavior remain unverified because the preset browser executable is missing.
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |

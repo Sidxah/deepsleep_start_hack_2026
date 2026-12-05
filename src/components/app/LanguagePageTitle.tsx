@@ -14,7 +14,15 @@ export function LanguagePageTitle() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   useEffect(() => {
     const key = pathname.startsWith("/info/") ? "page.info" : pageKeys[pathname];
-    if (key) document.title = `${translate(lang, key)} | ${translate(lang, "app.name")}`;
+    if (!key) return;
+    const title = `${translate(lang, key)} | ${translate(lang, "app.name")}`;
+    const sync = () => { if (document.title !== title) document.title = title; };
+    // HeadContent can commit its initial route title after this effect, including
+    // on language-context updates. Observe that writer rather than racing it.
+    const observer = new MutationObserver(sync);
+    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+    sync();
+    return () => observer.disconnect();
   }, [pathname, lang]);
   return null;
 }

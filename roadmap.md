@@ -28,9 +28,10 @@
 
 # Prompt 5 — Booklet
 
-- [ ] Fix browser-title ownership so every route follows the UI language.
-- [ ] Build photo/upload, reading, cancellation, retry and demo selection.
-- [ ] Build immutable pharmacist review, crops, corrections and separate non-evaluated entries.
-- [ ] Evaluate through the facade, store review/input/result in memory and navigate to results.
-- [ ] Add bilingual enum labels and fictional SVG demo pages.
-- [ ] Run flow and safety-rule tests; check tablet layouts if the preset browser becomes available.
+- [x] Fix browser-title ownership so every route follows the UI language; router/HeadContent regression test includes the exact FR result title.
+- [x] Build photo/upload, reading, cancellation, retry and demo selection.
+- [x] Build immutable pharmacist review, crops, corrections and separate non-evaluated entries.
+- [x] Evaluate through the facade, store review/input/result in memory and navigate to results; tested B1 correction → FR TBE booster-due card.
+- [x] Add bilingual enum labels and five fictional SVG demo pages.
+- [x] Run flow and safety-rule tests: 89/89 tests passed; all seven content URLs and five demo SVG paths returned HTTP 200; preview build OK.
+- [ ] Verify tablet layouts at 1024×768 and 768×1024, live console and physical rear-camera behavior — blocked: preset Chromium executable missing; camera capture requires a physical tablet.

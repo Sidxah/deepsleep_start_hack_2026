@@ -40,3 +40,4 @@ use the editor.
 
 - Result presentation groups only by engine-provided requested flags, compares only status/permission codes for change feedback, and keeps sheet selection and previously exported follow-up questions in AppState memory. Why: editable facts remain traceable to the facade without UI-owned medical decisions or lost answered questions.
 - Content-route heads provide page-specific initial metadata; the shell updates the browser title from in-memory UI language and current route. Why: DE/FR title changes require no reload or patient URL parameters.
+- Booklet presentation stores immutable review corrections in AppState, preserves explicitly entered antigens without UI mappings, and evaluates only through the facade. Why: pharmacist data entry must not become clinical interpretation.

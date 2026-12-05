@@ -1,0 +1,74 @@
+{
+  "id": "01a-gsk-q1-zh-healthy-55",
+  "title": "GSK Q1, healthy 55-year-old in ZH, flu + shingles. Not in expect (TO VERIFY or no field): coadministration (D01 p43 §5a).",
+  "today": "2026-12-05",
+  "input": {
+    "referenceDate": "2026-12-05",
+    "ageYears": 55,
+    "birthDate": null,
+    "pharmacyCanton": "ZH",
+    "residenceCanton": "ZH",
+    "situations": {
+      "immunodeficiency": "no",
+      "immunosuppressive_therapy": "no",
+      "chronic_lung_disease": "no",
+      "chronic_heart_disease": "no",
+      "diabetes": "no",
+      "chronic_kidney_disease": "no",
+      "chronic_liver_disease": "no",
+      "neuromuscular_disease": "no",
+      "asplenia": "no",
+      "autoimmune_disease": "no",
+      "nursing_home_resident": "no",
+      "pregnant": "no",
+      "postpartum_lt_4_weeks": "no"
+    },
+    "clinical": {},
+    "pregnancyWeek": null,
+    "expectedDueDate": null,
+    "indication": "routine",
+    "hasVaccinationRecord": "yes",
+    "history": [],
+    "requestedVaccines": [
+      "influenza",
+      "zoster"
+    ],
+    "fromBookletId": null
+  },
+  "sourcesOfTruth": [
+    {
+      "doc": "D01",
+      "page": 25,
+      "quote": "Die Grippeimpfung kann auch für alle Personen in Betracht gezogen werden, die ihr Risiko für eine Grippe aus privaten und / oder beruflichen Gründen vermindern möchten."
+    },
+    {
+      "doc": "D01",
+      "page": 15,
+      "quote": "Immunkompetente Personen ab dem Alter von 65 Jahren"
+    },
+    {
+      "doc": "T01",
+      "page": null,
+      "quote": "Rules row 202"
+    },
+    {
+      "doc": "T01",
+      "page": null,
+      "quote": "Rules row 205"
+    }
+  ],
+  "expect": {
+    "cards": {
+      "influenza": {
+        "status": "not_indicated",
+        "permission": "pharmacy_may_vaccinate"
+      },
+      "zoster": {
+        "status": "not_indicated",
+        "permission": "pharmacy_may_vaccinate"
+      }
+    },
+    "refusal": false,
+    "followUpsInclude": []
+  }
+}

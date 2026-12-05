@@ -13,10 +13,12 @@ import { Toaster } from "@/components/ui/sonner";
 import { ResultPage } from "@/routes/result";
 import { translate } from "@/i18n/ui";
 import { evaluateConsultation, getPatientExplainers, newPatientInput } from "@/lib/engine";
-import type { MandatoryLang, VaccineId } from "@/lib/contracts";
+import type { HistoryEntry, MandatoryLang, VaccineId } from "@/lib/contracts";
 
 const vaccines: VaccineId[] = ["influenza", "dtp_booster", "zoster"];
-const input = () => ({ ...newPatientInput(), ageYears: 67, pharmacyCanton: "NE" as const, requestedVaccines: vaccines });
+// One recorded zoster dose (fictional): since T14 the engine computes the dose-2 date shown on the sheet.
+const zosterDose: HistoryEntry = { id: "H-ZOS-1", antigens: ["zoster"], vaccine: "zoster", productClass: "adjuvanted_subunit_zoster", date: "2026-10-15", datePrecision: "day", dateAlternatives: [], doseNumber: 1, source: "booklet", bookletLineId: null, confirmedByPharmacist: true, documented: true };
+const input = () => ({ ...newPatientInput(), ageYears: 67, pharmacyCanton: "NE" as const, requestedVaccines: vaccines, hasVaccinationRecord: "yes" as const, history: [zosterDose] });
 
 async function openPatient(selected: VaccineId[] = vaccines, read = vi.fn(), lang: MandatoryLang = "fr") {
   function Shell() {

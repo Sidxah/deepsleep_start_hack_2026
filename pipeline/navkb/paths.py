@@ -28,6 +28,9 @@ SEED_CONFLICTS = Path(os.environ.get("NAVKB_SEED_CONFLICTS") or SEEDS_DIR / "con
 SEED_RELEASE = SEEDS_DIR / "release.json"
 PROPOSALS_DIR = ROOT / "pipeline" / "proposals"
 
+# Written by `bun run eval` (T26), read by the next build as KnowledgeBase.testScore.
+TEST_SCORE = ROOT / "eval" / "out" / "test-score.json"
+
 # The only pipeline output that the app imports.
 KNOWLEDGE_JSON = Path(os.environ.get("NAVKB_KNOWLEDGE_JSON") or ROOT / "src" / "knowledge" / "knowledge.json")
 

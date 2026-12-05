@@ -9,12 +9,16 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 
 from . import constants as C
 from . import excel
+from .errors import PipelineError
 from .metadata import sha256_of
 from .models import dump
-from .paths import SEED_RELEASE, SOURCES_METADATA
+from pathlib import Path
+
+from .paths import SEED_RELEASE, SOURCES_METADATA, TEST_SCORE
 from .proposals import rules_for_build
 
 
@@ -27,6 +31,26 @@ def sources_fingerprint(sources: list[dict]) -> str:
 
 def load_release() -> dict:
     return json.loads(SEED_RELEASE.read_text(encoding="utf-8"))
+
+
+def load_test_score(path: Path = TEST_SCORE) -> dict | None:
+    """Score of the last `bun run eval` (eval/out/test-score.json), or None when it was never run."""
+    if not path.exists():
+        return None
+    score = json.loads(path.read_text(encoding="utf-8"))
+    passed, total, identical = score.get("passed"), score.get("total"), score.get("deFrIdentical")
+    well_formed = (
+        set(score) == {"passed", "total", "deFrIdentical", "runAt"}
+        and isinstance(passed, int)
+        and isinstance(total, int)
+        and 0 <= passed <= total
+        and (identical is None or (isinstance(identical, int) and 0 <= identical <= total))
+        and isinstance(score.get("runAt"), str)
+        and re.fullmatch(r"\d{4}-\d{2}-\d{2}", score["runAt"]) is not None
+    )
+    if not well_formed:
+        raise PipelineError(f"malformed eval score {path.name}: {score}", "testScore")
+    return score
 
 
 def assemble() -> dict:
@@ -61,5 +85,5 @@ def assemble() -> dict:
         "glossary": [],
         "patientExplainers": [],
         "changeLog": release["changeLog"],
-        "testScore": None,
+        "testScore": load_test_score(),
     }

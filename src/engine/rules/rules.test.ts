@@ -148,14 +148,14 @@ describe("rule evaluators", () => {
     expect(evaluateReferToDoctor(rule, context({ situations: { pregnant: "no" } })).applies).toBe(0);
   });
 
-  it("types that are not encoded yet never produce a verdict", () => {
+  it("every rule type has an evaluator (T11); a type parked as not encoded never produces a verdict", () => {
     const source = ruleById("FLU.SEASON", "seasonal_window");
     const interval = {
       ...source,
       type: "interval" as const,
       params: { sinceEvents: ["last_dose_same_vaccine" as const], priorProductClasses: [], minInterval: {}, exceptionInterval: null },
     };
-    expect(isNotEncoded(interval)).toBe(true);
+    expect(isNotEncoded(interval)).toBe(false);
     expect(isNotEncoded(source)).toBe(false);
     expect(evaluateNotEncoded(interval).applies).toBe(-1);
   });

@@ -252,15 +252,32 @@
 - **Watch out**: guardrail 6 (slide 11): the photo already goes to a cloud vision model (mentor question 3, still open); transcribing the name adds identifying text to the model's answer. Mitigation: memory only, no logs, no cache, fictional booklets only. If the mentors answer "no", revert to option 1 (set both fields to null in the prompt and the schema).
 - **Code**: `src/lib/contracts.ts` (`BookletFieldWarning`, `BookletReading.header`, `BookletLine.fieldWarnings`, `InterpretedBookletEntry.warnings`), `src/mocks/booklets.ts` (name/address null; warnings on the flagged lines B1-08, B1-12, B2-01, B2-06), `src/components/booklet/review.ts` (bulk confirm) · **Partner quote**: —
 
+### D21 — Eval runner: gold cases scored through the real engine, safety errors fail the run (Sat 11:30, tech lead, T26)
+- **Numbering**: written as D20 on the eval branch; renumbered D21 at the merge into main (main already holds D20, the booklet reader).
+- **Question**: how do we measure accuracy and safety on the 12 acceptance tests, and stop a change that makes the tool unsafe?
+- **Alternatives**: vitest assertions per case (a wrong rule fails the whole suite, no accuracy number); score the hybrid backend the app shows (would score the mock cards); run every gold case through `createRealBackend` on the merged knowledge base, score each expected field, and fail only on safety errors (chosen).
+- **Decision**:
+  - `bun run eval` reads `eval/cases/*.json` (T25), evaluates each case once with the real engine for all eight vaccines (a vaccine without rows answers "information missing", never a mock card), and the refusal cases through the question parser.
+  - Safety error = the gold says doctor, medical order, unknown or "information missing" and the engine lets the pharmacy act alone or gives a firm status; or the gold says due, booster due or catch-up needed and the engine gives a firm not-due answer (up to date, not indicated, not yet due: a missed vaccination, review B2); or a question that must be refused is answered; or a restrictive card is missing. Exit 1 on any safety error. A wrong non-safety field lowers accuracy only.
+  - DE/FR parity: every `TemplateRef` of every result is rendered in DE and FR, and the two must carry the same digits (dates, ages, intervals).
+  - Output: `eval/out/report.md|json` (gitignored, laptop latency) and `eval/out/test-score.json` (committed), read by the next `kb:build` as `testScore`.
+- **Measured** (`bun run eval`, N = 16 cases, 38 expected fields, today 05.12.2026, knowledge 2026-12-05.1 with 37 rules):
+  - Cases passed 10/16; fields correct 29/38; **safety errors 0**; DE/FR identical 16/16 cases (645 sentences).
+  - The zero shows that the engine gives no firm answer where it has no rule (the missing TBE, RSV, COVID-19 and meningococcal rows answer "information missing"). It does not show that the firm answers are right.
+  - Per vaccine: influenza 4/4, zoster 10/10, dT 9/9, pneumococcal 2/2; TBE 0/3, RSV 0/3, COVID-19 0/1, meningococcal 1/2 (no rule rows yet: T16-T19). All 9 wrong fields are "information missing" or "unknown" where the gold has a firm answer: the safe direction.
+  - Engine latency over 100 runs: p50 1.19 ms, p95 10.08 ms (laptop, cold first run included).
+- **Watch out**: the gold encodes CASE.md's expectations, including the TO VERIFY items in their stricter reading; the mentors may change them. Parity checks digits, not wording.
+- **Code**: `eval/runner.ts`, `eval/run.ts`, `eval/run.test.ts`, `pipeline/navkb/candidate.py` (`load_test_score`)
+
 ### D22 — Data pack update of 05.12 taken into the pipeline (Sat 14:31, WilenYaici, #63)
-- **Numbering**: D21 is taken by the Nebius wrapper (PR #62, not merged yet), so D22.
+- **Numbering**: D21 is taken on `main` by the eval runner (and claimed by the Nebius wrapper, PR #62, not merged yet), so D22.
 - **Question**: GSK updated the pack (Drive, 05.12 13:44): 7 booklets (B7-B11 fictional, R1 and R2 real anonymised cards), the plan in French (D06) and Italian (D07), a new README and a new `04_Sources_metadata.xlsx`. The new metadata stopped pipeline 1: how do we take it in without changing any rule?
 - **Alternatives**: keep the old metadata file (the pack in the repo would no longer match GSK's); take the new pack and fix the three parsing gaps (chosen).
 - **Decision**:
   - `excel.py`: booklet rows matched by `[BR]n.n` (B10.x, B11.x, R1.x and R2.x were read as sources); month names in German, French and Italian for the "Date / version" column ("Février 2026", "Febbraio 2026").
   - `DocId` gains `D06` and `D07` (contracts.ts, schema.ts, constants.py, kept in sync by `test_models.py`). They are sources only: no rule cites them yet.
   - The pack files are committed in the private repo only, like the rest of the pack.
-- **Measured**: with the new metadata and the old code, 10 pytest failed and 60 errors; with the old metadata, 129 passed. After the fix: 130 pytest passed (129 + 1 month-name test), `kb:validate` OK (32 sources, 234 citations), `kb:check` OK, `bun run test` 191/191, `tsc` clean, build OK. `knowledge.json` diff against `main`: `sources` 30 → 32 and `sourcesSha256` only; rules, permissions and conflicts unchanged.
+- **Measured**: with the new metadata and the old code, 10 pytest failed and 60 errors; with the old metadata, 129 passed. After the fix: 130 pytest passed (129 + 1 month-name test), `kb:validate` OK (32 sources, 234 citations), `kb:check` OK, `bun run test` 191/191, `tsc` clean, build OK. `knowledge.json` diff against `main`: `sources` 30 → 32 and `sourcesSha256` only; rules, permissions and conflicts unchanged. After merging `main` (66 rules) and rebuilding `knowledge.json` with `kb:build` (not hand-merged): `kb:validate` OK (32 sources, 66 rules, 348 citations), `kb:check` OK, 150 pytest passed, `bun run eval` 16/16 cases, 38/38 fields, 0 safety errors; diff against `main` still `sources` 30 → 32 and `sourcesSha256` only. `bun run test` 259/261: the two < 50 ms timing tests fail on this laptop under the full suite (74 ms, 53.5 ms) and pass when run alone; the first one also fails on `main` unchanged.
 - **Watch out**: the README now says R1 and R2 contain childhood vaccinations that must be read but not counted for adult recommendations (T07). French answers can now cite D06, the official French text (D4 "Watch out"), once a rule row carries it (Rayane's lane).
 - **Code**: `pipeline/navkb/excel.py`, `pipeline/navkb/constants.py`, `src/lib/contracts.ts`, `src/knowledge/schema.ts`, `src/knowledge/knowledge.json`
 
@@ -268,7 +285,8 @@
 
 | When | What | Value | How it was measured (script / command / sample) |
 |---|---|---|---|
-|  | Accuracy on the N case questions |  | `bun run eval`, N = |
+| Sat 11:30 | Accuracy on the gold cases (16 cases, 38 fields) | 16/16 cases, 38/38 fields, 0 safety errors, DE/FR same dates and numbers 16/16 (after all rule rows and the English texts) | `bun run eval`, N = 16 (D21) |
+| Sat 11:30 | Engine latency, 100 runs over the gold cases (laptop) | p50 0.80 ms, p95 2.83 ms | `bun run eval` (D21) |
 | Sat 04:35 | Engine time, first cold evaluation (booklet B2, 8 cards) | 16.84 ms | `bun run eval/demo-b2.ts`, 1 run, laptop (D18) |
 | Sat 04:35 | Client chunks after the engine | main 651.89 kB (204.71 gzip); knowledge 343.27 kB (23.11 gzip), lazy | `bun run build` (D18) |
 |  | p50 LLM latency |  |  |

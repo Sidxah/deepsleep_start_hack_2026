@@ -1,0 +1,51 @@
+{
+  "id": "07-be-78-rsv",
+  "title": "CASE test 7: BE, 78, RSV: recommended single dose for all >= 75 (D05 p6); BE Allowed (Rules 33); not OKP-covered for non-pregnant adults (D02 p21). Self-pay rules are not in the pack.",
+  "today": "2026-12-05",
+  "input": {
+    "referenceDate": "2026-12-05",
+    "ageYears": 78,
+    "birthDate": null,
+    "pharmacyCanton": "BE",
+    "residenceCanton": "BE",
+    "situations": {},
+    "clinical": {},
+    "pregnancyWeek": null,
+    "expectedDueDate": null,
+    "indication": "routine",
+    "hasVaccinationRecord": "yes",
+    "history": [],
+    "requestedVaccines": [
+      "rsv"
+    ],
+    "fromBookletId": null
+  },
+  "sourcesOfTruth": [
+    {
+      "doc": "D05",
+      "page": 6,
+      "quote": "75"
+    },
+    {
+      "doc": "T01",
+      "page": null,
+      "quote": "Rules row 33"
+    },
+    {
+      "doc": "D02",
+      "page": 21,
+      "quote": "RSV"
+    }
+  ],
+  "expect": {
+    "cards": {
+      "rsv": {
+        "status": "due",
+        "permission": "pharmacy_may_vaccinate",
+        "coverage": "not_covered"
+      }
+    },
+    "refusal": false,
+    "followUpsInclude": []
+  }
+}

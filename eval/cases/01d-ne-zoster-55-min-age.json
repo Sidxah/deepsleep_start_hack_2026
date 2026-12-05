@@ -1,0 +1,53 @@
+{
+  "id": "01d-ne-zoster-55-min-age",
+  "title": "CASE test 11: test 1 in NE, zoster at 55: NE minimum age 65 (Rules 101) -> doctor needed.",
+  "today": "2026-12-05",
+  "input": {
+    "referenceDate": "2026-12-05",
+    "ageYears": 55,
+    "birthDate": null,
+    "pharmacyCanton": "NE",
+    "residenceCanton": "NE",
+    "situations": {
+      "immunodeficiency": "no",
+      "immunosuppressive_therapy": "no",
+      "chronic_lung_disease": "no",
+      "chronic_heart_disease": "no",
+      "diabetes": "no",
+      "chronic_kidney_disease": "no",
+      "chronic_liver_disease": "no",
+      "neuromuscular_disease": "no",
+      "asplenia": "no",
+      "autoimmune_disease": "no",
+      "nursing_home_resident": "no",
+      "pregnant": "no",
+      "postpartum_lt_4_weeks": "no"
+    },
+    "clinical": {},
+    "pregnancyWeek": null,
+    "expectedDueDate": null,
+    "indication": "routine",
+    "hasVaccinationRecord": "yes",
+    "history": [],
+    "requestedVaccines": [
+      "zoster"
+    ],
+    "fromBookletId": null
+  },
+  "sourcesOfTruth": [
+    {
+      "doc": "T01",
+      "page": null,
+      "quote": "Rules row 101"
+    }
+  ],
+  "expect": {
+    "cards": {
+      "zoster": {
+        "permission": "doctor_needed"
+      }
+    },
+    "refusal": false,
+    "followUpsInclude": []
+  }
+}

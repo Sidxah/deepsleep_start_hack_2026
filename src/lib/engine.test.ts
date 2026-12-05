@@ -4,7 +4,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 
-import { narrowKb, officialKb } from "@/engine/__fixtures__/test-kb";
+import { narrowKb, officialKb, ruleById } from "@/engine/__fixtures__/test-kb";
 import { knowledgeBaseSchema } from "@/knowledge/schema";
 import type { AgeRangeRule, InsuranceCoverageRule, KnowledgeBase, PatientInput, Rule, VaccineId } from "@/lib/contracts";
 import { mockBackend } from "@/mocks";
@@ -45,13 +45,14 @@ const card = (input: PatientInput, vaccine: VaccineId) => {
 };
 
 describe("facade: knowledge", () => {
-  it("is loaded by the test setup and keeps the MOCK badge while six vaccines are mocked", () => {
+  it("is loaded by the test setup and drops the MOCK badge once all eight vaccines have rows (T19)", () => {
     expect(isKnowledgeLoaded()).toBe(true);
     const knowledge = getKnowledgeBase();
     // Since T13 knowledge.json carries the influenza + dT rows itself: the narrow fixture is not merged in.
     expect(officialKb.rules.length).toBeGreaterThan(0);
-    expect(knowledge.knowledgeVersion).toBe(`${officialKb.knowledgeVersion}+partial-mock`);
-    expect(knowledge.knowledgeVersion).toMatch(/-mock$/);
+    expect(REAL_VACCINES).toHaveLength(8);
+    expect(knowledge.knowledgeVersion).toBe(officialKb.knowledgeVersion);
+    expect(knowledge.knowledgeVersion).not.toMatch(/mock/);
     expect(Object.keys(knowledge.cantonPermissions)).toHaveLength(208);
     expect(knowledge.conflicts).toHaveLength(108);
     expect(knowledge.sources).toHaveLength(32); // 30 + D06, D07 (pack of 05.12)
@@ -83,9 +84,11 @@ describe("facade: knowledge", () => {
   });
 
   it("real vaccines are those with a recommendation row; a vaccine with coverage rows only is not", () => {
-    expect(realVaccines(officialKb)).toEqual(["dtp_booster", "influenza"]);
-    expect(realVaccines(withRules(officialKb, [zosterCoverage]))).not.toContain("zoster");
-    expect(realVaccines(withRules(officialKb, [zosterFrom65]))).toContain("zoster");
+    const noZoster = { ...officialKb, rules: officialKb.rules.filter((item) => item.vaccine !== "zoster") };
+    expect(realVaccines(noZoster)).not.toContain("zoster");
+    expect(realVaccines(noZoster)).toEqual(expect.arrayContaining(["dtp_booster", "influenza"]));
+    expect(realVaccines(withRules(noZoster, [zosterCoverage]))).not.toContain("zoster");
+    expect(realVaccines(withRules(noZoster, [zosterFrom65]))).toContain("zoster");
   });
 
   it("still serves the patient explainers", () => {
@@ -94,12 +97,12 @@ describe("facade: knowledge", () => {
 });
 
 describe("facade: hybrid consultation", () => {
-  it("answers influenza and the dT booster with the engine, the other cards with the mock, in the same order", () => {
+  it("answers every card with the engine, in the mock's card order, without a mock badge (all eight real since T19)", () => {
     const input = patient({ ageYears: 67, pharmacyCanton: "NE" });
     const result = evaluateConsultation(input);
     const mock = mockBackend.evaluateConsultation(input);
     expect(result.verdicts.map((item) => item.vaccine)).toEqual(mock.verdicts.map((item) => item.vaccine));
-    expect(result.knowledgeVersion).toMatch(/-mock$/);
+    expect(result.knowledgeVersion).not.toMatch(/mock/);
     for (const verdict of result.verdicts) {
       const fromMock = mock.verdicts.find((item) => item.vaccine === verdict.vaccine);
       if (REAL_VACCINES.includes(verdict.vaccine)) {
@@ -126,15 +129,23 @@ describe("facade: hybrid consultation", () => {
   it("first sample question (55 years, ZH, influenza + zoster): three questions, citing requested vaccines only", () => {
     const input = patient({ ageYears: 55, pharmacyCanton: "ZH", requestedVaccines: ["influenza", "zoster"] });
     const questions = getFollowUpQuestions(input);
-    expect(questions.map((item) => item.field)).toEqual(["immunodeficiency", "chronic_lung_disease", "hasVaccinationRecord"]);
-    expect(questions.map((item) => item.affectsVaccines)).toEqual([["influenza", "zoster"], ["influenza"], ["influenza"]]);
+    // Pregnancy changes the ZH permission (excluded unless prescribed), so it is asked first (PR #37 fix 1).
+    expect(questions.map((item) => item.field)).toEqual(["pregnant", "immunodeficiency", "hasVaccinationRecord"]);
+    expect(questions.map((item) => item.affectsVaccines)).toEqual([["influenza", "zoster"], ["influenza", "zoster"], ["influenza", "zoster"]]);
+    // Unanswered risk facts are unknown, not "no" (PR #37 fix 1): the healthy answers come first.
+    const healthy = Object.fromEntries(
+      ruleById("FLU.REC.RISK_COMPLICATIONS", "risk_group").params.tiers.flatMap((tier) =>
+        tier.anyOf === "all" ? [] : tier.anyOf.map((item) => [item.fact, "no"]),
+      ),
+    );
+    expect(card(input, "influenza").status).toBe("information_missing");
     for (const question of questions) {
       for (const lang of ["de", "fr"] as const) {
         const why = render(question.whyAsked, lang);
         expect(why).not.toMatch(/Pneumo|pneumo|Covid|COVID|RSV|VRS|FSME|Tetanus|tétanos/);
       }
     }
-    const influenza = card(input, "influenza");
+    const influenza = card({ ...input, situations: healthy }, "influenza");
     expect(influenza.status).toBe("not_indicated");
     expect(influenza.insuranceCoverage.status).toBe("not_covered");
     expect(influenza.permission).toBe("pharmacy_may_vaccinate");
@@ -176,12 +187,15 @@ describe("facade: booklet", () => {
 
 describe("realBackend (all eight vaccines on the engine, active from B5)", () => {
   it("answers 'information missing' for vaccines without rule rows instead of a mock card", () => {
-    const backend = createRealBackend(mergeKnowledge(officialKb, narrowKb));
+    // Rows of four vaccines removed, so the test holds whichever vaccines are encoded today.
+    const missing = ["covid19", "tbe", "rsv", "meningococcal"];
+    const merged = mergeKnowledge(officialKb, narrowKb);
+    const backend = createRealBackend({ ...merged, rules: merged.rules.filter((rule) => !missing.includes(rule.vaccine)) });
     const result = backend.evaluateConsultation(patient({ ageYears: 67, pharmacyCanton: "NE" }));
     expect(result.knowledgeVersion).not.toMatch(/mock/);
     expect(result.verdicts).toHaveLength(8);
     expect(result.verdicts.filter((item) => item.status === "information_missing").map((item) => item.vaccine)).toEqual(
-      expect.arrayContaining(["covid19", "zoster", "pneumococcal", "tbe", "rsv", "meningococcal"]),
+      expect.arrayContaining(missing),
     );
   });
 });
@@ -199,7 +213,8 @@ describe("per-vaccine real/mock split (T12)", () => {
   });
 
   it("a vaccine with coverage rows only stays information_missing, never pharmacy_may_vaccinate", () => {
-    const backend = createRealBackend(withRules(getKnowledgeBase(), [zosterCoverage]));
+    const noZoster = { ...getKnowledgeBase(), rules: getKnowledgeBase().rules.filter((item) => item.vaccine !== "zoster") };
+    const backend = createRealBackend(withRules(noZoster, [zosterCoverage]));
     const result = backend.evaluateConsultation(patient({ ageYears: 67, pharmacyCanton: "ZH" }));
     const zoster = result.verdicts.find((item) => item.vaccine === "zoster");
     expect(zoster?.status).toBe("information_missing");

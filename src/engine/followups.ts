@@ -8,8 +8,9 @@
  * OKP indication exists). Second pass: a question that changes nothing alone is replayed with each
  * question that does change something answered "yes".
  *
- * Pregnancy and injury are never asked automatically: they are entered when the pharmacist or the
- * patient mentions them.
+ * Pregnancy is asked when its answer changes a card (an unknown pregnancy is "information missing",
+ * PR #37 fix 1). Injury is never asked automatically: it is entered when the pharmacist or the patient
+ * mentions it.
  */
 import type { FollowUpQuestion, PatientInput, SituationFlag, TemplateRef, VaccineId, VaccineVerdict } from "@/lib/contracts";
 import { ref } from "@/i18n/answers";
@@ -23,6 +24,7 @@ type ReplayField = SituationFlag | "hasVaccinationRecord";
 
 /** Questions the engine can ask, in the order used to break ties. */
 const REPLAY_QUESTIONS: readonly { field: ReplayField; question: TemplateRef }[] = [
+  { field: "pregnant", question: ref("question.pregnant", {}) },
   { field: "immunodeficiency", question: ref("question.immunodeficiency", {}) },
   { field: "chronic_lung_disease", question: ref("question.chronic_lung_disease", {}) },
   { field: "hasVaccinationRecord", question: ref("question.has_vaccination_record", {}) },
@@ -34,6 +36,7 @@ const REPLAY_QUESTIONS: readonly { field: ReplayField; question: TemplateRef }[]
   { field: "asplenia", question: ref("question.asplenia", {}) },
   { field: "autoimmune_disease", question: ref("question.autoimmune_disease", {}) },
   { field: "nursing_home_resident", question: ref("question.nursing_home_resident", {}) },
+  { field: "lives_or_stays_in_tbe_risk_area", question: ref("question.lives_or_stays_in_tbe_risk_area", {}) },
 ];
 
 /** How many replayed questions are shown at a time. */

@@ -154,6 +154,34 @@ describe("double read and date checks", () => {
     expect(merged.lines.slice(1).every((l) => l.fieldWarnings.some((w) => w.field === "date"))).toBe(true);
   });
 
+  it("flags a month written in words that the two models read differently", async () => {
+    const a = await reading([line({ dateRaw: "12. MRZ. 2024" })]);
+    const b = await reading([line({ dateRaw: "12. APR. 2024" })]);
+    expect(mergeReadings(a, b).lines[0]!.fieldWarnings).toContainEqual({ field: "date", reason: "multiple_readings" });
+  });
+
+  it("flags two products that share their first letters", async () => {
+    const a = await reading([line({ productRaw: "Boostrix" })]);
+    const b = await reading([line({ productRaw: "Boostrix Polio" })]);
+    expect(mergeReadings(a, b).lines[0]!.fieldWarnings).toContainEqual({ field: "product", reason: "low_confidence" });
+  });
+
+  it("flags a date the check model alone is unsure of", async () => {
+    const a = await reading([line()]);
+    const b = await reading([line({ confidence: { date: "low", product: "high", lot: "n/a", overall: "low" } })]);
+    expect(mergeReadings(a, b).lines[0]!.fieldWarnings).toContainEqual({ field: "date", reason: "low_confidence" });
+  });
+
+  it("flags a birth date or postcode read by one model only", async () => {
+    const a = await reading([line()]);
+    const b = { ...a, header: { ...a.header, birthDateRaw: null } };
+    expect(mergeReadings(a, b).headerWarnings).toContainEqual({ field: "birthDate", reason: "low_confidence" });
+    const failed = { ...a, lines: [], model: { ...meta, fallbackUsed: true, error: "timeout" as const } };
+    const fallback = mergeReadings(failed, a).headerWarnings;
+    expect(fallback).toContainEqual({ field: "birthDate", reason: "low_confidence" });
+    expect(fallback).toContainEqual({ field: "postcode", reason: "low_confidence" });
+  });
+
   it("falls back to the check model when the first one failed", async () => {
     const ok = await reading([line()]);
     const failed = { ...ok, lines: [], model: { ...meta, fallbackUsed: true, error: "timeout" as const } };

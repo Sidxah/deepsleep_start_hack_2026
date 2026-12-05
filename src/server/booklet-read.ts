@@ -176,8 +176,9 @@ export function fallbackReading(image: string, meta: LlmCallMeta): BookletReadin
 
 /** Numbers of a raw date, month words kept as text: "12. MRZ. 2024" -> ["12", "MRZ", "2024"]. */
 const dateParts = (raw: string) => raw.split(/[^0-9A-Za-zÀ-ÿ]+/).filter(Boolean);
-/** Canonical digits of a raw date, leading zeros dropped per group: "03.11.2025" and "3.11.2025" agree. */
-const dateKey = (raw: string | null) => (raw ?? "").split(/[^0-9]+/).filter(Boolean).map(Number).join(".");
+/** Canonical raw date, leading zeros dropped and month words kept: "03.11.2025" = "3.11.2025", "12. MRZ. 2024" != "12. APR. 2024". */
+const dateKey = (raw: string | null) =>
+  dateParts(raw ?? "").map((p) => (/^\d+$/.test(p) ? String(Number(p)) : p.toLowerCase())).join(".");
 
 /** Code checks on one transcription: impossible day or month, a 4-digit year in the future -> low confidence. */
 export function checkDate(line: BookletLine, todayYear: number): BookletLine {
@@ -192,8 +193,9 @@ export function checkDate(line: BookletLine, todayYear: number): BookletLine {
   return { ...next, fieldWarnings: fieldWarningsOf(next) };
 }
 
+/** Whole product text: "Boostrix" vs "Boostrix Polio" or "Prevenar 13" vs "Prevenar 20" is a disagreement. */
 const brandKey = (line: BookletLine) =>
-  (line.label?.brandRaw ?? line.productRaw ?? "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5);
+  (line.label?.brandRaw ?? line.productRaw ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const lotOf = (line: BookletLine) => (line.lotRaw ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/O/g, "0");
 const columnsKey = (line: BookletLine) =>
   line.markedColumnsRaw.map((c) => c.toLowerCase().replace(/[^a-zà-ÿ]/g, "").slice(0, 5)).sort().join("|");
@@ -202,7 +204,7 @@ const columnsKey = (line: BookletLine) =>
 function sameRow(a: BookletLine, b: BookletLine): number {
   if (a.sectionType !== b.sectionType) return 0;
   const date = dateKey(a.dateRaw) !== "" && dateKey(a.dateRaw) === dateKey(b.dateRaw) ? 2 : 0; // an unreadable date pairs with nothing
-  const brand = brandKey(a) !== "" && brandKey(a) === brandKey(b) ? 1 : 0;
+  const brand = brandKey(a) !== "" && brandKey(a).slice(0, 5) === brandKey(b).slice(0, 5) ? 1 : 0; // pairing tolerates a misread ending
   const row = a.rowIndex === b.rowIndex ? 1 : 0;
   // same date, or same product in the same row; same product alone would hide a row one model missed
   return date > 0 || (brand > 0 && row > 0) ? date + brand + row : 0;
@@ -215,9 +217,17 @@ const lowered = (line: BookletLine, fields: ("date" | "product" | "lot")[]): Boo
   return { ...next, fieldWarnings: fieldWarningsOf(next) };
 };
 
-/** Read by one model only although two were asked: nothing was cross-checked, so every line is flagged. */
+/** A header field the other model did not cross-check (it read nothing there, or did not answer). */
+const unchecked = (field: "birthDate" | "postcode") => ({ field, reason: "low_confidence" as const });
+
+/** Read by one model only although two were asked: nothing was cross-checked, so every line and the header are flagged. */
 const alone = (reading: BookletReading): BookletReading => ({
   ...reading,
+  headerWarnings: [
+    ...reading.headerWarnings,
+    ...(reading.header.birthDateRaw ? [unchecked("birthDate")] : []),
+    ...(reading.header.postcodeRaw ? [unchecked("postcode")] : []),
+  ],
   lines: reading.lines.map((line) => lowered(line, ["date", "product"])),
 });
 
@@ -244,8 +254,9 @@ export function mergeReadings(primary: BookletReading, check: BookletReading): B
     const b = check.lines[j]!;
     const fields: ("date" | "product" | "lot")[] = [];
     let next = a;
+    if (b.confidence.date === "low") fields.push("date"); // the check model was unsure (or called the photo poor)
     if (dateKey(a.dateRaw) !== dateKey(b.dateRaw)) {
-      fields.push("date");
+      if (!fields.includes("date")) fields.push("date");
       const readings = [a.dateRaw, ...a.dateReadingsRaw, b.dateRaw, ...b.dateReadingsRaw].filter((r): r is string => Boolean(r));
       next = { ...next, dateReadingsRaw: [...new Set(readings)] };
     }
@@ -259,10 +270,12 @@ export function mergeReadings(primary: BookletReading, check: BookletReading): B
 
   const headerWarnings = [...primary.headerWarnings];
   const differs = (x: string | null, y: string | null) => (x ?? "").replace(/\D/g, "") !== (y ?? "").replace(/\D/g, "");
-  if (primary.header.birthDateRaw && check.header.birthDateRaw && dateKey(primary.header.birthDateRaw) !== dateKey(check.header.birthDateRaw))
-    headerWarnings.push({ field: "birthDate", reason: "multiple_readings" });
-  if (primary.header.postcodeRaw && check.header.postcodeRaw && differs(primary.header.postcodeRaw, check.header.postcodeRaw))
-    headerWarnings.push({ field: "postcode", reason: "multiple_readings" });
+  const { birthDateRaw: b1, postcodeRaw: p1 } = primary.header;
+  const { birthDateRaw: b2, postcodeRaw: p2 } = check.header;
+  if (b1 && b2 && dateKey(b1) !== dateKey(b2)) headerWarnings.push({ field: "birthDate", reason: "multiple_readings" });
+  else if (Boolean(b1) !== Boolean(b2)) headerWarnings.push(unchecked("birthDate"));
+  if (p1 && p2 && differs(p1, p2)) headerWarnings.push({ field: "postcode", reason: "multiple_readings" });
+  else if (Boolean(p1) !== Boolean(p2)) headerWarnings.push(unchecked("postcode"));
 
   return {
     ...primary,

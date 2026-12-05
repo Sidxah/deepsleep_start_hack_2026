@@ -372,7 +372,7 @@ function UpdatedFiles({
   );
 }
 
-/** One proposed rule change: what the model says, what changes in the row, the quotes that prove it. */
+/** One proposed rule change: what the model says and the quotes that prove it (old struck through, new found verbatim). */
 function Suggestion({ change }: { change: AgentChange }) {
   const t = useT();
   const before = change.quotesBefore ?? [];
@@ -394,7 +394,6 @@ function Suggestion({ change }: { change: AgentChange }) {
           {change.reason}
         </p>
       )}
-      <BeforeAfter rows={paramChanges(change.before, change.after)} />
       {(removed.length > 0 || added.length > 0) && (
         <div className="mt-3 space-y-2 text-sm">
           {removed.map((q) => (
@@ -420,28 +419,6 @@ function Suggestion({ change }: { change: AgentChange }) {
 }
 
 type Row = { key: string; before: unknown; after: unknown };
-
-/** Leaves of the params that differ, as "path: before → after" (shown, never interpreted). */
-function paramChanges(before?: Params, after?: Params): Row[] {
-  const flat = (value: unknown, path: string, out: Map<string, unknown>) => {
-    if (value !== null && typeof value === "object") {
-      const entries = Array.isArray(value)
-        ? value.map((item, i) => [`${path}[${i}]`, item] as const)
-        : Object.entries(value).map(
-            ([key, item]) => [path ? `${path}.${key}` : key, item] as const,
-          );
-      if (entries.length === 0 && path) out.set(path, value);
-      for (const [key, item] of entries) flat(item, key, out);
-    } else out.set(path, value);
-    return out;
-  };
-  if (!after) return []; // a retired rule: the action says it
-  const a = flat(before ?? {}, "", new Map());
-  const b = flat(after ?? {}, "", new Map());
-  return [...new Set([...a.keys(), ...b.keys()])]
-    .filter((key) => JSON.stringify(a.get(key)) !== JSON.stringify(b.get(key)))
-    .map((key) => ({ key, before: a.get(key), after: b.get(key) }));
-}
 
 function show(value: unknown): string {
   if (value === undefined) return "—";

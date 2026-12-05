@@ -289,7 +289,7 @@ describe("knowledge-base agent page", () => {
     };
 
     it.each(["de", "fr"] as const)(
-      "shows the updated file, the proposed rule with what changes and the quotes, then the signature (%s)",
+      "shows the updated file, the proposed rule with its old and new quotes, then the signature (%s)",
       async (lang) => {
         const { fetchImpl } = agentReplying(read, undefined, {
           ...scan,
@@ -316,10 +316,7 @@ describe("knowledge-base agent page", () => {
         expect(card).toHaveTextContent(translate(lang, "kbAgent.action.modify"));
         expect(card).toHaveTextContent(translate(lang, "kbAgent.change.accepted"));
         expect(card).toHaveTextContent(modified.reason);
-        expect(within(card).getByText("modifiers[0].years")).toBeInTheDocument();
-        expect(within(card).getByText("10")).toHaveClass("line-through");
-        expect(within(card).getByText("5")).toBeInTheDocument();
-        expect(card).not.toHaveTextContent("catchUpMissedBoosters"); // unchanged parameters are not listed
+        expect(card).not.toHaveTextContent("modifiers"); // no parameter table: the quotes show the change
         expect(within(card).getByText(oldQuote)).toHaveClass("line-through");
         expect(within(card).getByText(newQuote)).toBeInTheDocument();
         expect(card).not.toHaveTextContent("Intervall von 20 Jahren"); // an unchanged quote is not repeated

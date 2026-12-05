@@ -10,7 +10,7 @@
  *    the last dose) or booster_every_n_years (last dose + N years).
  * 3. Anything the rows do not cover gives "information missing" and a place to check.
  */
-import type { Citation, HistoryEntry, IsoDate, TemplateRef, VaccineId, VerdictStatus } from "@/lib/contracts";
+import type { Citation, HistoryEntry, IsoDate, Rule, TemplateRef, VaccineId, VerdictStatus } from "@/lib/contracts";
 import { ref } from "@/i18n/answers";
 import { addDays, addYears, ageOn, isIsoDay } from "./dates";
 import { dosesFor, lastDoseReadings } from "./history";
@@ -85,6 +85,8 @@ interface Indication {
   steps: StepDraft[];
   citations: Citation[];
   ruleIds: string[];
+  /** A matched risk tier says "refer to the doctor" (e.g. RSV 18-64 at very high risk, D05 p6). */
+  referToDoctor?: { reason: TemplateRef; citation: Citation | null } | null;
 }
 
 function evaluateIndication(vaccine: VaccineId, context: EngineContext): Indication {
@@ -111,8 +113,10 @@ function evaluateIndication(vaccine: VaccineId, context: EngineContext): Indicat
   const matched: RuleOutcome<{ reason: TemplateRef }>[] = [...(matchedAge ? [matchedAge] : []), ...matchedRisk, ...matchedOther];
   const first = matched[0];
   if (first) {
+    const referring = matchedRisk.find((item) => item.value.referToDoctor);
     return {
       state: "indicated",
+      referToDoctor: referring ? { reason: referring.value.reason, citation: referring.citations[0] ?? null } : null,
       reason: first.value.reason,
       steps: matched.flatMap((item) => item.steps),
       citations: matched.flatMap((item) => item.citations),
@@ -633,6 +637,18 @@ export function evaluateStatus(vaccine: VaccineId, context: EngineContext): Stat
     });
   }
 
+  const scheduled = scheduleStatus(vaccine, rules, context, indication);
+  const refer = indication.referToDoctor;
+  if (refer && scheduled.referToDoctor === null && ACTIONABLE.includes(scheduled.status)) {
+    return { ...scheduled, referToDoctor: refer };
+  }
+  return scheduled;
+}
+
+/** Statuses where a dose would be given now: a "refer to doctor" tier applies to them. */
+const ACTIONABLE: readonly VerdictStatus[] = ["due", "booster_due", "catch_up_needed"];
+
+function scheduleStatus(vaccine: VaccineId, rules: readonly Rule[], context: EngineContext, indication: Indication): StatusResult {
   if (rules.some((rule) => rule.type === "seasonal_window")) return seasonalStatus(vaccine, context, indication);
   if (rules.some((rule) => rule.type === "product_transition")) return productTransitionStatus(vaccine, context, indication);
   if (rules.some((rule) => rule.type === "dose_count")) return seriesStatus(vaccine, context, indication);

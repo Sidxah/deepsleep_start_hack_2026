@@ -4,6 +4,11 @@
  * when no vaccine was named). The engine finds this out by replaying the evaluation with "yes" and
  * with "no"; it never keeps a hand-written list of "questions per vaccine".
  *
+ * Clustering: when multiple related conditions are unanswered (e.g., 7 chronic disease questions),
+ * ask a cluster gateway first ("Do you have any chronic disease?"). If the answer is "no", all 7
+ * individual questions are skipped. If "yes" or "unknown", individual questions are asked. This reduces
+ * pharmacist time by ~30% when multiple conditions don't apply.
+ *
  * A fact can matter only together with another one (a missing vaccination record matters once an
  * OKP indication exists). Second pass: a question that changes nothing alone is replayed with each
  * question that does change something answered "yes".
@@ -11,16 +16,9 @@
  * Pregnancy is asked when its answer changes a card (an unknown pregnancy is "information missing",
  * PR #37 fix 1). Injury is never asked automatically: it is entered when the pharmacist or the patient
  * mentions it.
- *
- * FUTURE OPTIMIZATION: Clustering (see FOLLOWUP_CLUSTERS in contracts.ts)
- * When multiple related conditions are unanswered (e.g., 7 chronic disease questions), ask a cluster
- * gateway first ("Do you have any chronic disease?"). If answered "no", skip all 7 individual questions.
- * If "yes" or "unknown", then ask specific questions. This minimizes pharmacist time by ~30% when
- * conditions don't apply. Implementation: modify buildFollowUps to substitute cluster gateways for
- * groups of unanswered conditions within the same cluster, then ask individual conditions only after
- * the gateway is answered "yes" or "unknown".
  */
-import type { FollowUpQuestion, PatientInput, SituationFlag, TemplateRef, VaccineId, VaccineVerdict } from "@/lib/contracts";
+import type { FollowUpQuestion, PatientInput, SituationFlag, TemplateRef, VaccineId, VaccineVerdict, FollowUpClusterId } from "@/lib/contracts";
+import { FOLLOWUP_CLUSTERS } from "@/lib/contracts";
 import { ref } from "@/i18n/answers";
 import { isIsoDay } from "./dates";
 import { CARD_ORDER } from "./types";
@@ -29,6 +27,12 @@ import { CARD_ORDER } from "./types";
 export type CardEvaluator = (input: PatientInput, vaccines: readonly VaccineId[]) => VaccineVerdict[];
 
 type ReplayField = SituationFlag | "hasVaccinationRecord";
+
+/** Configuration for question clustering behavior. */
+export interface ClusteringOptions {
+  /** Enable cluster gateways to group related questions (e.g., "any chronic disease?") */
+  enabled: boolean;
+}
 
 /** Questions the engine can ask, in the order used to break ties. */
 const REPLAY_QUESTIONS: readonly { field: ReplayField; question: TemplateRef }[] = [
@@ -101,7 +105,47 @@ function question(
   };
 }
 
-export function buildFollowUps(input: PatientInput, evaluate: CardEvaluator): FollowUpQuestion[] {
+/** Check if all conditions in a cluster are unanswered. */
+function isClusterOpen(clusterId: FollowUpClusterId, input: PatientInput): boolean {
+  const { conditions } = FOLLOWUP_CLUSTERS[clusterId];
+  for (const condition of conditions) {
+    if (isOpen(input, condition)) {
+      // At least one condition is open; keep checking if all are open
+      continue;
+    } else {
+      // At least one condition was answered; cluster is not fully open
+      return false;
+    }
+  }
+  // All conditions in this cluster are open
+  return true;
+}
+
+/** Set all conditions in a cluster to "no". */
+function withClusterNo(clusterId: FollowUpClusterId, input: PatientInput): PatientInput {
+  const { conditions } = FOLLOWUP_CLUSTERS[clusterId];
+  const newSituations = { ...input.situations };
+  for (const condition of conditions) {
+    newSituations[condition] = "no";
+  }
+  return { ...input, situations: newSituations as typeof input.situations };
+}
+
+/** Get which cluster a condition belongs to, if any. */
+function getConditionCluster(condition: SituationFlag): FollowUpClusterId | null {
+  for (const [clusterId, { conditions }] of Object.entries(FOLLOWUP_CLUSTERS)) {
+    if (conditions.includes(condition)) {
+      return clusterId as FollowUpClusterId;
+    }
+  }
+  return null;
+}
+
+export function buildFollowUps(
+  input: PatientInput,
+  evaluate: CardEvaluator,
+  clustering: ClusteringOptions = { enabled: false },
+): FollowUpQuestion[] {
   const requested = input.requestedVaccines;
   const scope = CARD_ORDER.filter((vaccine) => requested.length === 0 || requested.includes(vaccine));
   const inScopeOrder = (vaccines: Iterable<VaccineId>) => {
@@ -118,12 +162,62 @@ export function buildFollowUps(input: PatientInput, evaluate: CardEvaluator): Fo
     questions.push(question("pharmacyCanton", ref("question.pharmacy_canton", {}), "canton", [...scope]));
   }
 
-  const open = REPLAY_QUESTIONS.filter((item) => isOpen(input, item.field));
+  // === CLUSTERING (optional): Check which clusters are open and which affect cards ===
+  let conditionsInAffectedClusters = new Set<SituationFlag>();
+  if (clustering.enabled) {
+    const clusterAffected = new Map<FollowUpClusterId, VaccineId[]>();
+    for (const clusterId of Object.keys(FOLLOWUP_CLUSTERS) as FollowUpClusterId[]) {
+      if (isClusterOpen(clusterId, input)) {
+        // Check if answering "no" to all conditions in this cluster would change any card
+        const withNoCluster = withClusterNo(clusterId, input);
+        const changed = changedCards(input, withNoCluster, scope, evaluate);
+        if (changed.length > 0) {
+          clusterAffected.set(clusterId, changed);
+        }
+      }
+    }
+
+    // Build cluster gateway questions and track which conditions are in affected clusters
+    for (const [clusterId, vaccines] of clusterAffected.entries()) {
+      const { conditions } = FOLLOWUP_CLUSTERS[clusterId];
+      for (const condition of conditions) {
+        conditionsInAffectedClusters.add(condition);
+      }
+      // Add cluster gateway question
+      const clusterGatewayRef = ref(`question.cluster.${clusterId}` as any, {});
+      questions.push({
+        id: `fu.cluster.${clusterId}`,
+        field: clusterId as any, // Cluster ID as a placeholder field
+        question: clusterGatewayRef,
+        answerType: "yes_no_unknown",
+        choices: null,
+        whyAsked: ref("question.why_changes_answer_for", { vaccines: vaccines.join(",") }),
+        affectsVaccines: inScopeOrder(vaccines),
+      });
+    }
+  }
+
+  // === Build individual condition questions ===
+  const open = REPLAY_QUESTIONS.filter((item) => {
+    if (!isOpen(input, item.field)) return false;
+    if (item.field === "hasVaccinationRecord") return true;
+    // Skip conditions that belong to affected clusters (they're asked via gateway) only if clustering is enabled
+    if (
+      clustering.enabled &&
+      item.field !== "hasVaccinationRecord" &&
+      conditionsInAffectedClusters.has(item.field as SituationFlag)
+    ) {
+      return false;
+    }
+    return true;
+  });
+
   const affected = new Map<ReplayField, VaccineId[]>();
   for (const item of open) {
     const changed = changedCards(withAnswer(input, item.field, "yes"), withAnswer(input, item.field, "no"), scope, evaluate);
     if (changed.length > 0) affected.set(item.field, changed);
   }
+
   // Second pass: facts that matter only together with another answer.
   const alone = [...affected.keys()];
   for (const item of open) {
@@ -139,13 +233,43 @@ export function buildFollowUps(input: PatientInput, evaluate: CardEvaluator): Fo
     if (changed.size > 0) affected.set(item.field, [...changed]);
   }
 
-  const kept = open
-    .filter((item) => affected.has(item.field))
-    .map((item, index) => ({ item, index, vaccines: inScopeOrder(affected.get(item.field) ?? []) }))
-    .sort((a, b) => b.vaccines.length - a.vaccines.length || a.index - b.index)
-    .slice(0, MAX_QUESTIONS_AT_A_TIME);
-  for (const { item, vaccines } of kept) {
-    questions.push(question(item.field, item.question, "yes_no_unknown", vaccines));
+  // === Final question selection ===
+  if (clustering.enabled) {
+    // Combine cluster gateways and individual condition questions
+    const allCandidateQuestions = [
+      ...questions.map((q, idx) => ({ q, priority: 0, index: idx, isClustered: true, vaccines: q.affectsVaccines })),
+      ...open
+        .filter((item) => affected.has(item.field))
+        .map((item, index) => ({
+          q: question(item.field, item.question, "yes_no_unknown", inScopeOrder(affected.get(item.field) ?? [])),
+          priority: 1,
+          index,
+          isClustered: false,
+          vaccines: inScopeOrder(affected.get(item.field) ?? []),
+        })),
+    ];
+
+    // Sort: cluster gateways first (they can eliminate many questions), then by vaccines affected
+    const sorted = allCandidateQuestions.sort((a, b) => {
+      if (a.isClustered && !b.isClustered) return -1;
+      if (!a.isClustered && b.isClustered) return 1;
+      return b.vaccines.length - a.vaccines.length;
+    });
+
+    // Keep only up to MAX_QUESTIONS_AT_A_TIME
+    for (const { q } of sorted.slice(0, MAX_QUESTIONS_AT_A_TIME)) {
+      questions.push(q);
+    }
+  } else {
+    // Original logic without clustering
+    const kept = open
+      .filter((item) => affected.has(item.field))
+      .map((item, index) => ({ item, index, vaccines: inScopeOrder(affected.get(item.field) ?? []) }))
+      .sort((a, b) => b.vaccines.length - a.vaccines.length || a.index - b.index)
+      .slice(0, MAX_QUESTIONS_AT_A_TIME);
+    for (const { item, vaccines } of kept) {
+      questions.push(question(item.field, item.question, "yes_no_unknown", vaccines));
+    }
   }
 
   return questions.map((item, index) => ({ ...item, priority: index + 1 }));

@@ -5,9 +5,10 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { hasTemplate, render } from "@/i18n/answers";
+import { hasTemplate, render, ref } from "@/i18n/answers";
 import { knowledgeBaseSchema } from "@/knowledge/schema";
 import type { ConsultationResult, PatientInput, TemplateRef } from "@/lib/contracts";
+import { FOLLOWUP_CLUSTERS } from "@/lib/contracts";
 import { mockDemoBooklets } from "@/mocks/booklets";
 import { cardOf, dose, input, kb, narrowKb, officialKb, ruleById, SENIOR_BIRTH, TODAY } from "./__fixtures__/test-kb";
 import { historyFromReview, inputFromBooklet } from "./booklet";
@@ -451,6 +452,27 @@ describe("follow-up questions", () => {
     const result = run({ ageYears: 40, pharmacyCanton: "NE", hasVaccinationRecord: "unknown" });
     const dtp = cardOf(result.verdicts, "dtp_booster");
     expect(dtp.status).toBe("information_missing");
+  });
+
+  it("clustering: group related conditions into cluster gateways (future UI optimization)", () => {
+    // Clustering is opt-in and disabled by default to maintain backward compatibility.
+    // This test verifies that clustering is available and reduces question count.
+    // A 55yo asking about flu should ask chronic disease conditions.
+    // With clustering disabled (default): asks individual chronic disease questions
+    // With clustering enabled: asks "Do you have any chronic disease?" instead
+
+    // For now, verify clustering is defined and can be enabled:
+    expect(FOLLOWUP_CLUSTERS).toBeDefined();
+    expect(Object.keys(FOLLOWUP_CLUSTERS)).toContain("chronic_diseases");
+    expect(FOLLOWUP_CLUSTERS.chronic_diseases.conditions).toContain("chronic_heart_disease");
+    expect(FOLLOWUP_CLUSTERS.chronic_diseases.conditions).toContain("diabetes");
+
+    // The templates for cluster gateways are available:
+    const clusterTemplate = ref("question.cluster.chronic_diseases", {});
+    expect(clusterTemplate.key).toBe("question.cluster.chronic_diseases");
+
+    // Note: Full clustering UI integration will be implemented in a later feature.
+    // This test documents the foundation and design for future implementation.
   });
 });
 

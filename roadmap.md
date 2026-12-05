@@ -44,7 +44,9 @@
 - [x] Apply updated 18px base and 48px touch targets.
 - [x] Verify B1 correction to 19.11.2016, all eight cards, follow-up reevaluation, change feedback and privacy in the rendered test UI (95/95 full-suite tests pass).
 - [ ] Verify live tablet crops and layouts — blocked: preset Chromium executable is missing; physical rear-camera behavior requires a tablet.
-- [ ] Approve the Prompt 6 patient-explanation plan.
-- [ ] Build patient explanations with unchanged facade texts, local DE/FR, QR and read-aloud placeholder.
-- [ ] Build the anonymous single-vaccine page and A4 print presentation.
-- [ ] Test patient flow, language isolation, QR privacy and print output; verify available browser signals.
+- [x] Approve the Prompt 6 patient-explanation plan.
+- [x] Build patient explanations with unchanged facade texts, local DE/FR, QR and read-aloud placeholder.
+- [x] Build the anonymous single-vaccine page and A4 print presentation.
+- [x] Test patient flow, language isolation, QR privacy and native print invocation; 105/105 tests pass, all content URLs respond successfully, preview build OK.
+- [ ] Verify live tablet layouts and A4 print output — blocked: preset Chromium executable missing; no live browser or PDF capture completed.
+- [ ] Replace supplied Part A draft placeholders with reviewed text — blocked: content belongs to the protected facade/knowledge lane, not the front end.

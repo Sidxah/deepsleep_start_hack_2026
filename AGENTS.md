@@ -42,3 +42,4 @@ use the editor.
 - Result follow-up and fact-sheet reevaluation selects the facade operation by input provenance and requires a matching stored review for booklet inputs. Why: booklet corrections and unphotographed sections must never be lost through a consultation fallback.
 - Content-route heads provide page-specific initial metadata; the shell updates the browser title from in-memory UI language and current route. Why: DE/FR title changes require no reload or patient URL parameters.
 - Booklet presentation stores immutable review corrections in AppState, preserves explicitly entered antigens without UI mappings, and evaluates only through the facade. Why: pharmacist data entry must not become clinical interpretation.
+- Patient explanations display facade LocalizedText unchanged; the local sheet language never persists, and public vaccine pages read only vaccine ID and URL language. Why: QR sharing must not expose consultation data or alter reviewed content.

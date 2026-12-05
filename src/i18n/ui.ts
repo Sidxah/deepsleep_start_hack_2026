@@ -156,6 +156,24 @@ const base = {
   "page.howItWorks": { de: "So funktioniert es", fr: "Comment ça marche" },
   "page.info": { de: "Information zur Impfung", fr: "Information sur le vaccin" },
   "page.placeholder": { de: "Diese Seite folgt.", fr: "Cette page arrive bientôt." },
+  "patient.back": { de: "Zurück zur Apothekenansicht", fr: "Retour à la vue pharmacien" },
+  "patient.protects": { de: "Wogegen schützt die Impfung?", fr: "Contre quoi protège ce vaccin ?" },
+  "patient.why": { de: "Warum für Sie empfohlen?", fr: "Pourquoi est-ce recommandé pour vous ?" },
+  "patient.next": { de: "Nächster Schritt", fr: "Prochaine étape" },
+  "patient.sideEffects": { de: "Mögliche Nebenwirkungen", fr: "Effets secondaires possibles" },
+  "patient.sideEffectsAsk": { de: "Fragen Sie Ihre Apothekerin oder Ihren Apotheker.", fr: "Demandez à votre pharmacien·ne." },
+  "patient.readAloud": { de: "Vorlesen", fr: "Lire à voix haute" },
+  "patient.qr": { de: "QR-Code", fr: "Code QR" },
+  "patient.qrHint": { de: "Scannen, um es zu Hause nochmals zu lesen", fr: "Scannez pour le relire à la maison" },
+  "patient.print": { de: "Drucken / PDF", fr: "Imprimer / PDF" },
+  "patient.draft": { de: "Entwurf – noch nicht geprüft", fr: "Brouillon – pas encore relu" },
+  "patient.general": { de: "Allgemeine Information, keine Diagnose. Ihre Apothekerin oder Ihr Apotheker entscheidet mit Ihnen.", fr: "Information générale, pas un diagnostic. Votre pharmacien·ne décide avec vous." },
+  "patient.voicePending": { de: "Die Sprachausgabe wird verbunden.", fr: "La lecture à voix haute sera connectée." },
+  "patient.empty": { de: "Keine Impfungen für die Patienteninformation ausgewählt.", fr: "Aucun vaccin sélectionné pour l’information au patient." },
+  "patient.unavailable": { de: "Information zu dieser Impfung nicht verfügbar.", fr: "Information sur ce vaccin indisponible." },
+  "patient.evaluatedOn": { de: "Beurteilt am {date}", fr: "Évalué le {date}" },
+  "patient.sources": { de: "Quellen", fr: "Sources" },
+  "patient.language": { de: "Sprache der Patienteninformation", fr: "Langue de l’information au patient" },
   "consult.title": { de: "Beratung", fr: "Consultation" },
   "consult.basicFacts": { de: "Grundangaben", fr: "Informations de base" },
   "consult.age": { de: "Alter (Jahre)", fr: "Âge (ans)" },
@@ -373,7 +391,7 @@ export function translate(
   return s;
 }
 
-export function useT() {
+export function useT(localLang?: MandatoryLang) {
   const { lang } = useAppState();
-  return (key: UiKey, vars?: Record<string, string | number>) => translate(lang, key, vars);
+  return (key: UiKey, vars?: Record<string, string | number>) => translate(localLang ?? lang, key, vars);
 }

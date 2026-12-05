@@ -33,8 +33,8 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => {
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { closeLabel?: string }
+>(({ className, children, closeLabel, ...props }, ref) => {
   const t = useT();
   return (
   <DialogPortal>
@@ -49,7 +49,7 @@ const DialogContent = React.forwardRef<
     >
       {children}
       <DialogPrimitive.Close asChild>
-        <Button variant="ghost" size="icon" className="absolute right-2 top-2" aria-label={t("common.close")}><X aria-hidden="true" /></Button>
+        <Button variant="ghost" size="icon" className="absolute right-2 top-2" aria-label={closeLabel ?? t("common.close")}><X aria-hidden="true" /></Button>
       </DialogPrimitive.Close>
     </DialogPrimitive.Content>
   </DialogPortal>

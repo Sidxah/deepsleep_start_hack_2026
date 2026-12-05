@@ -172,6 +172,12 @@
 - **Decision**: open questions reuse FollowUpRow and applyAnswer; both result questions and fact-sheet edits preserve booklet evaluation and corrections. Missing reviews produce a neutral failure rather than a silent fallback. When no card is requested, all cards remain visible in engine order.
 - **Measured**: 95/95 full-suite tests passed, including B1 correction to 19.11.2016 → eight visible cards → follow-up answer → booklet reevaluation preserving the correction and TBE booster-due status. Consultation answers retain changed-card feedback; missing/mismatched reviews cannot fall back. Preview build OK. Live crop dimensions and tablet layouts remain unverified because the preset Chromium executable is missing.
 
+### D16 — Patient sheet and anonymous QR content share unchanged facade texts
+- **Alternatives**: rewrite or generate missing patient explanations (rejected); display the facade's LocalizedText fields verbatim, including their draft status (chosen).
+- **Decision**: the patient sheet has an in-memory local language choice and displays only stored next-dose dates. Its QR code encodes vaccine ID and language only; the public page never reads patient facts. Read-aloud forwards unchanged sentences to a toast-only callback with an ElevenLabs TODO. A4 CSS hides controls and draft badges without editing supplied text.
+- **Measured**: 105/105 full-suite tests pass, including 10 patient-flow tests and the language-title regression: NE age-67 result → selected influenza/dTp/zoster sheet → local German → French pharmacist result, private QR URL, anonymous public page with existing patient memory, exact read-aloud payload and native print invocation. All seven content paths plus invalid-ID/language probes returned HTTP 200; French zoster SSR contains no personal next-dose date. Preview build OK.
+- **Watch out**: the current facade supplies draft placeholders, not finished reviewed Part A explanations; these protected texts were not modified. Live tablet layout and A4 PDF output remain unverified because the preset Chromium executable is missing. Only qrcode.react was added; no audio SDK, API or persistence was introduced.
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |

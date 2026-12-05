@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -16,6 +17,7 @@ import { AppStateProvider } from "../components/app/AppState";
 import { AppHeader } from "../components/app/AppHeader";
 import { LanguagePageTitle } from "../components/app/LanguagePageTitle";
 import { AppFooter } from "../components/app/AppFooter";
+import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
   return (
@@ -123,18 +125,20 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const patientView = useRouterState({ select: (s) => s.location.pathname === "/explain" || s.location.pathname.startsWith("/info/") });
 
   return (
     <QueryClientProvider client={queryClient}>
       <AppStateProvider>
         <div className="flex min-h-screen flex-col">
           <LanguagePageTitle />
-          <AppHeader />
+          {!patientView && <div className="app-shell-header"><AppHeader /></div>}
           <main className="flex-1">
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
           </main>
-          <AppFooter />
+          {!patientView && <div className="app-shell-footer"><AppFooter /></div>}
+          <Toaster />
         </div>
       </AppStateProvider>
     </QueryClientProvider>

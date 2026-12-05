@@ -360,8 +360,8 @@
 - **Analogy**: the pharmacist prints the leaflet from the same master copy the screen shows; the QR code is the blank leaflet, without the patient's line.
 - **Code**: `src/components/patient/sheetModel.ts`, `SheetPdf.tsx`, `useSheetPdf.ts`, `SheetView.tsx`, `PublicSheet.tsx`, `PatientWorkspace.tsx`, `src/routes/sheet.$vaccineIds.tsx`, `src/test/patient.test.tsx` · **Partner quote**: —
 
-### D23 — Demo runs locally from the production build under wrangler, not `vite preview` (Sat 13:30, tech lead, T02)
-- **Numbering**: next free number on this branch; renumber at merge time if another entry took D23.
+### D26 — Demo runs locally from the production build under wrangler, not `vite preview` (Sat 13:30, tech lead, T02)
+- **Numbering**: written as D23 on the T02 branch; renumbered D26 at the merge into main (main holds D23 to D25).
 - **Question**: Lovable is dropped (Sat 09:19); how does the demo laptop serve the app the way it will run, without touching `vite.config.ts`?
 - **Alternatives**: `bun run dev` (dev server, not the build the jury would get); `bun run preview` (**broken**: `vite preview` looks for `dist/server/server.js`, the build writes `.output/` for the nitro preset `cloudflare-module` → HTTP 500 on every route); `wrangler dev` on `.output/`, the command nitro itself writes in `.output/nitro.json` (chosen).
 - **Decision**: `bun run demo:local` = `bun run build` + `npx wrangler@4 dev --ip 127.0.0.1 --port 8787` in `.output/` (IPv4 bind: the sandbox has no IPv6). No change to `vite.config.ts` or the preset. Secrets: names in `.env.example`, values in each laptop's `.env` (never committed); no server function reads them yet.

@@ -34,6 +34,7 @@ import {
   type TemplateRef,
   type TriState,
   type VaccineId,
+  type SituationFlag,
 } from "@/lib/contracts";
 import { passageIn, tableTextIn, type Passage } from "@/lib/passages";
 import {
@@ -51,6 +52,7 @@ import {
   linkFollowUps,
   orderCards,
   type CardEvaluator,
+  withSituationAnswer,
 } from "@/engine";
 import { ref } from "@/i18n/answers";
 import { parseQuestionWithFallback } from "@/lib/question-client";
@@ -445,7 +447,7 @@ export function applyAnswer(
 
   // Every remaining field is a situation flag (yes / no / unknown).
   const answer = toTriState(value);
-  return answer ? { ...input, situations: { ...input.situations, [field]: answer } } : input;
+  return answer ? { ...input, situations: withSituationAnswer(input.situations, field as SituationFlag, answer) } : input;
 }
 
 // ───────────────────────────── Consultation ─────────────────────────────

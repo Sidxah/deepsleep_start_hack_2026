@@ -353,8 +353,8 @@ describe("influenza", () => {
 describe("follow-up questions", () => {
   it("cites only requested vaccines and drops questions that change no requested card", () => {
     const result = run({ ageYears: 55, pharmacyCanton: "ZH", requestedVaccines: ["influenza"] });
-    // The risk-group row lists immunosuppressive therapy as its own fact since the missing follow-ups were added.
-    expect(result.followUps.map((item) => item.field)).toEqual(["immunodeficiency", "immunosuppressive_therapy", "pregnant"]);
+    // Questions that decide whether a dose is due come first (D34); pregnancy is shown last in its batch.
+    expect(result.followUps.map((item) => item.field)).toEqual(["immunodeficiency", "chronic_lung_disease", "pregnant"]);
     for (const question of result.followUps) {
       expect(question.affectsVaccines).toEqual(["influenza"]);
       expect(question.whyAsked.params).toEqual({ vaccines: "influenza" });
@@ -372,11 +372,21 @@ describe("follow-up questions", () => {
   it("does not ask about a chronic condition when the card cannot change", () => {
     // 70 years old, dose of this season recorded: a chronic disease changes neither status, place nor coverage.
     const result = run({ ageYears: 70, pharmacyCanton: "VD", hasVaccinationRecord: "yes", requestedVaccines: ["influenza"], history: [dose("influenza", "2026-11-10")] });
-    // Pregnancy still changes the permission here (VD excludes pregnant women from pharmacy vaccination): it is the only question.
-    expect(result.followUps.map((item) => item.field)).toEqual(["pregnant"]);
-    // In ZH the general conditions exclude pregnancy, immunodeficiency and autoimmune disease: these three are asked, nothing else.
+    // The card is up to date: no dose to give, so the general conditions of the canton (VD: pregnancy) are not asked either (D34).
+    expect(cardOf(result.verdicts, "influenza").status).toBe("up_to_date");
+    expect(result.followUps).toEqual([]);
     const zurich = run({ ageYears: 70, pharmacyCanton: "ZH", hasVaccinationRecord: "yes", requestedVaccines: ["influenza"], history: [dose("influenza", "2026-11-10")] });
-    expect(zurich.followUps.map((item) => item.field)).toEqual(["immunodeficiency", "autoimmune_disease", "pregnant"]);
+    expect(zurich.followUps).toEqual([]);
+    // Same person without the dose of this season: a dose is due, so the situations ZH excludes are asked
+    // (first batch of three; autoimmune disease follows once these are answered).
+    const due = run({ ageYears: 70, pharmacyCanton: "ZH", hasVaccinationRecord: "yes", requestedVaccines: ["influenza"] });
+    expect(cardOf(due.verdicts, "influenza").status).toBe("due");
+    expect(due.followUps.map((item) => item.field)).toEqual(["immunodeficiency", "immunosuppressive_therapy", "pregnant"]);
+    const next = run({
+      ageYears: 70, pharmacyCanton: "ZH", hasVaccinationRecord: "yes", requestedVaccines: ["influenza"],
+      situations: { immunodeficiency: "no", immunosuppressive_therapy: "no", pregnant: "no" },
+    });
+    expect(next.followUps.map((item) => item.field)).toContain("autoimmune_disease");
   });
 
   it("asks for age and canton first, at most three other questions at a time, and stops once answered", () => {

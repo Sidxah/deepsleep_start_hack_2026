@@ -13,11 +13,23 @@
  * OKP indication exists). Second pass: a question that changes nothing alone is replayed with each
  * question that does change something answered "yes".
  *
+ * Order (D34): a question that decides whether a dose is due comes first. A question that only changes
+ * who may give the dose or who pays is not asked for a card that is up to date or not indicated.
+ *
  * Pregnancy is asked when its answer changes a card (an unknown pregnancy is "information missing",
  * PR #37 fix 1), always after the other questions. Injury is never asked automatically: it is entered when the pharmacist or the patient
  * mentions it.
  */
-import type { FollowUpQuestion, PatientInput, SituationFlag, TemplateRef, VaccineId, VaccineVerdict, FollowUpClusterId } from "@/lib/contracts";
+import type {
+  FollowUpClusterId,
+  FollowUpQuestion,
+  PatientInput,
+  SituationFlag,
+  TemplateRef,
+  VaccineId,
+  VaccineVerdict,
+  VerdictStatus,
+} from "@/lib/contracts";
 import { FOLLOWUP_CLUSTERS } from "@/lib/contracts";
 import { ref } from "@/i18n/answers";
 import { isIsoDay } from "./dates";
@@ -56,6 +68,9 @@ const REPLAY_QUESTIONS: readonly { field: ReplayField; question: TemplateRef }[]
   { field: "postpartum_lt_4_weeks", question: ref("question.postpartum_lt_4_weeks", {}) },
 ];
 
+/** Firm statuses without a dose to give: the conditions of the canton or of the OKP need no answer for such a card. */
+const NO_DOSE_TO_GIVE: readonly VerdictStatus[] = ["up_to_date", "not_indicated"];
+
 /** How many replayed questions are shown at a time. */
 export const MAX_QUESTIONS_AT_A_TIME = 3;
 
@@ -66,21 +81,55 @@ function isOpen(input: PatientInput, field: ReplayField): boolean {
   return (input.situations[field] ?? "unknown") === "unknown";
 }
 
+/**
+ * Facts a question names in its sentence besides its own field ("an immunodeficiency or an immunosuppressive
+ * treatment?"). "No" answers them all; "yes" says only that one of them holds, so it sets the field alone.
+ */
+const ALSO_NAMED_IN_QUESTION: Partial<Record<SituationFlag, readonly SituationFlag[]>> = {
+  immunodeficiency: ["immunosuppressive_therapy"],
+};
+
+/** Writes the answer to a yes/no question about a situation into the situations of the input. */
+export function withSituationAnswer(
+  situations: PatientInput["situations"],
+  field: SituationFlag,
+  answer: "yes" | "no" | "unknown",
+): PatientInput["situations"] {
+  const next = { ...situations, [field]: answer };
+  if (answer === "no") {
+    for (const other of ALSO_NAMED_IN_QUESTION[field] ?? []) {
+      if ((next[other] ?? "unknown") === "unknown") next[other] = "no";
+    }
+  }
+  return next;
+}
+
 function withAnswer(input: PatientInput, field: ReplayField, answer: "yes" | "no"): PatientInput {
   if (field === "hasVaccinationRecord") return { ...input, hasVaccinationRecord: answer };
-  return { ...input, situations: { ...input.situations, [field]: answer } };
+  return { ...input, situations: withSituationAnswer(input.situations, field, answer) };
 }
 
 function signature(card: VaccineVerdict): string {
   return `${card.status}|${card.permission}|${card.insuranceCoverage.status}`;
 }
 
-/** Vaccines whose card differs between the two inputs. */
-function changedCards(a: PatientInput, b: PatientInput, scope: readonly VaccineId[], evaluate: CardEvaluator): VaccineId[] {
-  const before = new Map(evaluate(a, scope).map((card) => [card.vaccine, signature(card)]));
-  return evaluate(b, scope)
-    .filter((card) => before.get(card.vaccine) !== signature(card))
-    .map((card) => card.vaccine);
+interface Change {
+  /** Vaccines whose card differs between the two inputs. */
+  vaccines: VaccineId[];
+  /** True when the status of a card differs (is a dose due), not only who may give it or who pays. */
+  status: boolean;
+}
+
+function changedCards(a: PatientInput, b: PatientInput, scope: readonly VaccineId[], evaluate: CardEvaluator): Change {
+  const before = new Map(evaluate(a, scope).map((card) => [card.vaccine, card]));
+  const changed = evaluate(b, scope).filter((card) => {
+    const other = before.get(card.vaccine);
+    return other === undefined || signature(other) !== signature(card);
+  });
+  return {
+    vaccines: changed.map((card) => card.vaccine),
+    status: changed.some((card) => before.get(card.vaccine)?.status !== card.status),
+  };
 }
 
 function question(
@@ -156,7 +205,7 @@ export function buildFollowUps(input: PatientInput, evaluate: CardEvaluator, clu
     for (const clusterId of Object.keys(FOLLOWUP_CLUSTERS) as FollowUpClusterId[]) {
       if (isClusterOpen(clusterId, input)) {
         const withNoCluster = withClusterNo(clusterId, input);
-        const changed = changedCards(input, withNoCluster, scope, evaluate);
+        const changed = changedCards(input, withNoCluster, scope, evaluate).vaccines;
         if (changed.length > 0) {
           // Add cluster gateway question
           const { conditions } = FOLLOWUP_CLUSTERS[clusterId];
@@ -186,9 +235,11 @@ export function buildFollowUps(input: PatientInput, evaluate: CardEvaluator, clu
   });
 
   const affected = new Map<ReplayField, VaccineId[]>();
+  const decidesStatus = new Set<ReplayField>();
   for (const item of open) {
     const changed = changedCards(withAnswer(input, item.field, "yes"), withAnswer(input, item.field, "no"), scope, evaluate);
-    if (changed.length > 0) affected.set(item.field, changed);
+    if (changed.vaccines.length > 0) affected.set(item.field, changed.vaccines);
+    if (changed.status) decidesStatus.add(item.field);
   }
   // Second pass: facts that matter only together with another answer.
   const alone = [...affected.keys()];
@@ -198,21 +249,33 @@ export function buildFollowUps(input: PatientInput, evaluate: CardEvaluator, clu
     for (const other of alone) {
       if (other === "hasVaccinationRecord") continue;
       const base = withAnswer(input, other, "yes");
-      for (const vaccine of changedCards(withAnswer(base, item.field, "yes"), withAnswer(base, item.field, "no"), scope, evaluate)) {
-        changed.add(vaccine);
-      }
+      const together = changedCards(withAnswer(base, item.field, "yes"), withAnswer(base, item.field, "no"), scope, evaluate);
+      for (const vaccine of together.vaccines) changed.add(vaccine);
+      if (together.status) decidesStatus.add(item.field);
     }
     if (changed.size > 0) affected.set(item.field, [...changed]);
   }
 
+  // A question that only changes who may give the dose or who pays is dropped when no dose is to be given
+  // on any of its cards (up to date, or not indicated): its answer would change nothing the pharmacist does.
+  const noDose = new Set(evaluate(input, scope).filter((card) => NO_DOSE_TO_GIVE.includes(card.status)).map((card) => card.vaccine));
+  const worthAsking = (field: ReplayField) =>
+    decidesStatus.has(field) || (affected.get(field) ?? []).some((vaccine) => !noDose.has(vaccine));
+
   // === Final question selection ===
-  // Age, canton and the cluster gateways are always asked. The replayed questions that change the most
-  // cards come next (ties: order of REPLAY_QUESTIONS), at most MAX_QUESTIONS_AT_A_TIME with the gateways.
+  // Age, canton and the cluster gateways are always asked. Then, at most MAX_QUESTIONS_AT_A_TIME with the gateways.
   const gateways = questions.filter((item) => item.id.startsWith("fu.cluster.")).length;
   const kept = open
-    .filter((item) => affected.has(item.field))
+    .filter((item) => affected.has(item.field) && worthAsking(item.field))
     .map((item, index) => ({ item, index, vaccines: inScopeOrder(affected.get(item.field) ?? []) }))
-    .sort((a, b) => b.vaccines.length - a.vaccines.length || a.index - b.index)
+    // A question that decides whether a dose is due comes before one that only changes who may give it or who pays:
+    // the general conditions of a canton would otherwise push the deciding question out of the first batch.
+    .sort(
+      (a, b) =>
+        Number(decidesStatus.has(b.item.field)) - Number(decidesStatus.has(a.item.field)) ||
+        b.vaccines.length - a.vaccines.length ||
+        a.index - b.index,
+    )
     .slice(0, Math.max(0, MAX_QUESTIONS_AT_A_TIME - gateways))
     // Pregnancy is shown last: PatientInput has no sex and the pack gives no age limit, so it changes many
     // cards for anyone (a 67-year-old man too). It stays in the batch: for a young woman it is the key one.

@@ -23161,6 +23161,28 @@
         "docId": "D06",
         "page": 43,
         "provenance": null,
+        "quote": "Il est recommandé de différer les vaccinations en cas de maladie aiguë sévère.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 43,
+        "quote": "Bei einer schweren, akuten Erkrankung ist die Impfung zu verschieben."
+      },
+      "official": true,
+      "quote": "Il est recommandé de différer les vaccinations en cas de maladie aiguë sévère."
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 43,
+        "provenance": null,
         "quote": "L’administration simultanée des vaccins recommandés pour un âge donné est possible aussi bien du point de vue immunologique que de celui de la sécurité d’emploi (pas d’augmentation significative des effets indésirables).",
         "quoteLang": "fr",
         "section": null,
@@ -23198,6 +23220,28 @@
       },
       "official": true,
       "quote": "Les vaccins injectables qui ne sont pas combinés dans la même préparation seront administrés en des sites différents et ne doivent en aucun cas être mélangés."
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 43,
+        "provenance": null,
+        "quote": "Contre-indication valable pour tous les vaccins : réaction anaphylactique à un vaccin administré précédemment ou à un composant vaccinal.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 43,
+        "quote": "Kontraindikationen für alle Impfungen: anaphylaktische Reaktion auf eine frühere Impfung oder einen Impfstoffbestandteil."
+      },
+      "official": true,
+      "quote": "Contre-indication valable pour tous les vaccins : réaction anaphylactique à un vaccin administré précédemment ou à un composant vaccinal."
     },
     {
       "citation": {
@@ -24151,6 +24195,28 @@
         "docId": "F02",
         "page": 17,
         "provenance": null,
+        "quote": "Maladies pulmonaires et respiratoires :",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 17,
+        "quote": "Lungen- und Atemwegserkrankungen:"
+      },
+      "official": true,
+      "quote": "Maladies pulmonaires et respiratoires :"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 17,
+        "provenance": null,
         "quote": "Personnes dès 16 ans en raison de l’une des indications suivantes :",
         "quoteLang": "fr",
         "section": null,
@@ -24283,6 +24349,28 @@
         "docId": "F02",
         "page": 18,
         "provenance": null,
+        "quote": "prise de médicaments qui dépriment les défenses immunitaires",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 18,
+        "quote": "Einnahme von Medikamenten, die die Immunabwehr unterdrücken"
+      },
+      "official": true,
+      "quote": "prise de médicaments qui dépriment les défenses immunitaires"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 18,
+        "provenance": null,
         "quote": "bénéficiaires d’une greffe de cellules souches du sang ou d’une transplantation d’organe solide",
         "quoteLang": "fr",
         "section": null,
@@ -24298,6 +24386,28 @@
       },
       "official": true,
       "quote": "bénéficiaires d’une greffe de cellules souches du sang ou d’une transplantation d’organe solide"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 18,
+        "provenance": null,
+        "quote": "immunodéficiences héréditaires",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 18,
+        "quote": "Hereditäre Immundefekte"
+      },
+      "official": true,
+      "quote": "immunodéficiences héréditaires"
     },
     {
       "citation": {
@@ -24342,6 +24452,72 @@
       },
       "official": true,
       "quote": "cirrhose du foie"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 18,
+        "provenance": null,
+        "quote": "immunosuppression sévère (dont infection par le VIH avec un nombre de cellules T CD4+ < 200/μl)",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 18,
+        "quote": "Schwere Immunsuppression (inkl. HIV-Infektion mit einer CD4+ T-Zellzahl < 200/µl)"
+      },
+      "official": true,
+      "quote": "immunosuppression sévère (dont infection par le VIH avec un nombre de cellules T CD4+ < 200/μl)"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 18,
+        "provenance": null,
+        "quote": "Trisomie 21",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 18,
+        "quote": "Trisomie 21"
+      },
+      "official": true,
+      "quote": "Trisomie 21"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 19,
+        "provenance": null,
+        "quote": "Dans l’idéal, 2 doses en 6 mois",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 19,
+        "quote": "2 Dosen idealerweise innerhalb 6 Monate"
+      },
+      "official": true,
+      "quote": "Dans l’idéal, 2 doses en 6 mois"
     },
     {
       "citation": {
@@ -24415,6 +24591,28 @@
         "docId": "F02",
         "page": 19,
         "provenance": null,
+        "quote": "Personnes à partir de 18 ans qui présentent actuellement une immunodéficience sévère ou qui reçoivent, ou recevront dans un futur proche, un traitement fortement immunosuppresseur.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 19,
+        "quote": "Personen ab 18 Jahren, die derzeit an einer schweren Immunschwäche leiden oder die aktuell bzw. in absehbarer Zeit eine stark immunsuppressive Behandlung erhalten."
+      },
+      "official": true,
+      "quote": "Personnes à partir de 18 ans qui présentent actuellement une immunodéficience sévère ou qui reçoivent, ou recevront dans un futur proche, un traitement fortement immunosuppresseur."
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 19,
+        "provenance": null,
         "quote": "Personnes à partir de 50 ans avec une immunodéficience actuelle ou prévisible (notamment cellulaire)",
         "quoteLang": "fr",
         "section": null,
@@ -24452,6 +24650,28 @@
       },
       "official": true,
       "quote": "Personnes à partir de 65 ans"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 19,
+        "provenance": null,
+        "quote": "sous traitements biologiques, azathioprine, méthotrexate à faible dose ou corticothérapie d’entretien à faible dose",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 19,
+        "quote": "Personen unter Biologika, Azathioprin, niedrig dosiertem Methotrexat oder niedrig dosierter Kortikosteroid-Erhaltungstherapie"
+      },
+      "official": true,
+      "quote": "sous traitements biologiques, azathioprine, méthotrexate à faible dose ou corticothérapie d’entretien à faible dose"
     },
     {
       "citation": {
@@ -24817,6 +25037,50 @@
       "quote": "Remarque : actuellement (2026) et jusqu’à nouvel ordre, les vaccinations contre le VRS ne sont pas remboursées pour les personnes non enceintes."
     },
     {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D01",
+        "page": 43,
+        "provenance": null,
+        "quote": "Kontraindikationen für alle Impfungen: anaphylaktische Reaktion auf eine frühere Impfung oder einen Impfstoffbestandteil.",
+        "quoteLang": "de",
+        "section": null,
+        "title": "Schweizerischer Impfplan 2026",
+        "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+        "version": "Stand Februar 2026"
+      },
+      "lang": "de",
+      "of": {
+        "docId": "D06",
+        "page": 43,
+        "quote": "Contre-indication valable pour tous les vaccins : réaction anaphylactique à un vaccin administré précédemment ou à un composant vaccinal."
+      },
+      "official": true,
+      "quote": "Kontraindikationen für alle Impfungen: anaphylaktische Reaktion auf eine frühere Impfung oder einen Impfstoffbestandteil."
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D01",
+        "page": 43,
+        "provenance": null,
+        "quote": "Bei einer schweren, akuten Erkrankung ist die Impfung zu verschieben.",
+        "quoteLang": "de",
+        "section": null,
+        "title": "Schweizerischer Impfplan 2026",
+        "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+        "version": "Stand Februar 2026"
+      },
+      "lang": "de",
+      "of": {
+        "docId": "D06",
+        "page": 43,
+        "quote": "Il est recommandé de différer les vaccinations en cas de maladie aiguë sévère."
+      },
+      "official": true,
+      "quote": "Bei einer schweren, akuten Erkrankung ist die Impfung zu verschieben."
+    },
+    {
       "citation": null,
       "lang": "de",
       "of": {
@@ -25042,6 +25306,138 @@
       "of": {
         "docId": "T01",
         "page": null,
+        "quote": "Healthy persons from 16 (GesV Art. 19). Since 01.01.2026: influenza, TBE, hepatitis A/B, diphtheria, tetanus, pertussis, polio, COVID-19 and further vaccinations per the Swiss vaccination plan."
+      },
+      "official": false,
+      "quote": "Gesunde Personen ab 16 Jahren (GesV Art. 19). Seit 01.01.2026: Grippe, FSME, Hepatitis A/B, Diphtherie, Tetanus, Pertussis, Polio, COVID-19 und weitere Impfungen gemäss Schweizerischem Impfplan."
+    },
+    {
+      "citation": null,
+      "lang": "fr",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Healthy persons from 16 (GesV Art. 19). Since 01.01.2026: influenza, TBE, hepatitis A/B, diphtheria, tetanus, pertussis, polio, COVID-19 and further vaccinations per the Swiss vaccination plan."
+      },
+      "official": false,
+      "quote": "Personnes en bonne santé dès 16 ans (GesV art. 19). Depuis le 01.01.2026 : grippe, encéphalite à tiques, hépatite A/B, diphtérie, tétanos, coqueluche, poliomyélite, COVID-19 et autres vaccinations selon le plan de vaccination suisse."
+    },
+    {
+      "citation": null,
+      "lang": "de",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Healthy persons from 16 without particular vaccination risk (2020 rule)."
+      },
+      "official": false,
+      "quote": "Gesunde Personen ab 16 Jahren ohne besonderes Impfrisiko (Regelung von 2020)."
+    },
+    {
+      "citation": null,
+      "lang": "fr",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Healthy persons from 16 without particular vaccination risk (2020 rule)."
+      },
+      "official": false,
+      "quote": "Personnes en bonne santé dès 16 ans sans risque vaccinal particulier (règle de 2020)."
+    },
+    {
+      "citation": null,
+      "lang": "de",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Healthy persons from 16; all vaccinations recommended in Swiss plan at time of decision."
+      },
+      "official": false,
+      "quote": "Gesunde Personen ab 16 Jahren; alle zum Zeitpunkt des Entscheids im Schweizerischen Impfplan empfohlenen Impfungen."
+    },
+    {
+      "citation": null,
+      "lang": "fr",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Healthy persons from 16; all vaccinations recommended in Swiss plan at time of decision."
+      },
+      "official": false,
+      "quote": "Personnes en bonne santé dès 16 ans ; toutes les vaccinations recommandées dans le plan suisse au moment de la décision."
+    },
+    {
+      "citation": null,
+      "lang": "de",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Healthy persons from 16; first and follow-up doses; single or combination vaccines."
+      },
+      "official": false,
+      "quote": "Gesunde Personen ab 16 Jahren; Erst- und Folgeimpfungen; Einzel- oder Kombinationsimpfstoffe."
+    },
+    {
+      "citation": null,
+      "lang": "fr",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Healthy persons from 16; first and follow-up doses; single or combination vaccines."
+      },
+      "official": false,
+      "quote": "Personnes en bonne santé dès 16 ans ; premières doses et doses suivantes ; vaccins simples ou combinés."
+    },
+    {
+      "citation": null,
+      "lang": "de",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Healthy persons from 16; hepatitis follow-ups only if first dose by a doctor."
+      },
+      "official": false,
+      "quote": "Gesunde Personen ab 16 Jahren; Folgeimpfungen gegen Hepatitis nur, wenn die erste Dosis ärztlich verabreicht wurde."
+    },
+    {
+      "citation": null,
+      "lang": "fr",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Healthy persons from 16; hepatitis follow-ups only if first dose by a doctor."
+      },
+      "official": false,
+      "quote": "Personnes en bonne santé dès 16 ans ; doses suivantes contre l’hépatite uniquement si la première dose a été administrée par un médecin."
+    },
+    {
+      "citation": null,
+      "lang": "de",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Healthy persons who have completed their 16th year; no pregnant women; COVID-19 age per product information."
+      },
+      "official": false,
+      "quote": "Gesunde Personen, die das 16. Altersjahr vollendet haben; keine Schwangeren; COVID-19: Alter gemäss Produktinformation."
+    },
+    {
+      "citation": null,
+      "lang": "fr",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Healthy persons who have completed their 16th year; no pregnant women; COVID-19 age per product information."
+      },
+      "official": false,
+      "quote": "Personnes en bonne santé ayant 16 ans révolus ; pas de femmes enceintes ; COVID-19 : âge selon l’information sur le produit."
+    },
+    {
+      "citation": null,
+      "lang": "de",
+      "of": {
+        "docId": "T01",
+        "page": null,
         "quote": "Not in cantonal list"
       },
       "official": false,
@@ -25174,6 +25570,28 @@
       "of": {
         "docId": "T01",
         "page": null,
+        "quote": "Persons at least 16 without particular risk of side effects; vaccines in the Swiss vaccination plan."
+      },
+      "official": false,
+      "quote": "Personen ab mindestens 16 Jahren ohne besonderes Nebenwirkungsrisiko; Impfungen des Schweizerischen Impfplans."
+    },
+    {
+      "citation": null,
+      "lang": "fr",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Persons at least 16 without particular risk of side effects; vaccines in the Swiss vaccination plan."
+      },
+      "official": false,
+      "quote": "Personnes d’au moins 16 ans sans risque particulier d’effets indésirables ; vaccins figurant dans le plan de vaccination suisse."
+    },
+    {
+      "citation": null,
+      "lang": "de",
+      "of": {
+        "docId": "T01",
+        "page": null,
         "quote": "Persons at least 16 without particular risks (healthy)."
       },
       "official": false,
@@ -25189,6 +25607,28 @@
       },
       "official": false,
       "quote": "Personnes d’au moins 16 ans sans risques particuliers (en bonne santé)."
+    },
+    {
+      "citation": null,
+      "lang": "de",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Persons at least 16 without particular vaccination risk."
+      },
+      "official": false,
+      "quote": "Personen ab mindestens 16 Jahren ohne besonderes Impfrisiko."
+    },
+    {
+      "citation": null,
+      "lang": "fr",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Persons at least 16 without particular vaccination risk."
+      },
+      "official": false,
+      "quote": "Personnes d’au moins 16 ans sans risque vaccinal particulier."
     },
     {
       "citation": null,
@@ -25240,6 +25680,116 @@
       "of": {
         "docId": "T01",
         "page": null,
+        "quote": "Persons from 16; national vaccination plan, non-live vaccines only. Excluded: contraindication, pregnancy (unless prescribed), immunodeficiency, autoimmune disease."
+      },
+      "official": false,
+      "quote": "Personen ab 16 Jahren; nationaler Impfplan, nur Nicht-Lebendimpfstoffe. Ausgeschlossen: Kontraindikation, Schwangerschaft (ausser auf ärztliche Verordnung), Immundefizienz, Autoimmunerkrankung."
+    },
+    {
+      "citation": null,
+      "lang": "fr",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Persons from 16; national vaccination plan, non-live vaccines only. Excluded: contraindication, pregnancy (unless prescribed), immunodeficiency, autoimmune disease."
+      },
+      "official": false,
+      "quote": "Personnes dès 16 ans ; plan de vaccination national, uniquement vaccins non vivants. Exclus : contre-indication, grossesse (sauf sur prescription), immunodéficience, maladie auto-immune."
+    },
+    {
+      "citation": null,
+      "lang": "de",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Persons of at least 16 without particular risk."
+      },
+      "official": false,
+      "quote": "Personen ab mindestens 16 Jahren ohne besonderes Risiko."
+    },
+    {
+      "citation": null,
+      "lang": "fr",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Persons of at least 16 without particular risk."
+      },
+      "official": false,
+      "quote": "Personnes d’au moins 16 ans sans risque particulier."
+    },
+    {
+      "citation": null,
+      "lang": "de",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Persons over 16 without particular vaccination risk; all vaccinations per current Swiss plan (since 01.05.2025)."
+      },
+      "official": false,
+      "quote": "Personen über 16 Jahre ohne besonderes Impfrisiko; alle Impfungen gemäss aktuellem Schweizerischem Impfplan (seit 01.05.2025)."
+    },
+    {
+      "citation": null,
+      "lang": "fr",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Persons over 16 without particular vaccination risk; all vaccinations per current Swiss plan (since 01.05.2025)."
+      },
+      "official": false,
+      "quote": "Personnes de plus de 16 ans sans risque vaccinal particulier ; toutes les vaccinations selon le plan suisse en vigueur (depuis le 01.05.2025)."
+    },
+    {
+      "citation": null,
+      "lang": "de",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Persons who have completed their 16th year, no vaccine-specific health risk (in particular pregnancy)."
+      },
+      "official": false,
+      "quote": "Personen, die das 16. Altersjahr vollendet haben, ohne impfspezifisches Gesundheitsrisiko (insbesondere Schwangerschaft)."
+    },
+    {
+      "citation": null,
+      "lang": "fr",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Persons who have completed their 16th year, no vaccine-specific health risk (in particular pregnancy)."
+      },
+      "official": false,
+      "quote": "Personnes ayant 16 ans révolus, sans risque pour la santé lié au vaccin (en particulier grossesse)."
+    },
+    {
+      "citation": null,
+      "lang": "de",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Persons who have completed their 16th year. Excluded: contraindication, pregnancy, immunodeficiency, autoimmune disease."
+      },
+      "official": false,
+      "quote": "Personen, die das 16. Altersjahr vollendet haben. Ausgeschlossen: Kontraindikation, Schwangerschaft, Immundefizienz, Autoimmunerkrankung."
+    },
+    {
+      "citation": null,
+      "lang": "fr",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Persons who have completed their 16th year. Excluded: contraindication, pregnancy, immunodeficiency, autoimmune disease."
+      },
+      "official": false,
+      "quote": "Personnes ayant 16 ans révolus. Exclus : contre-indication, grossesse, immunodéficience, maladie auto-immune."
+    },
+    {
+      "citation": null,
+      "lang": "de",
+      "of": {
+        "docId": "T01",
+        "page": null,
         "quote": "The cantonal text only refers to the Swiss vaccination plan and does not name this vaccine; the pharmaSuisse overview (11.11.2026) lists it as not allowed. Treated as not allowed: refer to a doctor"
       },
       "official": false,
@@ -25255,6 +25805,28 @@
       },
       "official": false,
       "quote": "Le texte cantonal renvoie uniquement au plan de vaccination suisse et ne nomme pas ce vaccin ; la vue d’ensemble de pharmaSuisse (11.11.2026) l’indique comme non autorisé. Traité comme non autorisé : adresser à un médecin"
+    },
+    {
+      "citation": null,
+      "lang": "de",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Vaccines per Swiss vaccination plan, without prescription, persons from 16; no vaccination of pregnant persons."
+      },
+      "official": false,
+      "quote": "Impfungen gemäss Schweizerischem Impfplan, ohne ärztliche Verordnung, Personen ab 16 Jahren; keine Impfung von Schwangeren."
+    },
+    {
+      "citation": null,
+      "lang": "fr",
+      "of": {
+        "docId": "T01",
+        "page": null,
+        "quote": "Vaccines per Swiss vaccination plan, without prescription, persons from 16; no vaccination of pregnant persons."
+      },
+      "official": false,
+      "quote": "Vaccins selon le plan de vaccination suisse, sans ordonnance, personnes dès 16 ans ; pas de vaccination des personnes enceintes."
     }
   ],
   "rules": [
@@ -25717,6 +26289,76 @@
         {
           "date": "2027-01-01",
           "docId": "D02",
+          "page": 17,
+          "provenance": null,
+          "quote": "Lungen- und Atemwegserkrankungen:",
+          "quoteLang": "de",
+          "section": "4.16",
+          "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+          "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+        }
+      ],
+      "id": "COV.OKP.RISK.CHRONIC_LUNG_DISEASE",
+      "layer": "coverage",
+      "notes": "The page lists graded conditions under this heading (e.g. COPD GOLD stage II-IV, uncontrolled asthma, severely reduced lung capacity); the flag does not grade them, as in the sibling rows and in COV.REC.RISK_COMPLICATIONS: the pharmacist checks the list in the quoted passage.",
+      "params": {
+        "limitations": [
+          {
+            "date": "2027-01-01",
+            "docId": "D02",
+            "page": 17,
+            "provenance": null,
+            "quote": "Allfällige Limitierungen in der Spezialitätenliste beachten.",
+            "quoteLang": "de",
+            "section": "4.16",
+            "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+            "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+            "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+          }
+        ],
+        "schedule": "1 Dosis im Herbst/Winter",
+        "setting": "pharmacy_without_order",
+        "slCheckRequired": true,
+        "whenAll": [
+          {
+            "fact": "ageYears",
+            "op": ">=",
+            "value": 16
+          },
+          {
+            "fact": "chronic_lung_disease",
+            "op": "==",
+            "value": "yes"
+          }
+        ]
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "coverage.indication_matched",
+      "type": "insurance_coverage",
+      "vaccine": "covid19",
+      "validFrom": "2027-01-01",
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2027-01-01",
+          "docId": "D02",
+          "page": 17,
+          "provenance": null,
+          "quote": "Personen ab 16 Jahren aufgrund einer der folgenden Indikationen:",
+          "quoteLang": "de",
+          "section": "4.16",
+          "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+          "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+        },
+        {
+          "date": "2027-01-01",
+          "docId": "D02",
           "page": 18,
           "provenance": null,
           "quote": "Diabetes mellitus, mit Spätkomplikationen oder HbA1c von 8 % oder mehr",
@@ -25756,6 +26398,158 @@
           },
           {
             "fact": "diabetes",
+            "op": "==",
+            "value": "yes"
+          }
+        ]
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "coverage.indication_matched",
+      "type": "insurance_coverage",
+      "vaccine": "covid19",
+      "validFrom": "2027-01-01",
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2027-01-01",
+          "docId": "D02",
+          "page": 17,
+          "provenance": null,
+          "quote": "Personen ab 16 Jahren aufgrund einer der folgenden Indikationen:",
+          "quoteLang": "de",
+          "section": "4.16",
+          "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+          "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+        },
+        {
+          "date": "2027-01-01",
+          "docId": "D02",
+          "page": 18,
+          "provenance": null,
+          "quote": "Schwere Immunsuppression (inkl. HIV-Infektion mit einer CD4+ T-Zellzahl < 200/µl)",
+          "quoteLang": "de",
+          "section": "4.16",
+          "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+          "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+        },
+        {
+          "date": "2027-01-01",
+          "docId": "D02",
+          "page": 18,
+          "provenance": null,
+          "quote": "Hereditäre Immundefekte",
+          "quoteLang": "de",
+          "section": "4.16",
+          "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+          "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+        }
+      ],
+      "id": "COV.OKP.RISK.IMMUNODEFICIENCY",
+      "layer": "coverage",
+      "notes": "The page says 'severe' immunosuppression (with thresholds) and hereditary immune defects; the flag does not grade the immunodeficiency. Immunodeficiency needs a medical order (D03 p3, row MO.IMMUNODEFICIENCY): the doctor confirms the indication.",
+      "params": {
+        "limitations": [
+          {
+            "date": "2027-01-01",
+            "docId": "D02",
+            "page": 17,
+            "provenance": null,
+            "quote": "Allfällige Limitierungen in der Spezialitätenliste beachten.",
+            "quoteLang": "de",
+            "section": "4.16",
+            "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+            "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+            "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+          }
+        ],
+        "schedule": "1 Dosis im Herbst/Winter",
+        "setting": "pharmacy_without_order",
+        "slCheckRequired": true,
+        "whenAll": [
+          {
+            "fact": "ageYears",
+            "op": ">=",
+            "value": 16
+          },
+          {
+            "fact": "immunodeficiency",
+            "op": "==",
+            "value": "yes"
+          }
+        ]
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "coverage.indication_matched",
+      "type": "insurance_coverage",
+      "vaccine": "covid19",
+      "validFrom": "2027-01-01",
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2027-01-01",
+          "docId": "D02",
+          "page": 17,
+          "provenance": null,
+          "quote": "Personen ab 16 Jahren aufgrund einer der folgenden Indikationen:",
+          "quoteLang": "de",
+          "section": "4.16",
+          "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+          "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+        },
+        {
+          "date": "2027-01-01",
+          "docId": "D02",
+          "page": 18,
+          "provenance": null,
+          "quote": "Einnahme von Medikamenten, die die Immunabwehr unterdrücken",
+          "quoteLang": "de",
+          "section": "4.16",
+          "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+          "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+        }
+      ],
+      "id": "COV.OKP.RISK.IMMUNOSUPPRESSIVE_THERAPY",
+      "layer": "coverage",
+      "notes": "An immunosuppressive treatment needs a medical order (D03 p3, row MO.IMMUNODEFICIENCY).",
+      "params": {
+        "limitations": [
+          {
+            "date": "2027-01-01",
+            "docId": "D02",
+            "page": 17,
+            "provenance": null,
+            "quote": "Allfällige Limitierungen in der Spezialitätenliste beachten.",
+            "quoteLang": "de",
+            "section": "4.16",
+            "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+            "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+            "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+          }
+        ],
+        "schedule": "1 Dosis im Herbst/Winter",
+        "setting": "pharmacy_without_order",
+        "slCheckRequired": true,
+        "whenAll": [
+          {
+            "fact": "ageYears",
+            "op": ">=",
+            "value": 16
+          },
+          {
+            "fact": "immunosuppressive_therapy",
             "op": "==",
             "value": "yes"
           }
@@ -25961,6 +26755,76 @@
           },
           {
             "fact": "transplant_sot",
+            "op": "==",
+            "value": "yes"
+          }
+        ]
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "coverage.indication_matched",
+      "type": "insurance_coverage",
+      "vaccine": "covid19",
+      "validFrom": "2027-01-01",
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2027-01-01",
+          "docId": "D02",
+          "page": 17,
+          "provenance": null,
+          "quote": "Personen ab 16 Jahren aufgrund einer der folgenden Indikationen:",
+          "quoteLang": "de",
+          "section": "4.16",
+          "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+          "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+        },
+        {
+          "date": "2027-01-01",
+          "docId": "D02",
+          "page": 18,
+          "provenance": null,
+          "quote": "Trisomie 21",
+          "quoteLang": "de",
+          "section": "4.16",
+          "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+          "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+        }
+      ],
+      "id": "COV.OKP.RISK.TRISOMY_21",
+      "layer": "coverage",
+      "notes": null,
+      "params": {
+        "limitations": [
+          {
+            "date": "2027-01-01",
+            "docId": "D02",
+            "page": 17,
+            "provenance": null,
+            "quote": "Allfällige Limitierungen in der Spezialitätenliste beachten.",
+            "quoteLang": "de",
+            "section": "4.16",
+            "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+            "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+            "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+          }
+        ],
+        "schedule": "1 Dosis im Herbst/Winter",
+        "setting": "pharmacy_without_order",
+        "slCheckRequired": true,
+        "whenAll": [
+          {
+            "fact": "ageYears",
+            "op": ">=",
+            "value": 16
+          },
+          {
+            "fact": "trisomy_21",
             "op": "==",
             "value": "yes"
           }
@@ -28597,6 +29461,416 @@
           "provenance": {
             "file": "02_Cantonal_table.xlsx",
             "page": null,
+            "row": 2,
+            "sheet": "Cantons"
+          },
+          "quote": "Healthy persons who have completed their 16th year; no pregnant women; COVID-19 age per product information.",
+          "quoteLang": "en",
+          "section": "General conditions",
+          "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
+          "url": null,
+          "version": "Freeze date 02.12.2026"
+        }
+      ],
+      "id": "PP.AG.GENERAL",
+      "layer": "permission",
+      "notes": "Pregnancy is written in the cell. 'healthy' / 'without particular risk' is broader than the two situations encoded here (same reading as PP.NE.GENERAL): to confirm with the mentors.",
+      "params": {
+        "assumedByTableAuthor": false,
+        "canton": "AG",
+        "excludedSituations": [
+          "pregnant",
+          "immunodeficiency"
+        ],
+        "unlessPrescribed": []
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.canton_general_conditions",
+      "type": "pharmacy_permission",
+      "vaccine": "*",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-12-02",
+          "docId": "T01",
+          "page": null,
+          "provenance": {
+            "file": "02_Cantonal_table.xlsx",
+            "page": null,
+            "row": 3,
+            "sheet": "Cantons"
+          },
+          "quote": "Persons from 16 (pharmaSuisse). Cantonal general conditions not checked: assume healthy, non-pregnant persons.",
+          "quoteLang": "en",
+          "section": "General conditions",
+          "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
+          "url": null,
+          "version": "Freeze date 02.12.2026"
+        }
+      ],
+      "id": "PP.AI.GENERAL",
+      "layer": "permission",
+      "notes": "Cantonal text not checked by the table author (same cell text and same reading as PP.VD.GENERAL).",
+      "params": {
+        "assumedByTableAuthor": true,
+        "canton": "AI",
+        "excludedSituations": [
+          "pregnant"
+        ],
+        "unlessPrescribed": []
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.canton_general_conditions",
+      "type": "pharmacy_permission",
+      "vaccine": "*",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-12-02",
+          "docId": "T01",
+          "page": null,
+          "provenance": {
+            "file": "02_Cantonal_table.xlsx",
+            "page": null,
+            "row": 4,
+            "sheet": "Cantons"
+          },
+          "quote": "Persons from 16; national vaccination plan, non-live vaccines only. Excluded: contraindication, pregnancy (unless prescribed), immunodeficiency, autoimmune disease.",
+          "quoteLang": "en",
+          "section": "General conditions",
+          "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
+          "url": null,
+          "version": "Freeze date 02.12.2026"
+        }
+      ],
+      "id": "PP.AR.GENERAL",
+      "layer": "permission",
+      "notes": "'contraindication' is covered by the SAFETY.* rows.",
+      "params": {
+        "assumedByTableAuthor": false,
+        "canton": "AR",
+        "excludedSituations": [
+          "pregnant",
+          "immunodeficiency",
+          "autoimmune_disease"
+        ],
+        "unlessPrescribed": [
+          "pregnant"
+        ]
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.canton_general_conditions",
+      "type": "pharmacy_permission",
+      "vaccine": "*",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-12-02",
+          "docId": "T01",
+          "page": null,
+          "provenance": {
+            "file": "02_Cantonal_table.xlsx",
+            "page": null,
+            "row": 5,
+            "sheet": "Cantons"
+          },
+          "quote": "Healthy persons from 16 (GesV Art. 19). Since 01.01.2026: influenza, TBE, hepatitis A/B, diphtheria, tetanus, pertussis, polio, COVID-19 and further vaccinations per the Swiss vaccination plan.",
+          "quoteLang": "en",
+          "section": "General conditions",
+          "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
+          "url": null,
+          "version": "Freeze date 02.12.2026"
+        }
+      ],
+      "id": "PP.BE.GENERAL",
+      "layer": "permission",
+      "notes": "'healthy' / 'without particular risk' is broader than the two situations encoded here (same reading as PP.NE.GENERAL): to confirm with the mentors.",
+      "params": {
+        "assumedByTableAuthor": false,
+        "canton": "BE",
+        "excludedSituations": [
+          "pregnant",
+          "immunodeficiency"
+        ],
+        "unlessPrescribed": []
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.canton_general_conditions",
+      "type": "pharmacy_permission",
+      "vaccine": "*",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-12-02",
+          "docId": "T01",
+          "page": null,
+          "provenance": {
+            "file": "02_Cantonal_table.xlsx",
+            "page": null,
+            "row": 6,
+            "sheet": "Cantons"
+          },
+          "quote": "Vaccines per Swiss vaccination plan, without prescription, persons from 16; no vaccination of pregnant persons.",
+          "quoteLang": "en",
+          "section": "General conditions",
+          "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
+          "url": null,
+          "version": "Freeze date 02.12.2026"
+        }
+      ],
+      "id": "PP.BL.GENERAL",
+      "layer": "permission",
+      "notes": null,
+      "params": {
+        "assumedByTableAuthor": false,
+        "canton": "BL",
+        "excludedSituations": [
+          "pregnant"
+        ],
+        "unlessPrescribed": []
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.canton_general_conditions",
+      "type": "pharmacy_permission",
+      "vaccine": "*",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-12-02",
+          "docId": "T01",
+          "page": null,
+          "provenance": {
+            "file": "02_Cantonal_table.xlsx",
+            "page": null,
+            "row": 8,
+            "sheet": "Cantons"
+          },
+          "quote": "Persons of at least 16 without particular risk.",
+          "quoteLang": "en",
+          "section": "General conditions",
+          "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
+          "url": null,
+          "version": "Freeze date 02.12.2026"
+        }
+      ],
+      "id": "PP.FR.GENERAL",
+      "layer": "permission",
+      "notes": "'healthy' / 'without particular risk' is broader than the two situations encoded here (same reading as PP.NE.GENERAL): to confirm with the mentors.",
+      "params": {
+        "assumedByTableAuthor": false,
+        "canton": "FR",
+        "excludedSituations": [
+          "pregnant",
+          "immunodeficiency"
+        ],
+        "unlessPrescribed": []
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.canton_general_conditions",
+      "type": "pharmacy_permission",
+      "vaccine": "*",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-12-02",
+          "docId": "T01",
+          "page": null,
+          "provenance": {
+            "file": "02_Cantonal_table.xlsx",
+            "page": null,
+            "row": 10,
+            "sheet": "Cantons"
+          },
+          "quote": "Healthy persons from 16 without particular vaccination risk (2020 rule).",
+          "quoteLang": "en",
+          "section": "General conditions",
+          "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
+          "url": null,
+          "version": "Freeze date 02.12.2026"
+        }
+      ],
+      "id": "PP.GL.GENERAL",
+      "layer": "permission",
+      "notes": "'healthy' / 'without particular risk' is broader than the two situations encoded here (same reading as PP.NE.GENERAL): to confirm with the mentors.",
+      "params": {
+        "assumedByTableAuthor": false,
+        "canton": "GL",
+        "excludedSituations": [
+          "pregnant",
+          "immunodeficiency"
+        ],
+        "unlessPrescribed": []
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.canton_general_conditions",
+      "type": "pharmacy_permission",
+      "vaccine": "*",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-12-02",
+          "docId": "T01",
+          "page": null,
+          "provenance": {
+            "file": "02_Cantonal_table.xlsx",
+            "page": null,
+            "row": 11,
+            "sheet": "Cantons"
+          },
+          "quote": "Persons at least 16 without particular vaccination risk.",
+          "quoteLang": "en",
+          "section": "General conditions",
+          "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
+          "url": null,
+          "version": "Freeze date 02.12.2026"
+        }
+      ],
+      "id": "PP.GR.GENERAL",
+      "layer": "permission",
+      "notes": "'healthy' / 'without particular risk' is broader than the two situations encoded here (same reading as PP.NE.GENERAL): to confirm with the mentors.",
+      "params": {
+        "assumedByTableAuthor": false,
+        "canton": "GR",
+        "excludedSituations": [
+          "pregnant",
+          "immunodeficiency"
+        ],
+        "unlessPrescribed": []
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.canton_general_conditions",
+      "type": "pharmacy_permission",
+      "vaccine": "*",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-12-02",
+          "docId": "T01",
+          "page": null,
+          "provenance": {
+            "file": "02_Cantonal_table.xlsx",
+            "page": null,
+            "row": 12,
+            "sheet": "Cantons"
+          },
+          "quote": "Persons from 16 (pharmaSuisse). Cantonal general conditions not checked: assume healthy, non-pregnant persons.",
+          "quoteLang": "en",
+          "section": "General conditions",
+          "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
+          "url": null,
+          "version": "Freeze date 02.12.2026"
+        }
+      ],
+      "id": "PP.JU.GENERAL",
+      "layer": "permission",
+      "notes": "Cantonal text not checked by the table author (same cell text and same reading as PP.VD.GENERAL).",
+      "params": {
+        "assumedByTableAuthor": true,
+        "canton": "JU",
+        "excludedSituations": [
+          "pregnant"
+        ],
+        "unlessPrescribed": []
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.canton_general_conditions",
+      "type": "pharmacy_permission",
+      "vaccine": "*",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-12-02",
+          "docId": "T01",
+          "page": null,
+          "provenance": {
+            "file": "02_Cantonal_table.xlsx",
+            "page": null,
+            "row": 13,
+            "sheet": "Cantons"
+          },
+          "quote": "Persons over 16 without particular vaccination risk; all vaccinations per current Swiss plan (since 01.05.2025).",
+          "quoteLang": "en",
+          "section": "General conditions",
+          "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
+          "url": null,
+          "version": "Freeze date 02.12.2026"
+        }
+      ],
+      "id": "PP.LU.GENERAL",
+      "layer": "permission",
+      "notes": "'healthy' / 'without particular risk' is broader than the two situations encoded here (same reading as PP.NE.GENERAL): to confirm with the mentors.",
+      "params": {
+        "assumedByTableAuthor": false,
+        "canton": "LU",
+        "excludedSituations": [
+          "pregnant",
+          "immunodeficiency"
+        ],
+        "unlessPrescribed": []
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.canton_general_conditions",
+      "type": "pharmacy_permission",
+      "vaccine": "*",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-12-02",
+          "docId": "T01",
+          "page": null,
+          "provenance": {
+            "file": "02_Cantonal_table.xlsx",
+            "page": null,
             "row": 14,
             "sheet": "Cantons"
           },
@@ -28614,6 +29888,332 @@
       "params": {
         "assumedByTableAuthor": false,
         "canton": "NE",
+        "excludedSituations": [
+          "pregnant",
+          "immunodeficiency"
+        ],
+        "unlessPrescribed": []
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.canton_general_conditions",
+      "type": "pharmacy_permission",
+      "vaccine": "*",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-12-02",
+          "docId": "T01",
+          "page": null,
+          "provenance": {
+            "file": "02_Cantonal_table.xlsx",
+            "page": null,
+            "row": 15,
+            "sheet": "Cantons"
+          },
+          "quote": "Persons from 16 (pharmaSuisse). Cantonal general conditions not checked: assume healthy, non-pregnant persons.",
+          "quoteLang": "en",
+          "section": "General conditions",
+          "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
+          "url": null,
+          "version": "Freeze date 02.12.2026"
+        }
+      ],
+      "id": "PP.NW.GENERAL",
+      "layer": "permission",
+      "notes": "Cantonal text not checked by the table author (same cell text and same reading as PP.VD.GENERAL).",
+      "params": {
+        "assumedByTableAuthor": true,
+        "canton": "NW",
+        "excludedSituations": [
+          "pregnant"
+        ],
+        "unlessPrescribed": []
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.canton_general_conditions",
+      "type": "pharmacy_permission",
+      "vaccine": "*",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-12-02",
+          "docId": "T01",
+          "page": null,
+          "provenance": {
+            "file": "02_Cantonal_table.xlsx",
+            "page": null,
+            "row": 16,
+            "sheet": "Cantons"
+          },
+          "quote": "Persons from 16 (pharmaSuisse). Cantonal general conditions not checked: assume healthy, non-pregnant persons.",
+          "quoteLang": "en",
+          "section": "General conditions",
+          "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
+          "url": null,
+          "version": "Freeze date 02.12.2026"
+        }
+      ],
+      "id": "PP.OW.GENERAL",
+      "layer": "permission",
+      "notes": "Cantonal text not checked by the table author (same cell text and same reading as PP.VD.GENERAL).",
+      "params": {
+        "assumedByTableAuthor": true,
+        "canton": "OW",
+        "excludedSituations": [
+          "pregnant"
+        ],
+        "unlessPrescribed": []
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.canton_general_conditions",
+      "type": "pharmacy_permission",
+      "vaccine": "*",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-12-02",
+          "docId": "T01",
+          "page": null,
+          "provenance": {
+            "file": "02_Cantonal_table.xlsx",
+            "page": null,
+            "row": 17,
+            "sheet": "Cantons"
+          },
+          "quote": "Persons who have completed their 16th year. Excluded: contraindication, pregnancy, immunodeficiency, autoimmune disease.",
+          "quoteLang": "en",
+          "section": "General conditions",
+          "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
+          "url": null,
+          "version": "Freeze date 02.12.2026"
+        }
+      ],
+      "id": "PP.SG.GENERAL",
+      "layer": "permission",
+      "notes": "'contraindication' is covered by the SAFETY.* rows.",
+      "params": {
+        "assumedByTableAuthor": false,
+        "canton": "SG",
+        "excludedSituations": [
+          "pregnant",
+          "immunodeficiency",
+          "autoimmune_disease"
+        ],
+        "unlessPrescribed": []
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.canton_general_conditions",
+      "type": "pharmacy_permission",
+      "vaccine": "*",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-12-02",
+          "docId": "T01",
+          "page": null,
+          "provenance": {
+            "file": "02_Cantonal_table.xlsx",
+            "page": null,
+            "row": 18,
+            "sheet": "Cantons"
+          },
+          "quote": "Persons from 16 (pharmaSuisse). Cantonal general conditions not checked: assume healthy, non-pregnant persons.",
+          "quoteLang": "en",
+          "section": "General conditions",
+          "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
+          "url": null,
+          "version": "Freeze date 02.12.2026"
+        }
+      ],
+      "id": "PP.SH.GENERAL",
+      "layer": "permission",
+      "notes": "Cantonal text not checked by the table author (same cell text and same reading as PP.VD.GENERAL).",
+      "params": {
+        "assumedByTableAuthor": true,
+        "canton": "SH",
+        "excludedSituations": [
+          "pregnant"
+        ],
+        "unlessPrescribed": []
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.canton_general_conditions",
+      "type": "pharmacy_permission",
+      "vaccine": "*",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-12-02",
+          "docId": "T01",
+          "page": null,
+          "provenance": {
+            "file": "02_Cantonal_table.xlsx",
+            "page": null,
+            "row": 19,
+            "sheet": "Cantons"
+          },
+          "quote": "Persons who have completed their 16th year, no vaccine-specific health risk (in particular pregnancy).",
+          "quoteLang": "en",
+          "section": "General conditions",
+          "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
+          "url": null,
+          "version": "Freeze date 02.12.2026"
+        }
+      ],
+      "id": "PP.SO.GENERAL",
+      "layer": "permission",
+      "notes": "Pregnancy is written in the cell. 'no vaccine-specific health risk' is broader than the two situations encoded here (same reading as PP.NE.GENERAL): to confirm with the mentors.",
+      "params": {
+        "assumedByTableAuthor": false,
+        "canton": "SO",
+        "excludedSituations": [
+          "pregnant",
+          "immunodeficiency"
+        ],
+        "unlessPrescribed": []
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.canton_general_conditions",
+      "type": "pharmacy_permission",
+      "vaccine": "*",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-12-02",
+          "docId": "T01",
+          "page": null,
+          "provenance": {
+            "file": "02_Cantonal_table.xlsx",
+            "page": null,
+            "row": 20,
+            "sheet": "Cantons"
+          },
+          "quote": "Healthy persons from 16; first and follow-up doses; single or combination vaccines.",
+          "quoteLang": "en",
+          "section": "General conditions",
+          "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
+          "url": null,
+          "version": "Freeze date 02.12.2026"
+        }
+      ],
+      "id": "PP.SZ.GENERAL",
+      "layer": "permission",
+      "notes": "'healthy' / 'without particular risk' is broader than the two situations encoded here (same reading as PP.NE.GENERAL): to confirm with the mentors.",
+      "params": {
+        "assumedByTableAuthor": false,
+        "canton": "SZ",
+        "excludedSituations": [
+          "pregnant",
+          "immunodeficiency"
+        ],
+        "unlessPrescribed": []
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.canton_general_conditions",
+      "type": "pharmacy_permission",
+      "vaccine": "*",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-12-02",
+          "docId": "T01",
+          "page": null,
+          "provenance": {
+            "file": "02_Cantonal_table.xlsx",
+            "page": null,
+            "row": 22,
+            "sheet": "Cantons"
+          },
+          "quote": "Excluded: persons under 16, pregnant women, immunocompromised patients. Vaccine and act paid by patient.",
+          "quoteLang": "en",
+          "section": "General conditions",
+          "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
+          "url": null,
+          "version": "Freeze date 02.12.2026"
+        }
+      ],
+      "id": "PP.TI.GENERAL",
+      "layer": "permission",
+      "notes": null,
+      "params": {
+        "assumedByTableAuthor": false,
+        "canton": "TI",
+        "excludedSituations": [
+          "pregnant",
+          "immunodeficiency"
+        ],
+        "unlessPrescribed": []
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.canton_general_conditions",
+      "type": "pharmacy_permission",
+      "vaccine": "*",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-12-02",
+          "docId": "T01",
+          "page": null,
+          "provenance": {
+            "file": "02_Cantonal_table.xlsx",
+            "page": null,
+            "row": 23,
+            "sheet": "Cantons"
+          },
+          "quote": "Healthy persons from 16; hepatitis follow-ups only if first dose by a doctor.",
+          "quoteLang": "en",
+          "section": "General conditions",
+          "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
+          "url": null,
+          "version": "Freeze date 02.12.2026"
+        }
+      ],
+      "id": "PP.UR.GENERAL",
+      "layer": "permission",
+      "notes": "'healthy' / 'without particular risk' is broader than the two situations encoded here (same reading as PP.NE.GENERAL): to confirm with the mentors.",
+      "params": {
+        "assumedByTableAuthor": false,
+        "canton": "UR",
         "excludedSituations": [
           "pregnant",
           "immunodeficiency"
@@ -28657,6 +30257,88 @@
         "canton": "VD",
         "excludedSituations": [
           "pregnant"
+        ],
+        "unlessPrescribed": []
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.canton_general_conditions",
+      "type": "pharmacy_permission",
+      "vaccine": "*",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-12-02",
+          "docId": "T01",
+          "page": null,
+          "provenance": {
+            "file": "02_Cantonal_table.xlsx",
+            "page": null,
+            "row": 25,
+            "sheet": "Cantons"
+          },
+          "quote": "Persons at least 16 without particular risk of side effects; vaccines in the Swiss vaccination plan.",
+          "quoteLang": "en",
+          "section": "General conditions",
+          "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
+          "url": null,
+          "version": "Freeze date 02.12.2026"
+        }
+      ],
+      "id": "PP.VS.GENERAL",
+      "layer": "permission",
+      "notes": "'healthy' / 'without particular risk' is broader than the two situations encoded here (same reading as PP.NE.GENERAL): to confirm with the mentors.",
+      "params": {
+        "assumedByTableAuthor": false,
+        "canton": "VS",
+        "excludedSituations": [
+          "pregnant",
+          "immunodeficiency"
+        ],
+        "unlessPrescribed": []
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.canton_general_conditions",
+      "type": "pharmacy_permission",
+      "vaccine": "*",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-12-02",
+          "docId": "T01",
+          "page": null,
+          "provenance": {
+            "file": "02_Cantonal_table.xlsx",
+            "page": null,
+            "row": 26,
+            "sheet": "Cantons"
+          },
+          "quote": "Healthy persons from 16; all vaccinations recommended in Swiss plan at time of decision.",
+          "quoteLang": "en",
+          "section": "General conditions",
+          "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
+          "url": null,
+          "version": "Freeze date 02.12.2026"
+        }
+      ],
+      "id": "PP.ZG.GENERAL",
+      "layer": "permission",
+      "notes": "'healthy' / 'without particular risk' is broader than the two situations encoded here (same reading as PP.NE.GENERAL): to confirm with the mentors.",
+      "params": {
+        "assumedByTableAuthor": false,
+        "canton": "ZG",
+        "excludedSituations": [
+          "pregnant",
+          "immunodeficiency"
         ],
         "unlessPrescribed": []
       },
@@ -29086,6 +30768,104 @@
       "templateKey": "rule.dose_series",
       "type": "dose_count",
       "vaccine": "rsv",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 43,
+          "provenance": null,
+          "quote": "Bei einer schweren, akuten Erkrankung ist die Impfung zu verschieben.",
+          "quoteLang": "de",
+          "section": "5 c",
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D06",
+          "page": 43,
+          "provenance": null,
+          "quote": "Il est recommandé de différer les vaccinations en cas de maladie aiguë sévère.",
+          "quoteLang": "fr",
+          "section": "5 c",
+          "title": "Plan de vaccination suisse 2026 (official French version)",
+          "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+          "version": "Février 2026"
+        }
+      ],
+      "id": "SAFETY.ACUTE_SEVERE_ILLNESS",
+      "layer": "safety",
+      "notes": "The source says to postpone. The engine has no 'postpone' permission: the card shows the most restrictive one (doctor) with the postponement sentence.",
+      "params": {
+        "effect": "postpone",
+        "whenAny": [
+          {
+            "fact": "acute_severe_illness",
+            "op": "==",
+            "value": "yes"
+          }
+        ]
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.postpone_acute_severe_illness",
+      "type": "refer_to_doctor",
+      "vaccine": "*",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 43,
+          "provenance": null,
+          "quote": "Kontraindikationen für alle Impfungen: anaphylaktische Reaktion auf eine frühere Impfung oder einen Impfstoffbestandteil.",
+          "quoteLang": "de",
+          "section": "5 c",
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D06",
+          "page": 43,
+          "provenance": null,
+          "quote": "Contre-indication valable pour tous les vaccins : réaction anaphylactique à un vaccin administré précédemment ou à un composant vaccinal.",
+          "quoteLang": "fr",
+          "section": "5 c",
+          "title": "Plan de vaccination suisse 2026 (official French version)",
+          "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+          "version": "Février 2026"
+        }
+      ],
+      "id": "SAFETY.ANAPHYLAXIS_PRIOR_VACCINE",
+      "layer": "safety",
+      "notes": null,
+      "params": {
+        "effect": "contraindicated",
+        "whenAny": [
+          {
+            "fact": "anaphylaxis_prior_vaccine",
+            "op": "==",
+            "value": "yes"
+          }
+        ]
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "doctor.contraindication_anaphylaxis",
+      "type": "refer_to_doctor",
+      "vaccine": "*",
       "validFrom": null,
       "validTo": null
     },
@@ -29545,6 +31325,182 @@
           },
           {
             "fact": "immunodeficiency",
+            "op": "==",
+            "value": "yes"
+          }
+        ]
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "coverage.indication_matched",
+      "type": "insurance_coverage",
+      "vaccine": "zoster",
+      "validFrom": "2027-01-01",
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2027-01-01",
+          "docId": "D02",
+          "page": 19,
+          "provenance": null,
+          "quote": "Personen ab 18 Jahren, die derzeit an einer schweren Immunschwäche leiden oder die aktuell bzw. in absehbarer Zeit eine stark immunsuppressive Behandlung erhalten.",
+          "quoteLang": "de",
+          "section": "4.17",
+          "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+          "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+        },
+        {
+          "date": "2027-01-01",
+          "docId": "D02",
+          "page": 19,
+          "provenance": null,
+          "quote": "2 Dosen idealerweise innerhalb 6 Monate",
+          "quoteLang": "de",
+          "section": "4.17",
+          "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+          "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+        }
+      ],
+      "id": "ZOS.OKP.RISK_IMMUNOSUPPRESSIVE_THERAPY_18",
+      "layer": "coverage",
+      "notes": "Written for a strongly immunosuppressive treatment; the flag does not grade the treatment, as in ZOS.REC.RISK_IMMUNODEFICIENCY. The 'severe immunodeficiency' half of the passage is not encoded for ages 18 to 49 (no flag for 'severe'). Medical order: MO.IMMUNODEFICIENCY.",
+      "params": {
+        "limitations": [
+          {
+            "date": "2027-01-01",
+            "docId": "D02",
+            "page": 19,
+            "provenance": null,
+            "quote": "Kostenübernahme nur bei Verwendung des adjuvantierten Subunit-Impfstoffs",
+            "quoteLang": "de",
+            "section": "4.17",
+            "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+            "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+            "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+          },
+          {
+            "date": "2027-01-01",
+            "docId": "D02",
+            "page": 19,
+            "provenance": null,
+            "quote": "Allfällige Limitierungen in der Spezialitätenliste beachten.",
+            "quoteLang": "de",
+            "section": "4.17",
+            "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+            "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+            "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+          }
+        ],
+        "schedule": "2 Dosen idealerweise innerhalb 6 Monate",
+        "setting": "pharmacy_without_order",
+        "slCheckRequired": true,
+        "whenAll": [
+          {
+            "fact": "ageYears",
+            "op": ">=",
+            "value": 18
+          },
+          {
+            "fact": "immunosuppressive_therapy",
+            "op": "==",
+            "value": "yes"
+          }
+        ]
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "coverage.indication_matched",
+      "type": "insurance_coverage",
+      "vaccine": "zoster",
+      "validFrom": "2027-01-01",
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
+          "date": "2027-01-01",
+          "docId": "D02",
+          "page": 19,
+          "provenance": null,
+          "quote": "Personen ab 50 Jahren mit einer aktuellen oder zukünftigen (insbesondere zellulären) Immunschwäche",
+          "quoteLang": "de",
+          "section": "4.17",
+          "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+          "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+        },
+        {
+          "date": "2027-01-01",
+          "docId": "D02",
+          "page": 19,
+          "provenance": null,
+          "quote": "Personen unter Biologika, Azathioprin, niedrig dosiertem Methotrexat oder niedrig dosierter Kortikosteroid-Erhaltungstherapie",
+          "quoteLang": "de",
+          "section": "4.17",
+          "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+          "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+        },
+        {
+          "date": "2027-01-01",
+          "docId": "D02",
+          "page": 19,
+          "provenance": null,
+          "quote": "2 Dosen im Abstand von 2 Monaten",
+          "quoteLang": "de",
+          "section": "4.17",
+          "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+          "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+        }
+      ],
+      "id": "ZOS.OKP.RISK_IMMUNOSUPPRESSIVE_THERAPY_50",
+      "layer": "coverage",
+      "notes": "An immunosuppressive treatment needs a medical order (D03 p3, row MO.IMMUNODEFICIENCY): the card shows \"covered with a medical order\".",
+      "params": {
+        "limitations": [
+          {
+            "date": "2027-01-01",
+            "docId": "D02",
+            "page": 19,
+            "provenance": null,
+            "quote": "Kostenübernahme nur bei Verwendung des adjuvantierten Subunit-Impfstoffs",
+            "quoteLang": "de",
+            "section": "4.17",
+            "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+            "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+            "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+          },
+          {
+            "date": "2027-01-01",
+            "docId": "D02",
+            "page": 19,
+            "provenance": null,
+            "quote": "Allfällige Limitierungen in der Spezialitätenliste beachten.",
+            "quoteLang": "de",
+            "section": "4.17",
+            "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+            "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+            "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+          }
+        ],
+        "schedule": "2 Dosen im Abstand von 2 Monaten",
+        "setting": "pharmacy_without_order",
+        "slCheckRequired": true,
+        "whenAll": [
+          {
+            "fact": "ageYears",
+            "op": ">=",
+            "value": 50
+          },
+          {
+            "fact": "immunosuppressive_therapy",
             "op": "==",
             "value": "yes"
           }

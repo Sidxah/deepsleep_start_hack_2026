@@ -998,6 +998,19 @@ export const sentences = {
       `${capitalizeFirst(cantonLabel(p.canton, "fr"))} : ${situationName(p.situation, "fr")}, en pharmacie seulement sur prescription médicale.`,
     en: (p) => `${capitalizeFirst(cantonLabel(p.canton, "en"))}: ${situationNameEn(p.situation)}, in pharmacies only on a medical prescription.`,
   }),
+  "doctor.contraindication_anaphylaxis": s({
+    de: () =>
+      "Anaphylaktische Reaktion auf eine frühere Impfung oder einen Impfstoffbestandteil: Kontraindikation für alle Impfungen. Keine Impfung in der Apotheke, Ärztin oder Arzt nötig.",
+    fr: () =>
+      "Réaction anaphylactique à un vaccin administré précédemment ou à un composant vaccinal : contre-indication valable pour tous les vaccins. Pas de vaccination en pharmacie, médecin nécessaire.",
+    en: () =>
+      "Anaphylactic reaction to a previous vaccination or to a vaccine component: contraindication for all vaccinations. No vaccination in the pharmacy, a doctor is needed.",
+  }),
+  "doctor.postpone_acute_severe_illness": s({
+    de: () => "Schwere akute Erkrankung: Die Impfung ist zu verschieben. Heute keine Impfung in der Apotheke.",
+    fr: () => "Maladie aiguë sévère : il est recommandé de différer la vaccination. Pas de vaccination en pharmacie aujourd'hui.",
+    en: () => "Severe acute illness: the vaccination is to be postponed. No vaccination in the pharmacy today.",
+  }),
   "doctor.follow_up_only_unresolved": s<{ canton: string }>({
     de: (p) =>
       `${capitalizeFirst(cantonLabel(p.canton, "de"))}: in der Apotheke nur Folgeimpfungen. Die Quellen klären nicht, ob diese Dosis als Folgeimpfung gilt: restriktivste Antwort, Ärztin oder Arzt.`,
@@ -1284,6 +1297,14 @@ export const sentences = {
     fr: (p) =>
       `Les règles de l'assurance de base pour la vaccination en pharmacie s'appliquent dès le ${formatDate(p.date)}. La prise en charge est calculée pour cette date.`,
     en: (p) => `The statutory health insurance rules for vaccinations in pharmacies apply from ${formatDate(p.date)}. Coverage is calculated for this date.`,
+  }),
+  "warning.check_contraindications": s<{ title: string; page: number }>({
+    de: (p) =>
+      `Vor jeder Impfung prüfen: anaphylaktische Reaktion auf eine frühere Impfung oder einen Impfstoffbestandteil (Kontraindikation); schwere akute Erkrankung (Impfung verschieben). Quelle: ${p.title}, Seite ${p.page}.`,
+    fr: (p) =>
+      `À vérifier avant chaque vaccination : réaction anaphylactique à un vaccin précédent ou à un composant vaccinal (contre-indication) ; maladie aiguë sévère (différer la vaccination). Source : ${p.title}, page ${p.page}.`,
+    en: (p) =>
+      `Check before every vaccination: anaphylactic reaction to a previous vaccination or to a vaccine component (contraindication); severe acute illness (postpone the vaccination). Source: ${p.title}, page ${p.page}.`,
   }),
 
   // ── Booklet review issues ──

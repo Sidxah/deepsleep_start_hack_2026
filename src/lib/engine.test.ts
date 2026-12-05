@@ -122,7 +122,10 @@ describe("facade: hybrid consultation", () => {
     expect(result.verdicts.find((item) => item.vaccine === "dtp_booster")?.status).toBe("information_missing");
     expect(result.verdicts.find((item) => item.vaccine === "influenza")?.ruleIdsFired).toContain("FLU.REC.AGE65");
     expect(result.verdicts.find((item) => item.vaccine === "pneumococcal")?.permission).toBe("doctor_needed");
-    expect(result.generalWarnings).toEqual([{ key: "warning.okp_pharmacy_rules_from", params: { date: "2027-01-01" } }]);
+    expect(result.generalWarnings).toEqual([
+      { key: "warning.okp_pharmacy_rules_from", params: { date: "2027-01-01" } },
+      { key: "warning.check_contraindications", params: { title: "Schweizerischer Impfplan 2026", page: 43 } },
+    ]);
     expect(result.coverageEvaluationDate).toBe("2027-01-01");
   });
 

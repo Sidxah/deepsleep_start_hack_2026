@@ -44,7 +44,7 @@ const base = {
   "booklet.read": { de: "Ausweis lesen", fr: "Lire le carnet" },
   "booklet.demo": { de: "Demo-Ausweise", fr: "Carnets de démo" },
   "booklet.demoCard": { de: "Demo-Ausweis {id} · {canton} · {n} Einträge", fr: "Carnet de démo {id} · {canton} · {n} entrées" },
-  "booklet.privacy": { de: "Nur fiktive Demo-Ausweise. Das Bild wird nur zum Lesen der Einträge verwendet und von dieser App nicht gespeichert. Namen und Adressen werden nicht gelesen.", fr: "Uniquement des carnets fictifs de démo. L'image sert seulement à lire les entrées et n'est pas enregistrée par cette app. Les noms et adresses ne sont pas lus." },
+  "booklet.privacy": { de: "Nur fiktive Demo-Ausweise. Das Bild wird nur zum Abschreiben an das Lesemodell (Nebius) gesendet und von dieser App nicht gespeichert. Name und Adresse werden abgeschrieben, um die Prüfung vorzufüllen: nur im Arbeitsspeicher, nie gespeichert oder protokolliert.", fr: "Uniquement des carnets fictifs de démo. L'image est envoyée au modèle de lecture (Nebius) seulement pour la transcrire, et n'est pas enregistrée par cette app. Le nom et l'adresse sont transcrits pour préremplir la vérification : en mémoire seulement, jamais enregistrés ni journalisés." },
   "booklet.reading": { de: "Ausweis wird gelesen…", fr: "Lecture du carnet…" },
   "booklet.failed": { de: "Lesen hat zu lange gedauert oder ist fehlgeschlagen.", fr: "La lecture a pris trop de temps ou a échoué." },
   "booklet.useDemo": { de: "Demo-Ausweis verwenden", fr: "Utiliser un carnet de démo" },

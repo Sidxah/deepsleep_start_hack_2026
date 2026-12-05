@@ -55,13 +55,15 @@ def test_contains_needs_a_contiguous_passage():
 # ───────────────────────────── extraction ─────────────────────────────
 
 
-def test_five_documents_with_expected_page_counts(text_index):
+def test_documents_with_expected_page_counts(text_index):
     assert {doc: entry["pages"] for doc, entry in text_index.items()} == {
         "D01": 50,
         "D02": 21,
         "D03": 7,
         "D04": 1,
         "D05": 12,
+        "D06": 50,
+        "D07": 50,
     }
 
 

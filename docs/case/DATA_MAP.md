@@ -15,8 +15,10 @@
 | `01_…/BAG_Kommentar_KLV_Aenderungen_2026-07-01_2027-01-01.pdf` | D03 | « Amendment of 09.06.2026, published 24.06.2026 » (AS 2026 336), 7 p. | réforme 16+, franchise, 7 cas d'ordonnance | `medical_order_required` |
 | `01_…/pharmaSuisse_Erlaubte_Impfungen_Apotheke_Kantone_2026-11-11.pdf` | D04 | « Stand 11.11.2026 », 1 p. | tableau couleur canton × vaccin (`*` = Folgeimpfungen) | 2e source cantonale, conflits |
 | `01_…/BAG_Bulletin_2026_RSV_Impfempfehlung.pdf` | D05 | « Published 29.09.2026 », impression web 12 p. | RSV adultes (paliers), grossesse, remboursement | règles RSV |
+| `01_…/BAG_Plan_de_vaccination_2026_FR.pdf` | D06 | « Février 2026 », 50 p. (ajouté le 05.12) | traduction officielle française de D01 ; l'allemand reste la référence | termes et citations FR |
+| `01_…/BAG_Calendario_vaccinale_svizzero_2026_IT.pdf` | D07 | « Febbraio 2026 », 50 p. (ajouté le 05.12) | traduction officielle italienne de D01 | termes IT (bonus) |
 | `02_Cantonal_table.xlsx` | T01 | « Freeze date 02.12.2026 » | 26 cantons × 8 vaccins, conditions, sources | `cantonPermissions`, `cantons`, `nationalRules`, conflits |
-| `03_Vaccination_booklets/*.jpg` | B1.1–B5.2 | référence 05.12.2026, récupérés 03.12.2026 | 5 carnets fictifs, **12 photos** | Part B, eval |
+| `03_Vaccination_booklets/*.jpg` | B1.1–B11.3, R1.1–R2.2 | référence 05.12.2026 ; B7–B11, R1, R2 ajoutés le 05.12 | 10 carnets fictifs + 2 vraies cartes anonymisées (R1, R2), **28 photos** ; 2 formats (carnet, carte officielle) | Part B, eval |
 | `04_Sources_metadata.xlsx` | — | « Retrieved on » 02.12.2026 | une ligne par fichier/lien | `sources` |
 | `05_GSK_PRESENTATION.pptx` | — | slides datées « 03 December 2026 », 15 slides (15 = contacts) | critères (13), garde-fous (11), exemples (10), finale (14) | CASE.md, pitch |
 | Liens L01–L04 | L01–L04 | « Live » | Infovac, Swissmedicinfo, page BAG Impfplan, page BAG Prophylaktische Impfungen | « où vérifier » |

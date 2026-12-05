@@ -252,6 +252,18 @@
 - **Watch out**: guardrail 6 (slide 11): the photo already goes to a cloud vision model (mentor question 3, still open); transcribing the name adds identifying text to the model's answer. Mitigation: memory only, no logs, no cache, fictional booklets only. If the mentors answer "no", revert to option 1 (set both fields to null in the prompt and the schema).
 - **Code**: `src/lib/contracts.ts` (`BookletFieldWarning`, `BookletReading.header`, `BookletLine.fieldWarnings`, `InterpretedBookletEntry.warnings`), `src/mocks/booklets.ts` (name/address null; warnings on the flagged lines B1-08, B1-12, B2-01, B2-06), `src/components/booklet/review.ts` (bulk confirm) · **Partner quote**: —
 
+### D22 — Data pack update of 05.12 taken into the pipeline (Sat 14:31, WilenYaici, #63)
+- **Numbering**: D21 is taken by the Nebius wrapper (PR #62, not merged yet), so D22.
+- **Question**: GSK updated the pack (Drive, 05.12 13:44): 7 booklets (B7-B11 fictional, R1 and R2 real anonymised cards), the plan in French (D06) and Italian (D07), a new README and a new `04_Sources_metadata.xlsx`. The new metadata stopped pipeline 1: how do we take it in without changing any rule?
+- **Alternatives**: keep the old metadata file (the pack in the repo would no longer match GSK's); take the new pack and fix the three parsing gaps (chosen).
+- **Decision**:
+  - `excel.py`: booklet rows matched by `[BR]n.n` (B10.x, B11.x, R1.x and R2.x were read as sources); month names in German, French and Italian for the "Date / version" column ("Février 2026", "Febbraio 2026").
+  - `DocId` gains `D06` and `D07` (contracts.ts, schema.ts, constants.py, kept in sync by `test_models.py`). They are sources only: no rule cites them yet.
+  - The pack files are committed in the private repo only, like the rest of the pack.
+- **Measured**: with the new metadata and the old code, 10 pytest failed and 60 errors; with the old metadata, 129 passed. After the fix: 130 pytest passed (129 + 1 month-name test), `kb:validate` OK (32 sources, 234 citations), `kb:check` OK, `bun run test` 191/191, `tsc` clean, build OK. `knowledge.json` diff against `main`: `sources` 30 → 32 and `sourcesSha256` only; rules, permissions and conflicts unchanged.
+- **Watch out**: the README now says R1 and R2 contain childhood vaccinations that must be read but not counted for adult recommendations (T07). French answers can now cite D06, the official French text (D4 "Watch out"), once a rule row carries it (Rayane's lane).
+- **Code**: `pipeline/navkb/excel.py`, `pipeline/navkb/constants.py`, `src/lib/contracts.ts`, `src/knowledge/schema.ts`, `src/knowledge/knowledge.json`
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |

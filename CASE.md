@@ -33,10 +33,10 @@ Slide 13: "Accuracy and safety carry 70% of the score".
 - Final: live demo of the full flow; live jury test (same unseen cases: 2-3 questions + 1 booklet, then one fact changed or switch to French); pitch (slide 14).
 
 ## Data / API provided
-- `01_Official_documents/`: D01 (Stand Februar 2026), D02 (version 01.01.2027), D03 (AS 2026 336, 24.06.2026), D04 (Stand 11.11.2026), D05 (29.09.2026). All PDFs are text (no OCR), DE.
+- `01_Official_documents/`: D01 (Stand Februar 2026), D02 (version 01.01.2027), D03 (AS 2026 336, 24.06.2026), D04 (Stand 11.11.2026), D05 (29.09.2026); since 05.12: D06 (plan in French) and D07 (plan in Italian), official BAG translations of D01, German stays the reference. All PDFs are text (no OCR).
 - `02_Cantonal_table.xlsx`: Rules = 208 rows (26 cantons x 8 vaccines); labels "Allowed" (171) / "Not in cantonal list" (32) / "Follow-up doses only" (5) = README codes Y/N/F; Cantons, National_2027, Overview (formulas).
-- `03_Vaccination_booklets/`: 5 fictional booklets, 12 photos, 68 entries: B1 ZH, B2 NE (FR), B3 BE, B4 VS, B5 VD (FR).
-- `04_Sources_metadata.xlsx`: D01-D05, T01, B1.1-B5.2, L01-L04 with version/date/URL. No API. Unseen jury cases and booklet at the final.
+- `03_Vaccination_booklets/`: since 05.12, 12 booklets, 28 photos: 10 fictional (B1 ZH, B2 NE (FR), B3 BE, B4 VS, B5 VD (FR), B7 TI (IT), B8 GE (FR), B9 LU, B10 SG, B11 BS) and 2 real anonymised cards (R1 BE, R2 ZH) whose childhood entries must be read but not counted for adult recommendations (README). Two layouts: booklet and official card (B8, B10, R1, R2: one page per photo). B1-B5 hold 68 entries.
+- `04_Sources_metadata.xlsx`: D01-D07, T01, B1.1-B11.3, R1.1-R2.2, L01-L04 with version/date/URL. No API. Unseen jury cases and booklet at the final.
 
 ## Screens (one flow; routes in `src/routes/`)
 Home `/` -> [Scan booklet] Booklet review `/booklet` | [New consultation] Consultation `/consultation` | [Ask a question] bar -> Result `/result`

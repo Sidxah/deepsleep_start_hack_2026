@@ -139,6 +139,8 @@ export type DocId =
   | "D03"
   | "D04"
   | "D05"
+  | "D06" // French version of D01 (official BAG translation)
+  | "D07" // Italian version of D01 (official BAG translation)
   | "T01"
   | "L01"
   | "L02"

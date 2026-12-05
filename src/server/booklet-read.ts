@@ -326,19 +326,22 @@ export async function readBookletImage(
 ): Promise<ReadResult> {
   const imageIndex = options.imageIndex ?? 0;
   const todayYear = options.todayYear ?? new Date().getFullYear();
+  // One deadline per photo, one model or two: the screen's wait is computed from it (src/lib/booklet-client.ts).
+  // shortcut: a late call is not aborted (callNebiusJson takes no signal); its answer is just ignored
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<null>((resolve) => (timer = setTimeout(() => resolve(null), options.deadlineMs ?? 20_000)));
+  const failed = (name: string): BookletReading =>
+    fallbackReading(name, { provider: "nebius", model: null, latencyMs: null, retries: 0, fallbackUsed: true, error: "timeout" });
   if (!options.check) {
-    const only = await readOnce(image, options, imageIndex);
+    const only = await Promise.race([readOnce(image, options, imageIndex), deadline]);
+    clearTimeout(timer);
+    if (!only) return { reading: failed(image.name), usage: null, checkUsage: null, calls: ["late"] };
     return { reading: withDateChecks(only.reading, todayYear), usage: only.usage, checkUsage: null, calls: [callOf(only.reading)] };
   }
   const firstCall = readOnce(image, options, imageIndex);
   const secondCall = readOnce(image, options.check, imageIndex);
-  // shortcut: a late primary is not aborted (callNebiusJson takes no signal); its answer is just ignored
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const deadline = new Promise<null>((resolve) => (timer = setTimeout(() => resolve(null), options.deadlineMs ?? 20_000)));
   const [first, second] = await Promise.all([Promise.race([firstCall, deadline]), Promise.race([secondCall, deadline])]);
   clearTimeout(timer);
-  const failed = (name: string): BookletReading =>
-    fallbackReading(name, { provider: "nebius", model: null, latencyMs: null, retries: 0, fallbackUsed: true, error: "timeout" });
   const merged = mergeReadings(first?.reading ?? failed(image.name), second?.reading ?? failed(image.name));
   return {
     reading: withDateChecks(merged, todayYear),

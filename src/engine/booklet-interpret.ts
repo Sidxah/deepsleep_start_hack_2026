@@ -141,18 +141,18 @@ export function interpretLine(line: BookletLine, todayYear: number): Interpreted
   const text = productText(line);
   const sectionVaccine = SECTION_VACCINE[line.sectionType] ?? null;
   const fromProduct = vaccineFromProduct(text);
-  const vaccine = fromProduct ?? sectionVaccine;
+  // A product named only by a brand ("Spikevax" in the flu section) is not recognised without kb.brandMappings (#52).
+  // It gets no vaccine at all (not the section's): Confirm cannot validate a guess, the pharmacist corrects it (D27).
+  const named = [line.productRaw, line.label?.brandRaw, line.label?.descriptorRaw].filter(Boolean).join(" ").trim();
+  const unknownProduct = fromProduct === null && named !== "";
+  const vaccine = unknownProduct ? null : (fromProduct ?? sectionVaccine);
   const warnings: BookletFieldWarning[] = [...line.fieldWarnings];
 
   if (fromProduct && sectionVaccine && fromProduct !== sectionVaccine) {
     warnings.push({ field: "section", reason: "misplaced_section" });
   }
   if (vaccine === null && line.sectionType === "unknown") warnings.push({ field: "section", reason: "unknown_section" });
-  // A product named only by a brand ("Spikevax" in the flu section) is not recognised without kb.brandMappings (#52):
-  // the section would decide silently, so the pharmacist confirms it. Blocking, unlike #7 amendment (d): the screen
-  // shows no non-blocking warning yet, so a non-blocking one would stay silent.
-  const named = [line.productRaw, line.label?.brandRaw, line.label?.descriptorRaw].filter(Boolean).join(" ").trim();
-  if (fromProduct === null && named !== "") warnings.push({ field: "product", reason: "unknown_brand" });
+  if (unknownProduct) warnings.push({ field: "product", reason: "unknown_brand" });
 
   const copied = line.flags.includes("copied_entry") || line.flags.includes("no_stamp") || COPIED.test(line.doseNoteRaw ?? "");
   if (copied) warnings.push({ field: "section", reason: "copied_or_no_stamp" });

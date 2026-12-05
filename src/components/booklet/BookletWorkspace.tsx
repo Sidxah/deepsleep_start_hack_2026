@@ -8,7 +8,7 @@ import { useAppState } from "@/components/app/AppState";
 import { useT, type UiKey } from "@/i18n/ui";
 import { formatDateCH } from "@/i18n/display";
 import { CANTON_CODES, type BookletReview, type InterpretedBookletEntry } from "@/lib/contracts";
-import { getDemoBooklets, readBooklet, evaluateBooklet, newPatientInput } from "@/lib/engine";
+import { bookletReadBudgetMs, getDemoBooklets, readBooklet, evaluateBooklet, newPatientInput } from "@/lib/engine";
 import { EntryRow } from "./EntryRow";
 import { confirmHighConfidence, isOther, orderedEntries, pendingEntries, updateEntry } from "./review";
 
@@ -43,7 +43,7 @@ export function BookletWorkspace({ operations = bookletOperations }: { operation
     const id = ++request.current;
     setStep("reading");
     if (timeout.current !== null) clearTimeout(timeout.current);
-    timeout.current = setTimeout(() => { if (request.current === id) { request.current += 1; setStep("failed"); } }, 30_000); // server deadline 20 s + upload (D6)
+    timeout.current = setTimeout(() => { if (request.current === id) { request.current += 1; setStep("failed"); } }, bookletReadBudgetMs(files.length));
     try {
       const next = await operations.readBooklet(files);
       if (request.current !== id) return;

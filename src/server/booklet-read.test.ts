@@ -212,6 +212,15 @@ describe("deadline of the double read", () => {
   });
 });
 
+describe("deadline with one model", () => {
+  it("returns a timeout reading at the deadline instead of waiting for a retry", async () => {
+    fetchMock.mockImplementation(() => new Promise(() => undefined)); // never answers
+    const { reading, calls } = await readBookletImage(image, { deadlineMs: 50 });
+    expect(reading).toMatchObject({ status: "timeout", lines: [] });
+    expect(calls).toEqual(["late"]);
+  });
+});
+
 describe("poor photo", () => {
   it("flags every date of a photo the model calls poor (rotated, blurred, too small)", async () => {
     fetchMock.mockResolvedValueOnce(answer(page({ photoQuality: "poor" })));

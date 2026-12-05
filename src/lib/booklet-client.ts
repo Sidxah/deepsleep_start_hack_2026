@@ -9,7 +9,14 @@ import { interpretReading, mergeReadings, unavailableReading } from "@/engine/bo
 
 export const BOOKLET_ROUTE = "/api/booklet";
 const PARALLEL_PAGES = 4;
-const TIMEOUT_MS = 60_000;
+/** The server answers each photo within its 20 s deadline (src/server/booklet-read.ts); 5 s more for the upload. */
+const PHOTO_MS = 25_000;
+const TIMEOUT_MS = PHOTO_MS;
+
+/** How long the screen may wait for a whole booklet: photos go in batches of PARALLEL_PAGES, plus a margin. */
+export function bookletReadBudgetMs(photoCount: number): number {
+  return Math.ceil(Math.max(photoCount, 1) / PARALLEL_PAGES) * PHOTO_MS + 5_000;
+}
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 

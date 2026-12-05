@@ -42,6 +42,7 @@ describe("products the code cannot recognise", () => {
     const entry = interpretLine(line({ productRaw: "Spikevax LP.8.1" }), 2026);
     expect(entry.warnings).toContainEqual({ field: "product", reason: "unknown_brand" });
     expect(entry.needsPharmacistConfirmation).toBe(true);
+    expect(entry).toMatchObject({ vaccine: null, antigens: [] }); // Confirm alone records no flu dose
   });
 
   it("a product that names its disease is recognised, with no extra warning", () => {

@@ -160,6 +160,32 @@
 - **Measured**: 73/73 tests passed (17 result-specific tests). All seven content URLs returned HTTP 200 with distinct page titles. Focused UI tests cover the exact age-67 NE question, ZH sheet reevaluation with changed feedback, checkbox selection, source passage integrity across DE/FR, popover Escape dismissal, language-aware browser titles, refusal and private navigation.
 - **Watch out**: these are mock-backed results, not clinically validated answers. Live tablet layout, screenshots and console checks remain blocked because the sandbox’s preset Chromium executable is missing; no substitute browser was installed.
 
+### D14 — Pipeline 1, deterministic part: table and seeds to `knowledge.json` without a model (Sat 03:41, tech lead, lane kb)
+- **Question**: how much of the knowledge base can be built and checked with no model at all, and how do we know the extraction itself is right?
+- **Alternatives**: let subagents read the cantonal Excel and the PDFs (rejected: nothing to prove a cell was copied right); parse everything with plain Python and check it three times (chosen): a validator with an exit code, pytest, and a sample check done by another reader.
+- **Decision**:
+  - `pipeline/navkb/` (Python, offline, no external API, data pack read-only): PDF text page by page (PDF index base 1, two-column order, rotated margin text and footers written after the body), the cantonal table from sheet Rules only (the Overview sheet is formulas and is used as a control), conflict detection, validator, deterministic build (sorted keys, no timestamp), then the zod gate `kb:check`.
+  - A PDF quote is accepted only as a contiguous passage of the cited page after normalisation (NFKC, soft hyphen, line-break hyphenation, typographic quotes, spaces; no case or dash folding). A table quote must equal the cell.
+  - `rules` is empty until B2. This build holds only what needs no interpretation: permissions, cantons, national rules, sources, conflicts.
+  - The 12 booklet rows of the metadata sheet are read but kept out of `sources` (their file names carry the fictional patient names; `DocId` has no booklet id).
+  - `sourceIds` of a permission row lists D04 whenever pharmaSuisse is part of the evidence in column J.
+  - Two answer-template keys are used by `whereToCheck` and must be added by the back lane in `src/i18n/answers.ts`: `check.cantonal_authority {canton}` and `check.official_document {title, url}`.
+- **Measured** (`bun run kb:build`, `bun run kb:test`, `pipeline/tools/verify_sample.py --seed 917050`):
+  - 208 cantonal permissions (Allowed 171, Not in cantonal list 32, Follow-up doses only 5; pharmaSuisse column 173 / 30 / 5), 26 cantons, 8 national rules, 30 sources (10 from the metadata sheet, 20 cantonal texts).
+  - 108 conflicts: 104 detected in the table with no model (status 2, minimum age 1, inferred 3, follow-up only 5, component 2, age per product 1, pharmaSuisse only 58, older cantonal text 14, source and status disagree 10, pre-reform canton 2, assumed conditions 6) and 4 written by hand with both passages (RSV adult age bands, tetanus after injury, COVID-19 preferred period, RSV allowed but not reimbursed).
+  - 152 citations checked, 0 issue. 117 pytest tests pass. Rebuild gives the same 507,843 bytes.
+  - Printed page number = PDF index on 49/50 pages of D01, 21/21 of D02, 6/7 of D03 (the other pages print no number).
+  - Sample check by another reader: 15 permissions drawn at random, re-read from the xlsx as zip + XML (no openpyxl, no pipeline code): 239/239 fields identical. 10 extracted pages drawn at random and compared with the PDF page: no missing text, no altered number, 2 reading-order defects found and fixed (footer written between the two columns on even pages of D01; three-column table row read middle, left, right). The fix changed the line order on 34 of 91 pages and the set of lines on 0; the 35 quotes of the mocks are still found.
+  - Negative test on the real seed file: one age altered in a quote → `kb:validate` and `kb:build` exit 1 with the seed id, `knowledge.json` not rewritten.
+- **Watch out**:
+  - In tables the extracted cells are complete but keep no link to their row and column (D01 Table 5 p34, Table 10 p42). The verbatim check cannot prove which row a value belongs to: every rule read from a table needs a human look at the PDF page in B2.
+  - A truncated quote is still verbatim: the validator cannot see a missing condition. The number check accepts digits only (a number written in words is not checked).
+  - Conflicts left "open" until the mentors answer: RSV adult age bands (question 7), follow-up doses only (question 5), pre-reform cantonal texts GE and TI (question 1).
+  - `knowledge.json` weighs 508 KB before any rule: watch the bundle size when the engine imports it.
+  - The French summary of the change-log entry was not reviewed by a French-speaking pharmacist.
+- **Analogy**: the price list is typed from the official tariff by a clerk who cannot improvise; a second clerk re-reads random lines against the original before the shop opens.
+- **Code**: `pipeline/navkb/` (`extract_pdf.py`, `excel.py`, `conflicts.py`, `validate.py`, `build.py`), `pipeline/seeds/conflicts.json`, `pipeline/tools/verify_sample.py`, `pipeline/kb_check.ts`, `src/knowledge/knowledge.json` · **Partner quote**: —
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |
@@ -173,6 +199,7 @@
 
 ## 4. Surprises (= "the result that surprised us")
 
+- 114 green tests did not see it: reading 10 random extracted pages against the PDF found two reading-order defects in the text extraction (D14). Fixed before any rule was extracted.
 -
 
 ## 5. Real vs simulated in the demo

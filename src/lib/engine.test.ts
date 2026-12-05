@@ -9,6 +9,7 @@ import { knowledgeBaseSchema } from "@/knowledge/schema";
 import type { AgeRangeRule, InsuranceCoverageRule, KnowledgeBase, PatientInput, Rule, VaccineId } from "@/lib/contracts";
 import { mockBackend } from "@/mocks";
 import {
+  isUnreviewedVersion,
   createRealBackend,
   evaluateBooklet,
   evaluateConsultation,
@@ -238,5 +239,17 @@ describe("per-vaccine real/mock split (T12)", () => {
     const result = await fresh.evaluateConsultationWhenReady(input);
     expect(result.verdicts).toHaveLength(8);
     expect(fresh.isKnowledgeLoaded()).toBe(true);
+  });
+});
+
+describe("isUnreviewedVersion (T32)", () => {
+  it("is true for a version applied in auto mode, also when the facade adds a suffix after it", () => {
+    expect(isUnreviewedVersion("2026-12-05.2+auto")).toBe(true);
+    expect(isUnreviewedVersion("2026-12-05.2+auto+partial-mock")).toBe(true);
+  });
+  it("is false for a version a human approved", () => {
+    expect(isUnreviewedVersion("2026-12-05.2")).toBe(false);
+    expect(isUnreviewedVersion("2026-12-05.1+partial-mock")).toBe(false);
+    expect(isUnreviewedVersion("0.1.0-mock")).toBe(false);
   });
 });

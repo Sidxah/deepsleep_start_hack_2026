@@ -65,6 +65,15 @@ export interface EngineBackend {
 // ───────────────────────────── Backends ─────────────────────────────
 
 /**
+ * True when the knowledge base was applied by the update agent in auto mode (T32): its version holds a
+ * "+auto" segment (the facade may append "+partial-mock" after it). The UI shows an "unreviewed version"
+ * banner for it.
+ */
+export function isUnreviewedVersion(knowledgeVersion: string): boolean {
+  return knowledgeVersion.split("+").includes("auto");
+}
+
+/**
  * Vaccines the real engine answers: those with at least one rule row of the "recommendation" layer
  * for that vaccine (rows written for "*" do not count). The others keep the mock cards (MOCK badge).
  */

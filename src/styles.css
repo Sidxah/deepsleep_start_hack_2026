@@ -1,103 +1,15 @@
-/* All screens share the pharmacy counter design. Fonts are served locally. */
+/* All screens share the V3 counter design (docs/design/v3). No font file is loaded: system sans for text,
+   a serif stack for headings; the named families render only where they are installed. */
 @import "tailwindcss" source(none);
 @import "tw-animate-css";
 @source "../src";
 @custom-variant dark (&:is(.dark *));
 
-@font-face {
-  font-family: "IBM Plex Sans";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/ibm-plex-sans-latin-ext-400-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "IBM Plex Sans";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
-}
-
-@font-face {
-  font-family: "IBM Plex Sans";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/fonts/ibm-plex-sans-latin-ext-500-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "IBM Plex Sans";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
-}
-
-@font-face {
-  font-family: "IBM Plex Sans";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("/fonts/ibm-plex-sans-latin-ext-600-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "IBM Plex Sans";
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url("/fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
-}
-
-@font-face {
-  font-family: "IBM Plex Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/ibm-plex-mono-latin-ext-400-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "IBM Plex Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
-}
-
-@font-face {
-  font-family: "IBM Plex Mono";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/fonts/ibm-plex-mono-latin-ext-500-normal.woff2") format("woff2");
-  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
-}
-
-@font-face {
-  font-family: "IBM Plex Mono";
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url("/fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
-}
-
 @theme inline {
-  --font-sans: "IBM Plex Sans", sans-serif;
-  --font-mono: "IBM Plex Mono", monospace;
-  --text-base: 18px;
+  --font-sans: "Anthropic Sans", system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-heading: "Anthropic Serif", Georgia, "Times New Roman", Times, serif;
+  --font-mono: "Anthropic Sans", system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --text-base: 16px;
   --text-sm: 13px;
   --text-xs: 12px;
   --shadow-sm: none;
@@ -158,63 +70,69 @@
   --color-perm-order: var(--perm-order);
   --color-conflict: var(--conflict);
   --color-doctor: var(--doctor);
+  --color-faint: var(--faint);
+  --color-hair: var(--hair);
+  --color-soft: var(--soft);
 }
 
 :root, .dark {
   color-scheme: light;
-  --radius: 4px;
-  --control-size: 48px;
+  --radius: 12px;
+  --control-size: 44px;
   --patient-body-size: 22px;
   --patient-title-size: 30px;
   --patient-date-size: 36px;
   --patient-control-size: 64px;
+  --faint: #A19D94;
+  --hair: #F1EEE7;
+  --soft: #F3F1EA;
   --patient-paper: #ffffff;
   --patient-ink: #000000;
-  --background: oklch(0.999999993 0.000000037 89.875563096);
-  --foreground: oklch(0.217786501 0.000000008 89.875562574);
-  --card: oklch(0.999999993 0.000000037 89.875563096);
-  --card-foreground: oklch(0.217786501 0.000000008 89.875562574);
-  --popover: oklch(0.999999993 0.000000037 89.875563096);
-  --popover-foreground: oklch(0.217786501 0.000000008 89.875562574);
-  --primary: oklch(0.486651196 0.081659332 189.198320683);
-  --primary-foreground: oklch(0.999999993 0.000000037 89.875563096);
-  --secondary: oklch(0.999999993 0.000000037 89.875563096);
-  --secondary-foreground: oklch(0.217786501 0.000000008 89.875562574);
-  --muted: oklch(0.999999993 0.000000037 89.875563096);
-  --muted-foreground: oklch(0.474780103 0.000000018 89.875563247);
-  --accent: oklch(0.999999993 0.000000037 89.875563096);
-  --accent-foreground: oklch(0.486651196 0.081659332 189.198320683);
-  --destructive: oklch(0.486651196 0.081659332 189.198320683);
-  --destructive-foreground: oklch(0.999999993 0.000000037 89.875563096);
-  --border: oklch(0.885305308 0.000000033 89.875563413);
-  --input: oklch(0.885305308 0.000000033 89.875563413);
-  --ring: oklch(0.486651196 0.081659332 189.198320683);
-  --sidebar: oklch(0.999999993 0.000000037 89.875563096);
-  --sidebar-foreground: oklch(0.217786501 0.000000008 89.875562574);
-  --sidebar-primary: oklch(0.486651196 0.081659332 189.198320683);
-  --sidebar-primary-foreground: oklch(0.999999993 0.000000037 89.875563096);
-  --sidebar-accent: oklch(0.999999993 0.000000037 89.875563096);
-  --sidebar-accent-foreground: oklch(0.486651196 0.081659332 189.198320683);
-  --sidebar-border: oklch(0.885305308 0.000000033 89.875563413);
-  --sidebar-ring: oklch(0.486651196 0.081659332 189.198320683);
-  --status-due: oklch(0.487527854 0.099715502 86.937065913);
-  --status-booster: oklch(0.487527854 0.099715502 86.937065913);
-  --status-catchup: oklch(0.480612545 0.159657018 25.562112068);
-  --status-ok: oklch(0.471754290 0.097554009 154.721339265);
-  --status-missing: oklch(0.474780103 0.000000018 89.875563247);
-  --status-not-indicated: oklch(0.474780103 0.000000018 89.875563247);
-  --status-not-yet: oklch(0.474780103 0.000000018 89.875563247);
-  --perm-allowed: oklch(0.471754290 0.097554009 154.721339265);
-  --perm-followup: oklch(0.487527854 0.099715502 86.937065913);
-  --perm-doctor: oklch(0.43 0.14 305);
-  --perm-order: oklch(0.43 0.14 305);
-  --conflict: oklch(0.487527854 0.099715502 86.937065913);
-  --doctor: oklch(0.43 0.14 305);
-  --chart-1: oklch(0.486651196 0.081659332 189.198320683);
-  --chart-2: oklch(0.486651196 0.081659332 189.198320683);
-  --chart-3: oklch(0.486651196 0.081659332 189.198320683);
-  --chart-4: oklch(0.486651196 0.081659332 189.198320683);
-  --chart-5: oklch(0.486651196 0.081659332 189.198320683);
+  --background: #FAF9F5;
+  --foreground: #1F1E1C;
+  --card: #FFFFFF;
+  --card-foreground: #1F1E1C;
+  --popover: #FFFFFF;
+  --popover-foreground: #1F1E1C;
+  --primary: #1F1E1C;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F3F1EA;
+  --secondary-foreground: #1F1E1C;
+  --muted: #F3F1EA;
+  --muted-foreground: #6E6B64;
+  --accent: #F3F1EA;
+  --accent-foreground: #1F1E1C;
+  --destructive: #A8502A;
+  --destructive-foreground: #FFFFFF;
+  --border: #E8E5DC;
+  --input: #E8E5DC;
+  --ring: #1F1E1C;
+  --sidebar: #FAF9F5;
+  --sidebar-foreground: #1F1E1C;
+  --sidebar-primary: #1F1E1C;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #F3F1EA;
+  --sidebar-accent-foreground: #1F1E1C;
+  --sidebar-border: #E8E5DC;
+  --sidebar-ring: #1F1E1C;
+  --status-due: #1F1E1C;
+  --status-booster: #1F1E1C;
+  --status-catchup: #1F1E1C;
+  --status-ok: #2E6E4E;
+  --status-missing: #6E6B64;
+  --status-not-indicated: #6E6B64;
+  --status-not-yet: #6E6B64;
+  --perm-allowed: #2E6E4E;
+  --perm-followup: #6E6B64;
+  --perm-doctor: #A8502A;
+  --perm-order: #A8502A;
+  --conflict: #A8502A;
+  --doctor: #A8502A;
+  --chart-1: #1F1E1C;
+  --chart-2: #1F1E1C;
+  --chart-3: #1F1E1C;
+  --chart-4: #1F1E1C;
+  --chart-5: #1F1E1C;
 }
 
 @layer base {
@@ -229,33 +147,38 @@
     line-height: 1.5;
     letter-spacing: 0;
   }
-  h1 { font-size: 26px; font-weight: 600; line-height: 1.25; }
+  h1 { font-family: var(--font-heading); font-size: 30px; font-weight: 500; line-height: 1.2; }
   h2, h3 { font-weight: 600; }
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
-  time, code, kbd, samp, input[type="number"], input[type="date"] {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-  }
+  code, kbd, samp { font-family: var(--font-mono); }
+  time, input[type="number"], input[type="date"] { font-variant-numeric: tabular-nums; }
   table { width: 100%; border-collapse: collapse; }
   th, td { padding: 8px 12px; border-bottom: 1px solid var(--border); text-align: left; }
   td[data-numeric], th[data-numeric], .numeric {
     text-align: right;
-    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
 }
 
-/* Shadows are intentionally absent, including inherited component defaults. */
+/* Shadows are intentionally absent, including inherited component defaults; the one floating panel (chat) is the exception. */
 * { box-shadow: none !important; }
+.v3-float { box-shadow: 0 10px 34px rgb(31 30 28 / 0.10) !important; }
+.v3-fab { box-shadow: 0 6px 20px rgb(31 30 28 / 0.18) !important; }
 :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 button, a, input, [role="combobox"] { transition: none; }
 button, input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), [role="combobox"], [role="option"], a[role="button"], .header-how {
   min-height: var(--control-size);
 }
 button, [role="combobox"] { min-width: var(--control-size); }
+/* V3 compact controls (pills, segmented answers, text buttons) set their own size. */
+button.v3-ctl, a.v3-ctl { min-height: 0; min-width: 0; }
+.font-mono { font-variant-numeric: tabular-nums; }
+@keyframes v3-chat-in { from { opacity: 0; transform: translateY(18px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.v3-chat-in { transform-origin: bottom right; animation: v3-chat-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) { .v3-chat-in { animation: none; } }
 .app-header-bar a { display: inline-flex; min-height: var(--control-size); align-items: center; }
 
 @media (max-width: 699px) {

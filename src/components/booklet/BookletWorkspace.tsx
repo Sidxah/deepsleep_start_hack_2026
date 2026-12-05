@@ -43,7 +43,7 @@ export function BookletWorkspace({ operations = bookletOperations }: { operation
     const id = ++request.current;
     setStep("reading");
     if (timeout.current !== null) clearTimeout(timeout.current);
-    timeout.current = setTimeout(() => { if (request.current === id) { request.current += 1; setStep("failed"); } }, 20_000);
+    timeout.current = setTimeout(() => { if (request.current === id) { request.current += 1; setStep("failed"); } }, 30_000); // server deadline 20 s + upload (D6)
     try {
       const next = await operations.readBooklet(files);
       if (request.current !== id) return;

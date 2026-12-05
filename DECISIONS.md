@@ -372,6 +372,14 @@
   - Found, front lane: `/consultation` shows "MOCK · 0.1.0-mock" for as long as the page stays open and logs React error #418 (hydration mismatch) on every load, on a normal and on a Slow 3G network: the route reads `getKnowledgeBase()` once, before the lazy knowledge chunk arrives. Clicks made before hydration are lost (booklet demo button, about 1 s after load).
 - **Watch out**: wrangler is fetched by `npx` on first run: run `bun run demo:local` once on the demo laptop with network before the pitch.
 
+### D27 — A product the code cannot name blocks until the pharmacist confirms it; the scan waits 30 s (Sat 17:56, WilenYaici, #7)
+- **Question**: a line whose product is only a brand ("Spikevax LP.8.1" written in the flu section of B2) is not recognised while `kb.brandMappings` is empty (#52): the printed section decided, silently (the COVID dose counted as a flu dose, no warning, no confirmation). And the scan screen gave up at 20 s, the server's own double-read deadline.
+- **Alternatives**: (1) warning `unknown_brand`, non-blocking, as in #7 amendment (d): the screen renders no line warning yet, so it would stay silent; (2) a brand list written in the code (unsourced, and #52 asks for Swissmedicinfo quotes); (3) warning `unknown_brand` that sets `needsPharmacistConfirmation` (chosen) until #52 fills `brandMappings`.
+- **Decision**: in `src/engine/booklet-interpret.ts`, a line with product text and no recognised disease word or descriptor gets `unknown_brand` on the product and must be confirmed (the row stays pending, the pharmacist can correct the vaccine). Scan timeout 20 s → 30 s in `NewPatientPage.tsx` and `BookletWorkspace.tsx` (server deadline 20 s + upload).
+- **Measured**: B2 through client + server + interpretation (Kimi-K3 alone, 7.5 s): Spikevax line now pending with `unknown_brand`; the 6 other lines unchanged (2 Vaxigrip "Grippe", Td-pur, Shingrix "Zona" recognised by their generic words). `bun run test` 344/344, eval 16/16 cases, 0 safety errors.
+- **Watch out**: every brand-only line now needs a click (e.g. "Encepur", "Boostrix") until #52; the number of extra confirmations per booklet is TO MEASURE.
+- **Code**: `src/engine/booklet-interpret.ts`, `src/components/flow/NewPatientPage.tsx`, `src/components/booklet/BookletWorkspace.tsx`
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |

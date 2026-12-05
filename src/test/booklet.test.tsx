@@ -176,13 +176,13 @@ describe("Booklet interactions", () => {
     expect(stored().review?.reading.sectionsNotPhotographed).toEqual(["mmr", "tbe"]);
     expect(stored().review?.reading.sectionsEmpty).toEqual([]);
   });
-  it("times out after 20 seconds and cannot accept the timed-out response", async () => {
+  it("times out after 30 seconds and cannot accept the timed-out response", async () => {
     let finish: ((review: BookletReview) => void) | undefined;
     await openBooklet({ ...bookletOperations, readBooklet: () => new Promise<BookletReview>((resolve) => { finish = resolve; }) });
     upload();
     vi.useFakeTimers();
     fireEvent.click(screen.getByRole("button", { name: translate("de", "booklet.read") }));
-    await act(async () => { await vi.advanceTimersByTimeAsync(19_999); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(29_999); });
     expect(screen.getByRole("progressbar")).toBeInTheDocument();
     await act(async () => { await vi.advanceTimersByTimeAsync(1); });
     expect(screen.queryByRole("progressbar")).toBeNull();

@@ -57,6 +57,17 @@ CANTON_TYPES = {
 }
 
 
+# Legend of the pharmaSuisse overview (D04 page 1, verbatim): the passage that defines each label.
+PHARMASUISSE_LEGEND = {
+    "Allowed": "erlaubt",
+    "Not in cantonal list": "nicht erlaubt",
+    "Follow-up doses only": "* Nur Folgeimpfungen erlaubt",
+}
+
+# Table columns whose cell is a permission label.
+PERMISSION_COLUMNS = ("Pharmacist may vaccinate", "pharmaSuisse 11.11.2026")
+
+
 class ConflictError(PipelineError):
     """A seed or a table row cannot be turned into a well-formed conflict: the build stops."""
 
@@ -118,7 +129,18 @@ class Detector:
         }
 
     def value(self, source_id: str, row: dict, column: str, text: str) -> dict:
-        return {"sourceId": source_id, "field": column, "value": text, "citation": self.cell(row, column, text)}
+        """A conflict value. A permission label that speaks for pharmaSuisse (D04) is cited from the
+        legend of the pharmaSuisse document (page 1), not from the cell of the table that copies it."""
+        if source_id == "D04" and column in PERMISSION_COLUMNS:
+            if text not in PHARMASUISSE_LEGEND:
+                raise ConflictError(f"{row['key']}: pharmaSuisse label {text!r} has no legend entry in D04")
+            citation = pdf_citation(self.sources["D04"], 1, PHARMASUISSE_LEGEND[text], section="Legende")
+        else:
+            citation = self.cell(row, column, text)
+        return {"sourceId": source_id, "field": column, "value": text, "citation": citation}
+
+    def pharmasuisse_value(self, row: dict) -> dict:
+        return self.value("D04", row, "pharmaSuisse 11.11.2026", row["pharmasuisse"]["label"])
 
     def note_value(self, source_id: str, row: dict) -> dict:
         return self.value(source_id, row, "Vaccine-specific note", row["note"])
@@ -138,7 +160,7 @@ class Detector:
             if row["note"]
             else self.value(canton, row, "Pharmacist may vaccinate", row["label"])
         )
-        pharmasuisse = self.value("D04", row, "pharmaSuisse 11.11.2026", row["pharmasuisse"]["label"])
+        pharmasuisse = self.pharmasuisse_value(row)
         return [self.row_conflict("cantonal_vs_pharmasuisse_status", row, [cantonal, pharmasuisse], self.as_applied(row))]
 
     def age_conflict(self, row: dict) -> list[dict]:
@@ -154,7 +176,7 @@ class Detector:
         """The cantonal text is general; the row follows the pharmaSuisse overview."""
         if row["evidence"] != "pharmasuisse_over_general_text":
             return []
-        values = [self.value("D04", row, "pharmaSuisse 11.11.2026", row["pharmasuisse"]["label"])]
+        values = [self.pharmasuisse_value(row)]
         if row["note"]:
             values.insert(0, self.note_value(self.cantonal_source(row["canton"]), row))
         return [self.row_conflict("inferred_from_general_text", row, values, self.as_applied(row))]

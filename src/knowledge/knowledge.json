@@ -9809,21 +9809,16 @@
         },
         {
           "citation": {
-            "date": "2026-12-02",
-            "docId": "T01",
-            "page": null,
-            "provenance": {
-              "file": "02_Cantonal_table.xlsx",
-              "page": null,
-              "row": 25,
-              "sheet": "Rules"
-            },
-            "quote": "Not in cantonal list",
-            "quoteLang": "en",
-            "section": "pharmaSuisse 11.11.2026",
-            "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
-            "url": null,
-            "version": "Freeze date 02.12.2026"
+            "date": "2026-11-11",
+            "docId": "D04",
+            "page": 1,
+            "provenance": null,
+            "quote": "nicht erlaubt",
+            "quoteLang": "de",
+            "section": "Legende",
+            "title": "Erlaubte Impfungen in der Apotheke nach Kantonen",
+            "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+            "version": "Stand 11.11.2026"
           },
           "field": "pharmaSuisse 11.11.2026",
           "sourceId": "D04",
@@ -11387,21 +11382,16 @@
         },
         {
           "citation": {
-            "date": "2026-12-02",
-            "docId": "T01",
-            "page": null,
-            "provenance": {
-              "file": "02_Cantonal_table.xlsx",
-              "page": null,
-              "row": 103,
-              "sheet": "Rules"
-            },
-            "quote": "Allowed",
-            "quoteLang": "en",
-            "section": "pharmaSuisse 11.11.2026",
-            "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
-            "url": null,
-            "version": "Freeze date 02.12.2026"
+            "date": "2026-11-11",
+            "docId": "D04",
+            "page": 1,
+            "provenance": null,
+            "quote": "erlaubt",
+            "quoteLang": "de",
+            "section": "Legende",
+            "title": "Erlaubte Impfungen in der Apotheke nach Kantonen",
+            "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+            "version": "Stand 11.11.2026"
           },
           "field": "pharmaSuisse 11.11.2026",
           "sourceId": "D04",
@@ -11459,21 +11449,16 @@
         },
         {
           "citation": {
-            "date": "2026-12-02",
-            "docId": "T01",
-            "page": null,
-            "provenance": {
-              "file": "02_Cantonal_table.xlsx",
-              "page": null,
-              "row": 104,
-              "sheet": "Rules"
-            },
-            "quote": "Allowed",
-            "quoteLang": "en",
-            "section": "pharmaSuisse 11.11.2026",
-            "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
-            "url": null,
-            "version": "Freeze date 02.12.2026"
+            "date": "2026-11-11",
+            "docId": "D04",
+            "page": 1,
+            "provenance": null,
+            "quote": "erlaubt",
+            "quoteLang": "de",
+            "section": "Legende",
+            "title": "Erlaubte Impfungen in der Apotheke nach Kantonen",
+            "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+            "version": "Stand 11.11.2026"
           },
           "field": "pharmaSuisse 11.11.2026",
           "sourceId": "D04",
@@ -13383,21 +13368,16 @@
         },
         {
           "citation": {
-            "date": "2026-12-02",
-            "docId": "T01",
-            "page": null,
-            "provenance": {
-              "file": "02_Cantonal_table.xlsx",
-              "page": null,
-              "row": 161,
-              "sheet": "Rules"
-            },
-            "quote": "Not in cantonal list",
-            "quoteLang": "en",
-            "section": "pharmaSuisse 11.11.2026",
-            "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
-            "url": null,
-            "version": "Freeze date 02.12.2026"
+            "date": "2026-11-11",
+            "docId": "D04",
+            "page": 1,
+            "provenance": null,
+            "quote": "nicht erlaubt",
+            "quoteLang": "de",
+            "section": "Legende",
+            "title": "Erlaubte Impfungen in der Apotheke nach Kantonen",
+            "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+            "version": "Stand 11.11.2026"
           },
           "field": "pharmaSuisse 11.11.2026",
           "sourceId": "D04",
@@ -14231,21 +14211,16 @@
         },
         {
           "citation": {
-            "date": "2026-12-02",
-            "docId": "T01",
-            "page": null,
-            "provenance": {
-              "file": "02_Cantonal_table.xlsx",
-              "page": null,
-              "row": 177,
-              "sheet": "Rules"
-            },
-            "quote": "Not in cantonal list",
-            "quoteLang": "en",
-            "section": "pharmaSuisse 11.11.2026",
-            "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
-            "url": null,
-            "version": "Freeze date 02.12.2026"
+            "date": "2026-11-11",
+            "docId": "D04",
+            "page": 1,
+            "provenance": null,
+            "quote": "nicht erlaubt",
+            "quoteLang": "de",
+            "section": "Legende",
+            "title": "Erlaubte Impfungen in der Apotheke nach Kantonen",
+            "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+            "version": "Stand 11.11.2026"
           },
           "field": "pharmaSuisse 11.11.2026",
           "sourceId": "D04",
@@ -14428,21 +14403,16 @@
       "values": [
         {
           "citation": {
-            "date": "2026-12-02",
-            "docId": "T01",
-            "page": null,
-            "provenance": {
-              "file": "02_Cantonal_table.xlsx",
-              "page": null,
-              "row": 181,
-              "sheet": "Rules"
-            },
-            "quote": "Follow-up doses only",
-            "quoteLang": "en",
-            "section": "Pharmacist may vaccinate",
-            "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
-            "url": null,
-            "version": "Freeze date 02.12.2026"
+            "date": "2026-11-11",
+            "docId": "D04",
+            "page": 1,
+            "provenance": null,
+            "quote": "* Nur Folgeimpfungen erlaubt",
+            "quoteLang": "de",
+            "section": "Legende",
+            "title": "Erlaubte Impfungen in der Apotheke nach Kantonen",
+            "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+            "version": "Stand 11.11.2026"
           },
           "field": "Pharmacist may vaccinate",
           "sourceId": "D04",
@@ -14548,21 +14518,16 @@
       "values": [
         {
           "citation": {
-            "date": "2026-12-02",
-            "docId": "T01",
-            "page": null,
-            "provenance": {
-              "file": "02_Cantonal_table.xlsx",
-              "page": null,
-              "row": 182,
-              "sheet": "Rules"
-            },
-            "quote": "Follow-up doses only",
-            "quoteLang": "en",
-            "section": "Pharmacist may vaccinate",
-            "title": "Cantonal table: vaccinations allowed in pharmacies (8 vaccines × 26 cantons)",
-            "url": null,
-            "version": "Freeze date 02.12.2026"
+            "date": "2026-11-11",
+            "docId": "D04",
+            "page": 1,
+            "provenance": null,
+            "quote": "* Nur Folgeimpfungen erlaubt",
+            "quoteLang": "de",
+            "section": "Legende",
+            "title": "Erlaubte Impfungen in der Apotheke nach Kantonen",
+            "url": "https://pharmasuisse.org/system/files/media/documents/2026-11/261111_Erlaubte%20Impfungen%20in%20der%20Apotheke%20nach%20Kantonen.pdf",
+            "version": "Stand 11.11.2026"
           },
           "field": "Pharmacist may vaccinate",
           "sourceId": "D04",

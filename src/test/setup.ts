@@ -1,5 +1,10 @@
 import "@testing-library/jest-dom/vitest";
 
+import { setStrictTemplates } from "@/i18n/answers";
+
+// In tests an unknown answer-template key is a bug: throw instead of rendering the fallback sentence.
+setStrictTemplates(true);
+
 Object.defineProperty(window, "scrollTo", {
   writable: true,
   value: () => {},

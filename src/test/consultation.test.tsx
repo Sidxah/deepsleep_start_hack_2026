@@ -1,12 +1,11 @@
 import { fireEvent, render as mount, screen, waitFor, cleanup, within } from "@testing-library/react";
-import { createMemoryHistory, createRootRoute, createRoute, createRouter, Outlet, RouterProvider } from "@tanstack/react-router";
+import { createMemoryHistory, createRootRoute, createRoute, createRouter, Link, Outlet, RouterProvider } from "@tanstack/react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppStateProvider, useAppState } from "@/components/app/AppState";
 import { Button } from "@/components/ui/button";
 import { ConsultationWorkspace, type ConsultationOperations } from "@/components/consultation/ConsultationWorkspace";
 import { hasRequiredFacts, validAge, validBirthDate } from "@/components/consultation/facts";
 import { ResultPage } from "@/routes/result";
-import { HomePage } from "@/routes/index";
 import { translate } from "@/i18n/ui";
 import { newPatientInput, applyAnswer, parseQuestion, getFollowUpQuestions, evaluateConsultation, render } from "@/lib/engine";
 import type { ConsultationResult, ParsedQuestion, PatientInput } from "@/lib/contracts";
@@ -18,9 +17,17 @@ function Shell() {
   return <><Button onClick={() => state.setLang("fr")}>FR</Button><Button onClick={() => state.setLang("de")}>DE</Button><Button onClick={() => state.setPharmacyCanton("ZH")}>ZH</Button><output aria-label="state">{JSON.stringify({ input: state.patientInput, result: state.result, pending: state.pendingQuestion })}</output><Outlet /></>;
 }
 
+/** Entry used by these tests: a link that hands one example question to the consultation in memory
+ * (what the previous home page did; the home page is now the V3 form, tested in flow.test.tsx). */
+function ExampleEntry() {
+  const { lang, setPendingQuestion } = useAppState();
+  const question = translate(lang, "home.ex1");
+  return <><h1>Start</h1><Link to="/consultation" onClick={() => setPendingQuestion(question)}>{question}</Link></>;
+}
+
 async function openApp(port: ConsultationOperations = operations, path = "/") {
   const root = createRootRoute({ component: Shell });
-  const home = createRoute({ getParentRoute: () => root, path: "/", component: HomePage });
+  const home = createRoute({ getParentRoute: () => root, path: "/", component: ExampleEntry });
   const consultation = createRoute({ getParentRoute: () => root, path: "/consultation", component: () => <ConsultationWorkspace operations={port} /> });
   const result = createRoute({ getParentRoute: () => root, path: "/result", component: ResultPage });
   const booklet = createRoute({ getParentRoute: () => root, path: "/booklet", component: () => null });

@@ -410,6 +410,19 @@
 - **Watch out**: the question text goes to Nebius when the local parser recognises nothing (it may hold an age, a place or a health fact): CLAUDE.md and ARCHITECTURE §10 now say so. The V3 page uses the parser only for its example; the chat panel still sends nothing.
 - **Code**: `src/engine/parse-local.ts`, `src/lib/question-client.ts`, `src/server/parse-question.ts`, `src/routes/api/parse.ts`
 
+### D31 — The booklet flow never computes from a reading that is not there (Sat 21:30, WilenYaici, audit fixes)
+- **Question**: the demo-path audit found five ways a booklet answer could be firm on missing data or ignore the pharmacist: a photo not read gave an empty booklet (zoster "due" for B2 when Nebius is down), a doubtful birth date was never shown, a booklet table not photographed counted as "no dose", the answers to the age and canton questions were overwritten in the booklet flow, and "pregnant?" came first for a 67-year-old.
+- **Alternatives**: keep the pages that were read and flag the failed one (needs a contract change and a way to add lines by hand) vs fail the whole scan when one photo is not read (chosen: the pharmacist scans again). Pregnancy: an age limit (no source in the pack, the engine holds no medical number) or a sex field (not in `PatientInput`) vs keep the question in its batch but show it last (chosen).
+- **Decision**:
+  - One photo with status `error` or `timeout`, or no vaccination table on any photo, makes the booklet `error`; the screen says the reading failed and shows no review. A `partial` reading (rows the model could not read) shows a notice.
+  - Other image formats the browser can open (WebP, GIF, BMP, AVIF; HEIC only where the browser decodes it) are re-encoded as JPEG in the browser at their own size; JPEG and PNG go unchanged (the format of D6). PDF is not read.
+  - A birth date with header warnings waits for the pharmacist like a line ("Confirm" or retype); "Confirm all" includes it.
+  - A booklet (a dT, TBE, flu or MMR table seen) whose dT, TBE, flu or "other vaccinations" table no photo shows has those tables in `sectionsNotPhotographed`; "other" stands for COVID-19, zoster, pneumococcal, meningococcal and RSV. Cards (basic/other grids) are unchanged.
+  - An answer to the canton question sets the pharmacy canton of the app; without a birth date from the booklet, the age answered is used.
+- **Measured**: `bun run test` 383/383 (9 new tests; the 2 new flow tests fail without the fix), `tsc` clean, `bun run eval` 16/16 cases, 38/38 fields, 0 safety errors. Browser (dev server, Kimi-K3): a WebP made in the page is sent as JPEG; a broken file and an image with no vaccination table both end in "reading failed" (1.5 s and 2.0 s), no review shown. B2 photographed without its TBE page: TBE "information missing" (unit test; the real B2 photos were not re-read live).
+- **Watch out**: a failed photo costs a full rescan. Pregnancy is still asked at 67 (last of its batch): a sourced age limit is still to find. The pharmacist cannot add a line the model missed.
+- **Code**: `src/lib/booklet-client.ts`, `src/engine/booklet-interpret.ts`, `src/engine/booklet.ts`, `src/engine/followups.ts`, `src/components/booklet/review.ts`, `src/components/flow/NewPatientPage.tsx`, `BookletForm.tsx`, `src/i18n/ui.ts`
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |

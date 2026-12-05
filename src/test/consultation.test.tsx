@@ -79,7 +79,7 @@ describe("Consultation form rules", () => {
     expect(state().input?.pharmacyCanton).toBe("ZH");
     expect(state().input?.requestedVaccines).toEqual(["influenza", "zoster"]);
     expect(state().pending).toBe(null);
-    expect(getFollowUpQuestions(state().input ?? newPatientInput()).map((q) => q.field)).toEqual(["pregnant", "immunodeficiency", "hasVaccinationRecord"]);
+    expect(getFollowUpQuestions(state().input ?? newPatientInput()).map((q) => q.field)).toEqual(["immunodeficiency", "hasVaccinationRecord", "pregnant"]);
     const immunoGroup = screen.getAllByRole("group").find((element) => element.getAttribute("aria-labelledby") === "followup-fu.immunodeficiency");
     if (!immunoGroup) throw new Error("Missing engine-provided question");
     fireEvent.click(within(immunoGroup).getByRole("button", { name: translate(lang, "answer.unknown") }));

@@ -137,7 +137,7 @@ describe("facade: hybrid consultation", () => {
     const input = patient({ ageYears: 55, pharmacyCanton: "ZH", requestedVaccines: ["influenza", "zoster"] });
     const questions = getFollowUpQuestions(input);
     // Pregnancy changes the ZH permission (excluded unless prescribed), so it is asked first (PR #37 fix 1).
-    expect(questions.map((item) => item.field)).toEqual(["pregnant", "immunodeficiency", "hasVaccinationRecord"]);
+    expect(questions.map((item) => item.field)).toEqual(["immunodeficiency", "hasVaccinationRecord", "pregnant"]);
     expect(questions.map((item) => item.affectsVaccines)).toEqual([["influenza", "zoster"], ["influenza", "zoster"], ["influenza", "zoster"]]);
     // Unanswered risk facts are unknown, not "no" (PR #37 fix 1): the healthy answers come first.
     const healthy = Object.fromEntries(

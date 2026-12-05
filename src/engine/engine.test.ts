@@ -353,13 +353,19 @@ describe("influenza", () => {
 describe("follow-up questions", () => {
   it("cites only requested vaccines and drops questions that change no requested card", () => {
     const result = run({ ageYears: 55, pharmacyCanton: "ZH", requestedVaccines: ["influenza"] });
-    expect(result.followUps.map((item) => item.field)).toEqual(["pregnant", "immunodeficiency", "chronic_lung_disease"]);
+    expect(result.followUps.map((item) => item.field)).toEqual(["immunodeficiency", "chronic_lung_disease", "pregnant"]);
     for (const question of result.followUps) {
       expect(question.affectsVaccines).toEqual(["influenza"]);
       expect(question.whyAsked.params).toEqual({ vaccines: "influenza" });
     }
     expect(cardOf(result.verdicts, "influenza").followUpIds).toEqual(result.followUps.map((item) => item.id));
     expect(cardOf(result.verdicts, "dtp_booster").followUpIds).toEqual([]);
+  });
+
+  it("pregnancy, when asked, comes after the other questions of the batch (67 years, NE)", () => {
+    const fields = run({ ageYears: 67, pharmacyCanton: "NE", residenceCanton: "NE" }).followUps.map((item) => item.field);
+    expect(fields).toContain("pregnant");
+    expect(fields.at(-1)).toBe("pregnant");
   });
 
   it("does not ask about a chronic condition when the card cannot change", () => {
@@ -369,7 +375,7 @@ describe("follow-up questions", () => {
     expect(result.followUps.map((item) => item.field)).toEqual(["pregnant"]);
     // In ZH the general conditions exclude pregnancy, immunodeficiency and autoimmune disease: these three are asked, nothing else.
     const zurich = run({ ageYears: 70, pharmacyCanton: "ZH", hasVaccinationRecord: "yes", requestedVaccines: ["influenza"], history: [dose("influenza", "2026-11-10")] });
-    expect(zurich.followUps.map((item) => item.field)).toEqual(["pregnant", "immunodeficiency", "autoimmune_disease"]);
+    expect(zurich.followUps.map((item) => item.field)).toEqual(["immunodeficiency", "autoimmune_disease", "pregnant"]);
   });
 
   it("asks for age and canton first, at most three other questions at a time, and stops once answered", () => {

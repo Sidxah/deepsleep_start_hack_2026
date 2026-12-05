@@ -287,6 +287,31 @@ describe("V3 form, then the answer (questions of case 1)", () => {
     expect(text(one("[data-form] [role=status]"))).toBe("");
   });
 
+  it("a reading that failed shows the failure, never an empty booklet to compute from", async () => {
+    await openHome("fr", "NE", { form: false });
+    const b2 = mockDemoBooklets().find((booklet) => booklet.reading.bookletId === "B2")!;
+    reader.next = { ...b2, entries: [], reading: { ...b2.reading, status: "error", lines: [] } };
+    const input = document.querySelector<HTMLInputElement>(`input[type=file][aria-label="${translate("fr", "v3.scan")}"]`)!;
+    fireEvent.change(input, { target: { files: [new File(["fictional"], "page.jpg", { type: "image/jpeg" })] } });
+    await waitFor(() => expect(screen.getByText(translate("fr", "booklet.failed"))).toBeTruthy());
+    expect(memory().review).toBeNull();
+    expect(document.querySelector("[data-booklet-recap]")).toBeNull();
+  });
+
+  it("booklet without a pharmacy canton: the answer to the canton question reaches the engine", async () => {
+    await openHome("fr", null, { form: false });
+    const b2 = mockDemoBooklets().find((booklet) => booklet.reading.bookletId === "B2")!;
+    reader.next = { ...b2, reading: { ...b2.reading, cantonInferred: null } }; // the real reader infers no canton
+    const input = document.querySelector<HTMLInputElement>(`input[type=file][aria-label="${translate("fr", "v3.scan")}"]`)!;
+    fireEvent.change(input, { target: { files: [new File(["fictional"], "page.jpg", { type: "image/jpeg" })] } });
+    await waitFor(() => one('[data-question="fu.pharmacyCanton"] select'));
+    const select = one('[data-question="fu.pharmacyCanton"] select') as HTMLSelectElement;
+    fireEvent.change(select, { target: { value: "NE" } });
+    confirmAll("fr");
+    await showStatus("fr");
+    expect(memory().input).toMatchObject({ fromBookletId: "B2", pharmacyCanton: "NE" });
+  });
+
   it("shows the patient box and the contents on the left as soon as a booklet is read", async () => {
     await openHome("fr", "NE", { form: false });
     await openBooklet("fr", "B2");

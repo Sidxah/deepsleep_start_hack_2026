@@ -19,7 +19,8 @@
     "kb:test": "pipeline/.venv/bin/python -m pytest -c pipeline/pytest.ini --rootdir pipeline pipeline/tests -q",
     "kb:check": "bun pipeline/kb_check.ts",
     "kb:update": "PYTHONPATH=pipeline pipeline/.venv/bin/python -m navkb update",
-    "kb:apply": "PYTHONPATH=pipeline pipeline/.venv/bin/python -m navkb apply"
+    "kb:apply": "PYTHONPATH=pipeline pipeline/.venv/bin/python -m navkb apply",
+    "kb:watch": "PYTHONPATH=pipeline pipeline/.venv/bin/python -m navkb watch"
   },
   "overrides": {
     "rolldown": "1.2.1",

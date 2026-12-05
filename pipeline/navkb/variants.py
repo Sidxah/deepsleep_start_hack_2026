@@ -103,6 +103,14 @@ def cited_passages(kb: dict) -> dict[tuple[str, int | None, str], str]:
     return found
 
 
+def attached(kb: dict) -> list[dict]:
+    """The variants whose stored passage is still cited. When the knowledge-base agent rewrites a rule
+    from a new edition (D38), the passage in the other language no longer matches the stored one: it is
+    left out and the new passage is shown in its own language until a row is written for it."""
+    cited = cited_passages(kb)
+    return [v for v in kb.get("quoteVariants") or [] if (v["of"].get("docId"), v["of"].get("page"), v["of"].get("quote")) in cited]
+
+
 def coverage(kb: dict, langs: tuple[str, ...] = ("de", "fr")) -> dict[str, dict[str, dict[str, int]]]:
     """Per document and display language: how many cited passages can be shown in that language."""
     have = {

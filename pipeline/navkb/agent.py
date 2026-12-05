@@ -47,7 +47,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Callable
 
-from . import agent_llm, llm, update
+from . import agent_llm, llm, update, variants
 from .candidate import sources_fingerprint
 from .metadata import cell_text, sha256_of
 from .paths import BUILD_DIR, DATA_DIR, DECISIONS_CSV, KNOWLEDGE_JSON, PROPOSALS_DIR, ROOT, UPDATES_DIR, display
@@ -55,6 +55,7 @@ from .validate import Evidence, rule_citations
 
 PDF_FOLDER = "01_Official_documents"
 METADATA_FILE = "04_Sources_metadata.xlsx"
+CANTONAL_FILE = "02_Cantonal_table.xlsx"
 SNAPSHOT = BUILD_DIR / "agent" / "pages-text.json"
 DEFAULT_PORT = 8766
 LOCAL_ORIGIN = re.compile(r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$")
@@ -85,6 +86,12 @@ def _cited_by(kb: dict) -> dict[str, list[dict]]:
     return cited
 
 
+def source_path(file: str, data_dir: Path = DATA_DIR) -> Path:
+    """A source file of the pack is relative to the data folder; a source kept in the repo (e.g. the Swissmedic
+    list of authorised vaccines, `pipeline/sources/...`) is relative to the repo root."""
+    return ROOT / file if file.startswith("pipeline/") else data_dir / file
+
+
 def scan(data_dir: Path = DATA_DIR, knowledge: Path = KNOWLEDGE_JSON) -> dict:
     """Status of every tracked file: unchanged / modified / missing / new (a PDF that is not a source)."""
     kb = _load(knowledge)
@@ -92,15 +99,15 @@ def scan(data_dir: Path = DATA_DIR, knowledge: Path = KNOWLEDGE_JSON) -> dict:
     files = []
     sources = [source for source in kb["sources"] if source.get("file") and source.get("sha256")]
     for source in sorted(sources, key=lambda item: item["file"]):
-        path = data_dir / source["file"]
+        path = source_path(source["file"], data_dir)
         current = sha256_of(path) if path.exists() else None
         status = "missing" if current is None else "unchanged" if current == source["sha256"] else "modified"
-        is_table = source["file"].endswith(".xlsx")
+        is_table = source["file"] == CANTONAL_FILE
         files.append(
             {
                 "file": source["file"],
                 "sourceId": source["id"],
-                "kind": "table" if is_table else "pdf",
+                "kind": "table" if source["file"].endswith(".xlsx") else "pdf",
                 "status": status,
                 "sha256": current,
                 "knownSha256": source["sha256"],
@@ -147,7 +154,7 @@ def remember_pages(files: list[dict], data_dir: Path = DATA_DIR, snapshot: Path 
     changed = False
     for item in files:
         if item["kind"] == "pdf" and item["status"] == "unchanged" and known.get(item["sourceId"], {}).get("sha256") != item["sha256"]:
-            known[item["sourceId"]] = {"sha256": item["sha256"], "pages": page_texts(data_dir / item["file"])}
+            known[item["sourceId"]] = {"sha256": item["sha256"], "pages": page_texts(source_path(item["file"], data_dir))}
             changed = True
     if changed:
         snapshot.parent.mkdir(parents=True, exist_ok=True)
@@ -165,7 +172,7 @@ def changed_pages(item: dict, data_dir: Path, snapshot: Path) -> list[int] | Non
     before = old_pages(item, snapshot)
     if before is None:
         return None
-    after = page_texts(data_dir / item["file"])
+    after = page_texts(source_path(item["file"], data_dir))
     count = max(len(before), len(after))
     return [i + 1 for i in range(count) if i >= len(before) or i >= len(after) or before[i] != after[i]]
 
@@ -181,6 +188,7 @@ def _child(folder: Path, data_dir: Path, args: list[str], extra: dict[str, str] 
         "NAVKB_VALIDATION_REPORT": str(folder / "validation.json"),
         "PYTHONPATH": str(ROOT / "pipeline"),
         "PYTHONIOENCODING": "utf-8",  # Windows pipes default to cp1252
+        "NAVKB_ORPHAN_VARIANTS": "drop",  # a rewritten passage loses its translation; it does not stop the proposal
         **(extra or {}),
     }
     env.pop("NAVKB_CANTONAL_TABLE", None)  # the table is the one in the data folder
@@ -574,6 +582,8 @@ def compose(current: dict, candidate: dict, items: list[dict], accepted: set[str
                 rules.append(copy.deepcopy(new_rules[rule["id"]]))
         rules += [copy.deepcopy(new_rules[rule_id]) for rule_id in sorted(rule_ids - old_ids) if rule_id in new_rules]
         kb["rules"] = rules
+        if kb.get("quoteVariants"):
+            kb["quoteVariants"] = variants.attached(kb)  # the translation of a passage that is no longer cited goes with it
     pending = {source for item in items if item["id"] not in accepted for source in item["sourceIds"]}
     known = {source["id"] for source in kb["sources"]}
     new_sources = {source["id"]: source for source in candidate["sources"]}

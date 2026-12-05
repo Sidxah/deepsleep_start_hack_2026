@@ -63,9 +63,32 @@ function isOpen(input: PatientInput, field: ReplayField): boolean {
   return (input.situations[field] ?? "unknown") === "unknown";
 }
 
+/**
+ * Facts a question names in its sentence besides its own field ("an immunodeficiency or an immunosuppressive
+ * treatment?"). "No" answers them all; "yes" says only that one of them holds, so it sets the field alone.
+ */
+const ALSO_NAMED_IN_QUESTION: Partial<Record<SituationFlag, readonly SituationFlag[]>> = {
+  immunodeficiency: ["immunosuppressive_therapy"],
+};
+
+/** Writes the answer to a yes/no question about a situation into the situations of the input. */
+export function withSituationAnswer(
+  situations: PatientInput["situations"],
+  field: SituationFlag,
+  answer: "yes" | "no" | "unknown",
+): PatientInput["situations"] {
+  const next = { ...situations, [field]: answer };
+  if (answer === "no") {
+    for (const other of ALSO_NAMED_IN_QUESTION[field] ?? []) {
+      if ((next[other] ?? "unknown") === "unknown") next[other] = "no";
+    }
+  }
+  return next;
+}
+
 function withAnswer(input: PatientInput, field: ReplayField, answer: "yes" | "no"): PatientInput {
   if (field === "hasVaccinationRecord") return { ...input, hasVaccinationRecord: answer };
-  return { ...input, situations: { ...input.situations, [field]: answer } };
+  return { ...input, situations: withSituationAnswer(input.situations, field, answer) };
 }
 
 function signature(card: VaccineVerdict): string {

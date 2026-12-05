@@ -9,6 +9,7 @@ import { render } from "@/i18n/answers";
 import type { ConsultationResult, PatientInput, VaccineId } from "@/lib/contracts";
 import { cardOf as cardIn, input, officialKb, TODAY } from "./__fixtures__/test-kb";
 import { evaluate } from "./evaluate";
+import { withSituationAnswer } from "./followups";
 
 const run = (overrides: Partial<PatientInput>) => evaluate(input(overrides), officialKb, TODAY);
 const cardOf = (result: ConsultationResult, vaccine: VaccineId) => cardIn(result.verdicts, vaccine);
@@ -102,5 +103,30 @@ describe("OKP indications that had no coverage row", () => {
     );
     expect(card.ruleIdsFired).toContain("COV.OKP.RISK.CHRONIC_LUNG_DISEASE");
     expect(card.insuranceCoverage.status).toBe("covered");
+  });
+});
+
+describe("the question that names two facts", () => {
+  it("'no' to 'immunodeficiency or immunosuppressive treatment?' answers both: zoster at 55 is not indicated, not 'information missing'", () => {
+    const open = run({ ageYears: 55, pharmacyCanton: "ZH", requestedVaccines: ["zoster"], hasVaccinationRecord: "yes" });
+    const question = open.followUps.find((item) => item.field === "immunodeficiency");
+    expect(question?.affectsVaccines).toEqual(["zoster"]);
+    const answered = run({
+      ageYears: 55,
+      pharmacyCanton: "ZH",
+      requestedVaccines: ["zoster"],
+      hasVaccinationRecord: "yes",
+      situations: withSituationAnswer({}, "immunodeficiency", "no"),
+    });
+    expect(answered.input.situations).toMatchObject({ immunodeficiency: "no", immunosuppressive_therapy: "no" });
+    expect(cardOf(answered, "zoster").status).toBe("not_indicated");
+  });
+
+  it("'yes' sets the asked fact only, and an answer already given for the second fact is kept", () => {
+    expect(withSituationAnswer({}, "immunodeficiency", "yes")).toEqual({ immunodeficiency: "yes" });
+    expect(withSituationAnswer({ immunosuppressive_therapy: "yes" }, "immunodeficiency", "no")).toEqual({
+      immunodeficiency: "no",
+      immunosuppressive_therapy: "yes",
+    });
   });
 });

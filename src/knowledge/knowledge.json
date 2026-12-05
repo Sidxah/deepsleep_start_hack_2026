@@ -16670,7 +16670,7 @@
       ],
       "id": "COV.OKP.RISK.CHRONIC_LUNG_DISEASE",
       "layer": "coverage",
-      "notes": null,
+      "notes": "The page lists graded conditions under this heading (e.g. COPD GOLD stage II-IV, uncontrolled asthma, severely reduced lung capacity); the flag does not grade them, as in the sibling rows and in COV.REC.RISK_COMPLICATIONS: the pharmacist checks the list in the quoted passage.",
       "params": {
         "limitations": [
           {
@@ -16822,7 +16822,7 @@
       ],
       "id": "COV.OKP.RISK.IMMUNODEFICIENCY",
       "layer": "coverage",
-      "notes": "Immunodeficiency needs a medical order (D03 p3, row MO.IMMUNODEFICIENCY).",
+      "notes": "The page says 'severe' immunosuppression (with thresholds) and hereditary immune defects; the flag does not grade the immunodeficiency. Immunodeficiency needs a medical order (D03 p3, row MO.IMMUNODEFICIENCY): the doctor confirms the indication.",
       "params": {
         "limitations": [
           {
@@ -20456,7 +20456,7 @@
       ],
       "id": "PP.SO.GENERAL",
       "layer": "permission",
-      "notes": "Pregnancy is written in the cell. 'healthy' / 'without particular risk' is broader than the two situations encoded here (same reading as PP.NE.GENERAL): to confirm with the mentors.",
+      "notes": "Pregnancy is written in the cell. 'no vaccine-specific health risk' is broader than the two situations encoded here (same reading as PP.NE.GENERAL): to confirm with the mentors.",
       "params": {
         "assumedByTableAuthor": false,
         "canton": "SO",

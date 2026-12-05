@@ -913,6 +913,28 @@ export type BookletFlag =
   | "no_lot"
   | "truncated_text";
 
+/** Field of a booklet line (or of the header) that a warning points at. */
+export type BookletWarningField = "date" | "product" | "lot" | "doseNote" | "section" | "header";
+
+/**
+ * Why a field needs a look. The first three are set by the server while transcribing; the last four
+ * only by the interpretation in the browser (the server never sees the brand table or the birth date).
+ */
+export type BookletWarningReason =
+  | "unreadable_chars" // transcription: the field contains [?]
+  | "low_confidence" // transcription: the model's confidence for the field is low
+  | "multiple_readings" // transcription: dateReadingsRaw holds alternatives
+  | "unknown_section" // interpretation: printed heading not recognised (DE/FR/IT)
+  | "copied_or_no_stamp" // interpretation: "(recopié)", "lt. Pat.", no stamp or signature; still counted as a dose
+  | "century_conflict" // interpretation: label EXP and birth date give a different century for a 2-digit year
+  | "unknown_brand"; // interpretation: brand not in kb.brandMappings; antigens taken from the printed section
+
+/** One warning on one field. `needsPharmacistConfirmation` stays the single gate; warnings say why. */
+export interface BookletFieldWarning {
+  field: BookletWarningField;
+  reason: BookletWarningReason;
+}
+
 /** One booklet line as TRANSCRIBED by the vision model: raw strings only, null when unreadable, no interpretation. */
 export interface BookletLine {
   id: string; // e.g. "B1-12"
@@ -921,7 +943,7 @@ export interface BookletLine {
   sectionHeadingRaw: string | null;
   sectionType: BookletSectionType; // classified from the heading text
   rowIndex: number;
-  bbox: { x: number; y: number; w: number; h: number } | null; // fractions 0..1 of the image, for the crop in the review screen
+  bbox: { x: number; y: number; w: number; h: number } | null; // fractions 0..1 of the image, for the crop; null -> the UI shows the full page
   dateRaw: string | null; // exactly as written, unreadable characters as [?]
   dateReadingsRaw: string[]; // alternative readings when ambiguous, e.g. ["19.11.16", "19.01.16"]
   productRaw: string | null; // as printed/written: the ONLY place a brand name may appear in the UI
@@ -934,6 +956,7 @@ export interface BookletLine {
   struckThrough: boolean;
   flags: BookletFlag[];
   confidence: { date: Confidence; product: Confidence; lot: Confidence | "n/a"; overall: Confidence };
+  fieldWarnings: BookletFieldWarning[]; // set by the server: unreadable_chars, low_confidence, multiple_readings only
   unclearNotes: string[];
 }
 
@@ -947,13 +970,19 @@ export interface LlmCallMeta {
   error: "timeout" | "invalid_json" | "http_error" | null;
 }
 
-/** Whole booklet reading returned by the server function (no name, no street address transcribed). */
+/**
+ * Whole booklet reading returned by the server function. Name and address are transcribed as written
+ * to prefill the review screen (D20): held in memory only, never stored, logged or sent anywhere
+ * except the one vision call; never passed to the engine.
+ */
 export interface BookletReading {
   bookletId: string;
   status: "ok" | "partial" | "timeout" | "error";
   images: string[]; // file names (demo: placeholder SVG paths, never the pack JPGs in public/)
   formLanguage: Lang | "unknown";
   header: {
+    nameRaw: string | null; // as written, [?] for unreadable characters; memory only
+    addressRaw: string | null; // as written, [?] for unreadable characters; memory only
     birthDateRaw: string | null;
     sexRaw: string | null;
     postcodeRaw: string | null; // canton inferred from postcode
@@ -979,7 +1008,8 @@ export interface InterpretedBookletEntry {
   dateAlternatives: IsoDate[];
   doseNumber: number | null;
   documented: boolean;
-  needsPharmacistConfirmation: boolean;
+  needsPharmacistConfirmation: boolean; // the single gate; `warnings` explain why
+  warnings: BookletFieldWarning[]; // the line's fieldWarnings + the interpretation reasons
   confirmation: "pending" | "confirmed" | "corrected" | "unreadable";
   correction: { dateIso: PartialIsoDate | null; vaccine: VaccineId | null; antigens: Antigen[] } | null; // pharmacist wins over OCR
   issues: TemplateRef[];

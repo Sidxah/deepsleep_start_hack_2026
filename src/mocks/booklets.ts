@@ -2,7 +2,8 @@
  * MOCK booklet reviews (annex B.5): what the booklet screen receives in mock mode.
  *
  * - Entries follow the team's reference transcription of two fictional demo booklets
- *   (docs/case/DATA_MAP.md §6). No name and no address: the app never transcribes them.
+ *   (docs/case/DATA_MAP.md §6). Name and address left null here (fictional demo data; D20: the real
+ *   reader transcribes them for prefill, memory only).
  * - Images are placeholder paths ("/mock/*.svg", drawn by the front end). The booklet photos of the
  *   data pack are never copied into the app.
  * - Brand names appear ONLY in `productRaw` / `label.brandRaw` ("read as written"), never in a sentence.
@@ -79,6 +80,7 @@ function line(spec: LineSpec): BookletLine {
     struckThrough: false,
     flags: [],
     confidence: confidence("high"),
+    fieldWarnings: [],
     unclearNotes: [],
     ...spec.extra,
   };
@@ -118,6 +120,7 @@ function entry(bookletLine: BookletLine, spec: EntrySpec): InterpretedBookletEnt
     doseNumber: null,
     documented: true,
     needsPharmacistConfirmation: false,
+    warnings: [],
     confirmation: "pending",
     correction: null,
     issues: [],
@@ -435,6 +438,8 @@ const mockBookletB1: BookletReview = {
     images: ["/mock/booklet-b1-p2.svg", "/mock/booklet-b1-p4.svg", "/mock/booklet-b1-p5.svg"],
     formLanguage: "de",
     header: {
+      nameRaw: null,
+      addressRaw: null,
       birthDateRaw: "14.03.1992",
       sexRaw: null,
       postcodeRaw: "8003",
@@ -462,6 +467,8 @@ const mockBookletB2: BookletReview = {
     images: ["/mock/booklet-b2-p2.svg", "/mock/booklet-b2-p4.svg"],
     formLanguage: "fr",
     header: {
+      nameRaw: null,
+      addressRaw: null,
       birthDateRaw: "02.08.1959",
       sexRaw: null,
       postcodeRaw: "2000",
@@ -498,6 +505,8 @@ export function mockReadBooklet(files: File[]): Promise<BookletReview> {
         images: [],
         formLanguage: "unknown",
         header: {
+          nameRaw: null,
+          addressRaw: null,
           birthDateRaw: null,
           sexRaw: null,
           postcodeRaw: null,

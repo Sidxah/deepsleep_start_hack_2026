@@ -355,6 +355,7 @@ const base = {
   "v3.situation": { de: "Situation", fr: "Situation" },
   "v3.age": { de: "Alter", fr: "Âge" },
   "v3.agePh": { de: "Jahre", fr: "Ans" },
+  "v3.ageFromBirth": { de: "Aus dem Geburtsdatum berechnet", fr: "Calculé depuis la date de naissance" },
   "v3.years": { de: "{n} Jahre", fr: "{n} ans" },
   "v3.vaccinesAsked": { de: "Gewünschte Impfungen", fr: "Vaccins demandés" },
   "v3.questions": { de: "Fragen, die die Antwort ändern", fr: "Questions qui changent la réponse" },

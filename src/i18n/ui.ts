@@ -135,6 +135,8 @@ const base = {
   "brand.signature": { de: "by DeepSleep", fr: "by DeepSleep" },
   "brand.teamName": { de: "DeepSleep", fr: "DeepSleep" },
   "brand.by": { de: "by", fr: "by" },
+  "brand.credit": { de: "Entwickelt von Team DeepSleep", fr: "Réalisé par l'équipe DeepSleep" },
+  "brand.members": { de: "Sid Ahmed Bouamama, Wilen Yaici, Anis Ouaret, Rayane Nasri", fr: "Sid Ahmed Bouamama, Wilen Yaici, Anis Ouaret, Rayane Nasri" },
   "brand.event": { de: "START Hack Zurich 2026", fr: "START Hack Zurich 2026" },
   "home.start": { de: "Start", fr: "Démarrer" },
   "home.scan": { de: "Scannen", fr: "Scanner" },

@@ -17,9 +17,9 @@ Built by team **DeepSleep** at **START Hack League Zürich 2026** (4 to 6 Decemb
 | Member | Role |
 |---|---|
 | Sid Ahmed Bouamama ([@Sidxah](https://github.com/Sidxah)) | Tech lead: architecture, integration, sources by language, read-aloud |
-| Rayane Nasri ([@RayaneNasri](https://github.com/RayaneNasri)) | Rules, knowledge base, engine, contracts, evaluation |
 | Wilen Yaici ([@WilenYaici](https://github.com/WilenYaici)) | Booklet reader (vision models), question parser, server functions |
 | Anis Ouaret ([@Anis843](https://github.com/Anis843)) | Front end, knowledge-base agent |
+| Rayane Nasri ([@RayaneNasri](https://github.com/RayaneNasri)) | Rules, knowledge base, engine, contracts, evaluation |
 
 ## The challenge
 

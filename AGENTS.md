@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Front-end shell
+- All UI labels live in `src/i18n/ui.ts` with both `de` and `fr` (`satisfies` enforces it); components use `useT()`. Why: DE/FR must switch instantly and stay identical.
+- Only the UI language and pharmacy canton persist (localStorage, read in `AppState` after mount). Why: privacy guardrail 6, and no SSR hydration mismatch.

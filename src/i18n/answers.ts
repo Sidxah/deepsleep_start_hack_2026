@@ -292,6 +292,7 @@ export const sentences = {
   "reason.booklet_section_not_photographed": s({
     de: () => "Diese Seite des Impfausweises wurde nicht fotografiert: Status unbekannt.",
     fr: () => "Cette page du carnet n'a pas été photographiée : statut inconnu.",
+    en: () => "This page of the vaccination booklet was not photographed: status unknown.",
   }),
   "reason.tbe_section_not_photographed": s({
     de: () => "Die FSME-Seite des Impfausweises wurde nicht fotografiert: Status unbekannt.",
@@ -1055,6 +1056,7 @@ export const sentences = {
   "check.booklet_section_not_photographed": s({
     de: () => "Fehlende Seite des Impfausweises fotografieren oder Impfungen erfragen.",
     fr: () => "Photographier la page manquante du carnet ou demander les vaccinations.",
+    en: () => "Photograph the missing booklet page or ask about the vaccinations.",
   }),
   "check.tbe_status_and_exposure": s({
     de: () => "FSME-Seite des Impfausweises und Zeckenexposition erfragen.",

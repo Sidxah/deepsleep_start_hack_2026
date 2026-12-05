@@ -92,6 +92,7 @@ def test_candidate_from_the_pack_is_valid(kb, evidence):
 
 def test_valid_rules_pass(kb, evidence, sources):
     kb["rules"] = [interval_rule(sources), age_rule(sources), permission_rule(sources)]
+    kb["quoteVariants"] = []  # the passages in other languages belong to the rules replaced above
     assert validate.validate_kb(kb, evidence) == []
 
 

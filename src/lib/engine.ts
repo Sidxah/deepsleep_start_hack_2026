@@ -20,6 +20,7 @@ import {
   CANTON_CODES,
   type BookletReview,
   type CantonCode,
+  type Citation,
   type ClinicalValues,
   type ConsultationResult,
   type FollowUpQuestion,
@@ -34,6 +35,7 @@ import {
   type TriState,
   type VaccineId,
 } from "@/lib/contracts";
+import { passageIn, tableTextIn, type Passage } from "@/lib/passages";
 import {
   applyClusterGatewayAnswer,
   buildFollowUps,
@@ -262,6 +264,19 @@ function activeOrThrow(): EngineBackend {
  */
 export function getKnowledgeBase(): KnowledgeBase {
   return (active() ?? mockBackend).knowledgeBase;
+}
+
+/**
+ * A cited passage in the language of the screen: the official text in that language when the knowledge
+ * base holds one, else our translation, else the stored passage (see src/lib/passages.ts).
+ */
+export function passageFor(citation: Citation, lang: Lang): Passage {
+  return passageIn(getKnowledgeBase(), citation, lang);
+}
+
+/** A cell text of the cantonal table (e.g. the value of a conflict side) in the language of the screen. */
+export function tableTextFor(text: string, lang: Lang): string {
+  return tableTextIn(getKnowledgeBase(), text, lang);
 }
 
 /** One sentence that describes a rule row in plain language ("How it works" page). */

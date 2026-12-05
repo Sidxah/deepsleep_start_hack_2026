@@ -101,12 +101,16 @@ async function showStatus(lang: MandatoryLang) {
   await waitFor(() => one("[data-answer]"));
 }
 
-function expectSource(block: Element, citation: Citation, lang: MandatoryLang) {
+/** The passage the screen must show for a stored citation: the one the facade gives for the screen language. */
+function expectSource(block: Element, stored: Citation, lang: MandatoryLang) {
+  const { shown: citation, original } = facade.passageFor(stored, lang);
   const shown = text(block);
   expect(shown).toContain(`“${citation.quote}”`);
   expect(shown).toContain(citation.title);
   expect(shown).toContain(citation.version);
   expect(shown).toContain(citation.date ? formatDateCH(citation.date) : translate(lang, "v3.notStated"));
+  // the stored passage stays one click away whenever another text is shown
+  if (original) expect(shown).toContain(translate(lang, "citation.originalText", { lang: stored.quoteLang.toUpperCase() }));
 }
 
 function openSources(block: HTMLElement, lang: MandatoryLang) {
@@ -458,7 +462,7 @@ describe("V3 booklet: read, confirm, status per vaccine", () => {
     verdict.calculation.forEach((step, i) => {
       expect(steps[i]!.dataset["step"]).toBe(String(step.step));
       expect(text(steps[i]!)).toContain(facade.render(step.text, lang));
-      if (step.citation) expect(text(steps[i]!)).toContain(`“${step.citation.quote}”`);
+      if (step.citation) expect(text(steps[i]!)).toContain(`“${facade.passageFor(step.citation, lang).shown.quote}”`);
     });
     const final = verdict.calculation.findIndex((step) => step.isResult);
     expect(final).toBeGreaterThanOrEqual(0);
@@ -484,8 +488,8 @@ describe("V3 booklet: read, confirm, status per vaccine", () => {
       const box = one(`[data-conflict="${item.conflict.id}"]`, row);
       expect(item.conflict.values.length).toBeGreaterThanOrEqual(2);
       for (const side of item.conflict.values) {
-        expect(text(box)).toContain(side.value);
-        if (side.citation) expect(text(box)).toContain(`“${side.citation.quote}”`);
+        expect(text(box)).toContain(facade.tableTextFor(side.value, "fr"));
+        if (side.citation) expect(text(box)).toContain(`“${facade.passageFor(side.citation, "fr").shown.quote}”`);
       }
       expect(text(box)).toContain(facade.render(item.applied, "fr"));
     }

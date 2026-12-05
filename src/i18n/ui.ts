@@ -227,6 +227,7 @@ const base = {
   "result.slCheck": { de: "Spezialitätenliste prüfen", fr: "Vérifier la liste des spécialités" },
   "citation.open": { de: "Quelle öffnen", fr: "Ouvrir la source" },
   "citation.original": { de: "Original {lang}", fr: "Original {lang}" },
+  "citation.originalText": { de: "Originaltext ({lang})", fr: "Texte d'origine ({lang})" },
   "citation.version": { de: "Version", fr: "Version" },
   "citation.date": { de: "Datum", fr: "Date" },
   "citation.location": { de: "Fundstelle", fr: "Emplacement" },

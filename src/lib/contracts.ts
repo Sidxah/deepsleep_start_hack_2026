@@ -147,6 +147,8 @@ export type DocId =
   | "L03"
   | "L04"
   | "S01" // Swissmedic list of authorised vaccines (brand -> ATC), downloaded by hand, outside the pack (#52)
+  | "F02" // official French version of D02 (OFSP), downloaded by hand, outside the pack: passages shown in French only
+  | "F03" // official French version of D03 (OFSP), downloaded by hand, outside the pack: passages shown in French only
   | `CANTON_${CantonCode}`;
 
 /** Where a fact was read: file + sheet/row for spreadsheets, page for PDFs. */
@@ -197,6 +199,18 @@ export interface Citation {
   date: PartialIsoDate | null; // version date
   url: string | null;
   provenance: Provenance | null; // for spreadsheet citations (sheet + row)
+}
+
+/**
+ * The same passage in another language, for display only. The engine never reads it: it keeps the
+ * stored citation, and the screen asks the facade for the passage in its language (`passageFor`).
+ */
+export interface QuoteVariant {
+  of: { docId: DocId; page: number | null; quote: string }; // the stored citation this passage corresponds to
+  lang: Lang;
+  quote: string;
+  official: boolean; // true: verbatim from an official document in that language (citation below); false: our translation of the stored passage
+  citation: Citation | null; // official only: document, page, version, date and link of the passage in that language
 }
 
 // ───────────────────────────── Patient situations ─────────────────────────────
@@ -788,6 +802,7 @@ export interface KnowledgeBase {
   brandMappings: BrandMapping[];
   glossary: GlossaryEntry[];
   patientExplainers: PatientExplainer[];
+  quoteVariants?: QuoteVariant[]; // cited passages in the other languages (pipeline/translations/quotes.jsonl)
   changeLog: ChangeLogEntry[];
   testScore: { passed: number; total: number; deFrIdentical: number | null; runAt: IsoDate } | null; // null = not measured yet
 }

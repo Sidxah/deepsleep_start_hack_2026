@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 
 from . import validate
-from .paths import KNOWLEDGE_JSON, ROOT, VALIDATION_REPORT
+from .paths import KNOWLEDGE_JSON, VALIDATION_REPORT, display
 
 
 def serialise(kb: dict) -> str:
@@ -24,7 +24,7 @@ def main(argv: list[str]) -> int:
     kb, issues = validate.run()  # extracts, assembles, validates, writes validation.json
     validate.print_summary(kb, issues)
     if issues:
-        print(f"build STOPPED: knowledge.json not written, see {VALIDATION_REPORT.relative_to(ROOT)}")
+        print(f"build STOPPED: knowledge.json not written, see {display(VALIDATION_REPORT)}")
         return 1
     text = serialise(kb)
     previous = KNOWLEDGE_JSON.read_text(encoding="utf-8") if KNOWLEDGE_JSON.exists() else None
@@ -32,7 +32,7 @@ def main(argv: list[str]) -> int:
     state = "unchanged" if previous == text else "written"
     codes = [row["code"] for row in kb["cantonPermissions"].values()]
     print(
-        f"build: {KNOWLEDGE_JSON.relative_to(ROOT)} {state} "
+        f"build: {display(KNOWLEDGE_JSON)} {state} "
         f"({len(text.encode('utf-8'))} bytes, knowledge {kb['knowledgeVersion']}, "
         f"{len(codes)} permissions Y{codes.count('Y')}/N{codes.count('N')}/F{codes.count('F')}, "
         f"{len(kb['conflicts'])} conflicts, {len(kb['rules'])} rules)"

@@ -25,6 +25,7 @@ from pathlib import Path
 import openpyxl
 
 from . import constants as C
+from .errors import PipelineError
 from .metadata import MetadataRow, cell_text, header_index, read_metadata_rows, sha256_of
 from .models import (
     CantonFlags,
@@ -109,7 +110,7 @@ GERMAN_MONTHS = {
 _DMY = r"(\d{2})\.(\d{2})\.(\d{4})"
 
 
-class ExcelError(ValueError):
+class ExcelError(PipelineError):
     """A cell of the pack does not have one of the expected values: the build stops."""
 
 

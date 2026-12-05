@@ -23,6 +23,7 @@ import re
 import openpyxl
 
 from .cite import pdf_citation, table_citation
+from .errors import PipelineError
 from .metadata import cell_text
 from .normalize import normalize
 from .paths import BUILD_DIR, CANTONAL_TABLE, SEED_CONFLICTS
@@ -56,7 +57,7 @@ CANTON_TYPES = {
 }
 
 
-class ConflictError(ValueError):
+class ConflictError(PipelineError):
     """A seed or a table row cannot be turned into a well-formed conflict: the build stops."""
 
 
@@ -276,24 +277,24 @@ def load_seeds(sources: list[dict], path=SEED_CONFLICTS) -> tuple[list[dict], di
     for seed in json.loads(path.read_text(encoding="utf-8")):
         seed_id = seed.get("id", "<seed without id>")
         if set(seed) != _SEED_KEYS:
-            raise ConflictError(f"{seed_id}: seed keys differ from {sorted(_SEED_KEYS)}")
+            raise ConflictError(f"{seed_id}: seed keys differ from {sorted(_SEED_KEYS)}", seed_id)
         values = []
         for value in seed["values"]:
             source = by_id.get(value["sourceId"])
             if source is None:
-                raise ConflictError(f"{seed_id}: unknown source {value['sourceId']!r}")
+                raise ConflictError(f"{seed_id}: unknown source {value['sourceId']!r}", seed_id)
             partial = value["citation"]
             citation = pdf_citation(source, partial["page"], partial["quote"], partial.get("section"))
             if normalize(value["value"]) not in normalize(partial["quote"]):
-                raise ConflictError(f"{seed_id}: value {value['value']!r} is not part of its own quote")
+                raise ConflictError(f"{seed_id}: value {value['value']!r} is not part of its own quote", seed_id)
             values.append(
                 {"sourceId": value["sourceId"], "field": value["field"], "value": value["value"], "citation": citation}
             )
         if len(values) < 2:
-            raise ConflictError(f"{seed_id}: a seeded conflict needs at least two cited values")
+            raise ConflictError(f"{seed_id}: a seeded conflict needs at least two cited values", seed_id)
         check = by_id.get(seed["whereToCheck"]["sourceId"])
         if check is None or not check.get("url"):
-            raise ConflictError(f"{seed_id}: whereToCheck needs a source with a url")
+            raise ConflictError(f"{seed_id}: whereToCheck needs a source with a url", seed_id)
         first = values[0]["citation"]
         conflicts.append(
             {

@@ -17,6 +17,7 @@ Checks (B1 block, A4):
   numbers     every number in a rule's params appears in one of its quotes
   review      an "approved" rule has a reviewer
   reference   keys, source ids and conflict ids used by rows exist
+  assemble    the candidate could not even be assembled (unknown cell value, malformed seed)
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from . import constants as C
 from . import extract_pdf
+from .errors import PipelineError
 from .metadata import cell_text
 from .models import (
     BrandMapping,
@@ -432,7 +434,12 @@ def run() -> tuple[dict, list[Issue]]:
     from .candidate import assemble  # local import: candidate.py uses this module's helpers
 
     evidence = Evidence.from_pack()
-    kb = assemble()
+    try:
+        kb = assemble()
+    except PipelineError as error:  # bad cell or malformed seed: reported like any other issue
+        issues = [Issue(error.row_id, "assemble", str(error).removeprefix(f"{error.row_id}: "))]
+        write_report({}, issues)
+        return {}, issues
     issues = validate_kb(kb, evidence)
     write_report(kb, issues)
     return kb, issues

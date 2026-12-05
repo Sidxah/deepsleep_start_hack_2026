@@ -119,6 +119,16 @@ def test_one_missing_word_in_the_quote_fails(kb, evidence, sources):
     assert checks(issues_for(kb, evidence, "TEST.INTERVAL")) == {"quote"}
 
 
+def test_known_limit_a_truncated_quote_is_still_verbatim(kb, evidence, sources):
+    """The validator proves that a passage exists, not that it was not cut: "Keine Kostenübernahme ..."
+    without its first word is still found on the page. Catching that is the job of the sceptic and of
+    the human review (block B2), not of this check."""
+    cut = "Kostenübernahme der RSV-Impfung für erwachsene Personen"
+    row = rule("TEST.CUT", "refer_to_doctor", {"whenAny": [], "effect": "refer"}, [pdf_citation(sources["D02"], 21, cut, "4.20")])
+    kb["rules"] = [row]
+    assert issues_for(kb, evidence, "TEST.CUT") == []
+
+
 def test_wrong_page_fails_with_the_rule_id(kb, evidence, sources):
     kb["rules"] = [interval_rule(sources, page=42)]
     found = issues_for(kb, evidence, "TEST.INTERVAL")

@@ -263,6 +263,25 @@ export type SituationFlag =
   | "acute_severe_illness"
   | "active_zoster";
 
+/** Cluster ID for grouped follow-up questions (e.g. chronic diseases). */
+export type FollowUpClusterId = "chronic_diseases" | "immunocompromise" | "genetic_rare" | "other_risk_factors";
+
+/** Configuration for clustered follow-up questions to reduce pharmacist time. */
+export const FOLLOWUP_CLUSTERS: Record<FollowUpClusterId, { conditions: readonly SituationFlag[] }> = {
+  chronic_diseases: {
+    conditions: ["chronic_heart_disease", "chronic_lung_disease", "chronic_kidney_disease", "chronic_liver_disease", "diabetes", "asthma_severe", "copd"],
+  },
+  immunocompromise: {
+    conditions: ["immunodeficiency", "immunosuppressive_therapy", "cancer_active_treatment", "transplant_sot", "transplant_hsct"],
+  },
+  genetic_rare: {
+    conditions: ["trisomy_21", "asplenia", "complement_deficiency"],
+  },
+  other_risk_factors: {
+    conditions: ["obesity_bmi_ge_35", "neuromuscular_disease"],
+  },
+};
+
 /** Optional clinical values that set risk thresholds (NYHA, GOLD, GFR, CD4...). Never required: unknown -> refer or ask. */
 export interface ClinicalValues {
   nyhaClass?: 1 | 2 | 3 | 4;

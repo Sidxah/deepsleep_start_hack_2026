@@ -37,6 +37,7 @@ import {
 } from "@/lib/contracts";
 import { passageIn, tableTextIn, type Passage } from "@/lib/passages";
 import {
+  applyClusterGatewayAnswer,
   buildFollowUps,
   CARD_ORDER,
   coverageEvaluationDate,
@@ -428,6 +429,18 @@ export function applyAnswer(
       clinical[clinicalKey] = amount;
     }
     return { ...input, clinical };
+  }
+
+  // Check if this is a cluster gateway question (e.g., "cluster.chronic_diseases")
+  const clusterMatch = typeof field === "string" && (field as string).startsWith("cluster.");
+  if (clusterMatch) {
+    const clusterId = (field as string).replace("cluster.", "") as any;
+    const answer = toTriState(value);
+    if (answer) {
+      // Use applyClusterGatewayAnswer to auto-set cluster conditions if answered "no"
+      return applyClusterGatewayAnswer(clusterId, answer, input);
+    }
+    return input;
   }
 
   // Every remaining field is a situation flag (yes / no / unknown).

@@ -72,11 +72,10 @@ describe("Consultation form rules", () => {
     expect(state().input?.pharmacyCanton).toBe("ZH");
     expect(state().input?.requestedVaccines).toEqual(["influenza", "zoster"]);
     expect(state().pending).toBe(null);
-    expect(getFollowUpQuestions(state().input ?? newPatientInput()).map((q) => q.field)).toEqual(["immunodeficiency", "pregnant", "chronic_lung_disease"]);
-    const unknown = screen.getAllByRole("button", { name: translate(lang, "answer.unknown") });
-    const firstUnknown = unknown[0];
-    if (!firstUnknown) throw new Error("Missing engine-provided question");
-    fireEvent.click(firstUnknown);
+    expect(getFollowUpQuestions(state().input ?? newPatientInput()).map((q) => q.field)).toEqual(["pregnant", "immunodeficiency", "hasVaccinationRecord"]);
+    const immunoGroup = screen.getAllByRole("group").find((element) => element.getAttribute("aria-labelledby") === "followup-fu.immunodeficiency");
+    if (!immunoGroup) throw new Error("Missing engine-provided question");
+    fireEvent.click(within(immunoGroup).getByRole("button", { name: translate(lang, "answer.unknown") }));
     await waitFor(() => expect(state().input?.situations.immunodeficiency).toBe("unknown"));
     fireEvent.click(screen.getByRole("button", { name: lang === "de" ? "FR" : "DE" }));
     const switched = lang === "de" ? "fr" : "de";
@@ -88,7 +87,7 @@ describe("Consultation form rules", () => {
     expect(evaluate).toHaveBeenCalledTimes(1);
     expect(state().result?.input.ageYears).toBe(55);
     expect(state().result?.input.situations.immunodeficiency).toBe("unknown");
-    expect(state().result?.knowledgeVersion).toMatch(/-mock$/);
+    expect(state().result?.knowledgeVersion).not.toMatch(/mock/); // all eight vaccines on the engine since T19
     expect(screen.getAllByRole("article")).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: translate(switched, "result.otherVaccines", { count: 6 }) }));
     expect(screen.getAllByRole("article")).toHaveLength(state().result?.verdicts.length ?? 0);
@@ -161,9 +160,9 @@ describe("Consultation form rules", () => {
     await openApp({ ...operations, applyAnswer: apply });
     fireEvent.click(screen.getByRole("link", { name: translate("de", "home.ex1") }));
     await waitFor(() => expect(state().input?.ageYears).toBe(55));
-    const no = screen.getAllByRole("button", { name: translate("de", "answer.no") })[0];
-    if (!no) throw new Error("No follow-up answer control");
-    fireEvent.click(no);
+    const immunoGroup = screen.getAllByRole("group").find((element) => element.getAttribute("aria-labelledby") === "followup-fu.immunodeficiency");
+    if (!immunoGroup) throw new Error("No immunodeficiency question");
+    fireEvent.click(within(immunoGroup).getByRole("button", { name: translate("de", "answer.no") }));
     expect(state().input?.situations.immunodeficiency).toBe("no");
     fireEvent.click(screen.getByRole("button", { name: /Bearbeiten/ }));
     const group = screen.getAllByRole("group").find((element) => element.getAttribute("aria-labelledby") === "followup-fu.immunodeficiency");

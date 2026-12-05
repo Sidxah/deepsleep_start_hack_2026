@@ -17,7 +17,7 @@ import type {
   ProductTransitionRule,
   Rule,
 } from "@/lib/contracts";
-import { cardOf, dose, input, kbWith, testRule, TODAY } from "../__fixtures__/test-kb";
+import { cardOf, dose, input, kbWith, ruleById, testRule, TODAY } from "../__fixtures__/test-kb";
 import { buildContext, evaluate } from "../evaluate";
 import { evaluateDoseCount } from "./dose-count";
 import { evaluateExposure } from "./exposure";
@@ -163,9 +163,13 @@ describe("product_transition", () => {
 describe("pregnancy_window", () => {
   it("outside the window -> not indicated; inside -> due", () => {
     expect(evaluatePregnancyWindow(rsvPregnancy, context({ situations: { pregnant: "yes" }, pregnancyWeek: 20 })).applies).toBe(0);
-    expect(cardOf(run({ ageYears: 30, situations: { pregnant: "yes" }, pregnancyWeek: 20 }).verdicts, "rsv").status).toBe("not_indicated");
-    // Inside the window the indication holds, but this test kb has no RSV schedule row (kb lane, T18): no answer without a rule (PR #37 fix 2).
-    expect(cardOf(run({ ageYears: 30, situations: { pregnant: "yes" }, pregnancyWeek: 33, hasVaccinationRecord: "yes" }).verdicts, "rsv").status).toBe("information_missing");
+    // The RSV risk facts are answered "no" (unanswered they are unknown, PR #37 fix 1).
+    const riskNo = Object.fromEntries(
+      ruleById("RSV.REC.RISK", "risk_group").params.tiers.flatMap((tier) => (tier.anyOf === "all" ? [] : tier.anyOf.map((item) => [item.fact, "no"]))),
+    );
+    expect(cardOf(run({ ageYears: 30, situations: { pregnant: "yes", ...riskNo }, pregnancyWeek: 20 }).verdicts, "rsv").status).toBe("not_indicated");
+    // Inside the window: the single-dose row (dose_count, D05 p6 and D02 p21) gives due when no dose is recorded.
+    expect(cardOf(run({ ageYears: 30, situations: { pregnant: "yes", ...riskNo }, pregnancyWeek: 33, hasVaccinationRecord: "yes" }).verdicts, "rsv").status).toBe("due");
   });
 
   it("pregnancy not entered: undefined (-1) gives information missing, never a silent 'no' (PR #37 fix 1)", () => {

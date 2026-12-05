@@ -66,7 +66,7 @@ The front end builds against `src/lib/contracts.ts` through the facade `src/lib/
 - **The data pack stays internal** (00_README §4; details and commands in `docs/case/FABLE_KICKOFF.md` §7):
   - never copy a file from `docs/case/data/` anywhere else (another repo, gist, Lovable chat, `public/`, the bundle, Slack, Drive); `src/` imports only `src/knowledge/knowledge.json` (short quotes + table rows);
   - booklet images never in `public/` nor imported (the demo loads them from the laptop; SVG placeholders in mocks); never real patient data to any API; pipeline 1 calls no external API;
-  - any public link or the submission ZIP = a filtered copy without history (`git archive` excluding `docs/case`, `eval/gold`, `pipeline/build`).
+  - any public link or the submission ZIP = a filtered copy without history (`git archive` excluding `docs/case`, `eval/gold`, `eval/cases`, `pipeline/build`).
 - **Zero hard-coding** on demo names, IDs or scenario titles. Judges may use data we have never seen.
 - **Lovable MCP** (`lovable` server). Read-only tools (`list_files`, `read_file`, `get_diff`, `list_messages`) are free; use them to see what Lovable generated. `send_message`, `create_project` and `deploy_project` **consume the team's Lovable credits**: only with the tech lead's explicit OK, and never while A is prompting Lovable on the web.
 - **Lovable.** Never rename or delete branches. Merge commits only, no squash or rebase. No files over 100 MB. Never push while a Lovable prompt is running. `git pull` before working on `main`.

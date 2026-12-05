@@ -10,6 +10,7 @@ import type { BookletReview, FollowUpQuestion, InterpretedBookletEntry } from "@
 import { render } from "@/lib/engine";
 import { card, field, fieldLabel, primaryBtn, smallDark, smallLight, textBtn } from "./classes";
 import { Questions } from "./Questions";
+import { SexChoice } from "./SexChoice";
 
 interface Props {
   review: BookletReview;
@@ -61,7 +62,7 @@ export function BookletForm({ review, onReview, identity, onIdentity, questions,
           <p className="text-[15px] font-semibold">{t("v3.patient")}</p>
           <span className="text-[13px] text-faint">{t("v3.readFromBooklet")}</span>
         </div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-3">
           <label className="min-w-0">
             <span className={fieldLabel}>{t("v3.nameAsWritten")}</span>
             <input
@@ -94,6 +95,7 @@ export function BookletForm({ review, onReview, identity, onIdentity, questions,
               {header.addressRaw ?? header.postcodeRaw ?? <span className="text-faint">{t("v3.notRead")}</span>}
             </p>
           </div>
+          <SexChoice value={identity.sex} onChange={(sex) => onIdentity({ ...identity, sex })} />
         </div>
       </div>
 

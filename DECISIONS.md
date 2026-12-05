@@ -410,6 +410,15 @@
 - **Watch out**: the question text goes to Nebius when the local parser recognises nothing (it may hold an age, a place or a health fact): CLAUDE.md and ARCHITECTURE §10 now say so. The V3 page uses the parser only for its example; the chat panel still sends nothing.
 - **Code**: `src/engine/parse-local.ts`, `src/lib/question-client.ts`, `src/server/parse-question.ts`, `src/routes/api/parse.ts`
 
+### D32 — Sex entered in the form: a man is no longer asked about pregnancy (Sat 22:30, tech lead)
+- **Numbering**: D31 is taken by pull request #76 (missing rule rows); renumber at merge time if another entry took D32.
+- **Question**: the engine asks "is the person pregnant?" whenever the answer changes a card, also for a man of 78: `PatientInput` has no sex and the sources give no age limit for pregnancy. How do we stop the question without inventing a rule?
+- **Alternatives**: a `sex` field in the contract and in the engine (a contract change across the lanes, the night before submission); an age limit for the question (no source gives one: an invented number); the sex as an optional entry of the form that answers the two pregnancy facts for a man (chosen).
+- **Decision**: two optional buttons "female / male" in the patient block of the form and of the booklet review, kept in memory with the identity, never in the engine input, a URL or storage. "Male" writes `pregnant: "no"` and `postpartum_lt_4_weeks: "no"` where the pharmacist gave no answer (an answer already given is kept); the engine then has no reason to ask. "Female" or nothing entered changes nothing.
+- **Measured**: `bun run test` 374/374 (372 on main + 2 screen tests through the real facade), `bunx tsc --noEmit` clean, `bun run build` OK. Browser, dev server, form in French, 67 years, NE, flu: 3 questions without the sex, 2 with "male" (the pregnancy question is gone); answer shown; switch to German: patient box reads "Geschlecht: Mann", "2 von 2 beantwortet"; 0 console error.
+- **Watch out**: a woman of 88 is still asked (no sourced age limit). The booklet review has the same two buttons but was not checked in the browser (it needs a photo and a model key); its input goes through the same line of code. The buttons are optional: a pharmacist who skips them gets the questions as before.
+- **Code**: `src/components/flow/sex.ts`, `SexChoice.tsx`, `NewPatientPage.tsx`, `PatientForm.tsx`, `BookletForm.tsx`, `ProfileBox.tsx`, `src/components/app/AppState.tsx`, `src/i18n/ui.ts`, `src/test/flow.test.tsx` · **Partner quote**: —
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |

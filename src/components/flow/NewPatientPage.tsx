@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useAppState } from "@/components/app/AppState";
+import { EMPTY_IDENTITY, useAppState } from "@/components/app/AppState";
 import { hasRequiredFacts, validBirthDate } from "@/components/consultation/facts";
 import { pendingEntries } from "@/components/booklet/review";
 import { defaultSelectedVaccines } from "@/components/verdict/presentation";
@@ -32,6 +32,7 @@ import type { ContentsItem } from "./ContentsRail";
 import { PatientForm } from "./PatientForm";
 import { SideColumn } from "./SideColumn";
 import { ScanZone } from "./ScanZone";
+import { situationsForSex } from "./sex";
 
 
 /** The vaccines of the patient sheet: those the pharmacist asked about, and those with a dose due or planned. */
@@ -92,12 +93,14 @@ export function NewPatientPage() {
   // What the engine receives. The name never enters it; the birth date only when no age was typed.
   const manualInput: PatientInput = {
     ...draft,
+    situations: situationsForSex(draft.situations, identity.sex),
     pharmacyCanton,
     birthDate: draft.ageYears === null ? validBirthDate(identity.birthDate) : null,
     fromBookletId: null,
   };
   const bookletInput: PatientInput | null = review && {
     ...draft,
+    situations: situationsForSex(draft.situations, identity.sex),
     ageYears: null,
     birthDate: review.birthDate,
     pharmacyCanton: pharmacyCanton ?? review.reading.cantonInferred,
@@ -185,7 +188,7 @@ export function NewPatientPage() {
     setPatientInput(null);
     setAnswers({});
     setFollowUpQuestions([]);
-    setIdentity({ lastName: next.reading.header.nameRaw ?? "", firstName: "", birthDate: "" });
+    setIdentity({ ...EMPTY_IDENTITY, lastName: next.reading.header.nameRaw ?? "" });
     setResult(null);
     setEditing(false);
     setFailed(false);
@@ -213,7 +216,7 @@ export function NewPatientPage() {
     setPatientInput(null);
     setAnswers({});
     setFollowUpQuestions([]);
-    setIdentity({ lastName: "", firstName: "", birthDate: "" });
+    setIdentity(EMPTY_IDENTITY);
     setResult(null);
     setScan("idle");
   }
@@ -250,7 +253,7 @@ export function NewPatientPage() {
   // The form is shown only once the pharmacist chose it ("Fill in the form"): from then on an input exists in memory.
   const formOpen = patientInput !== null;
   const untouched = draft.ageYears === null && draft.requestedVaccines.length === 0 && Object.keys(answers).length === 0
-    && identity.lastName === "" && identity.firstName === "" && identity.birthDate === "";
+    && identity.lastName === "" && identity.firstName === "" && identity.birthDate === "" && identity.sex === "";
   const canSubmit = hasRequiredFacts(manualInput);
   const notice = failed ? t("consult.evaluateFailed")
     : pharmacyCanton === null ? t("home.noCanton")

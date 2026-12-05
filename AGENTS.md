@@ -36,3 +36,4 @@ use the editor.
 
 - Serve IBM Plex font files locally and expose typography, control sizing and layout through shared CSS tokens/components. Why: all screens inherit the counter-interface design without third-party runtime requests.
 - Use the shared DeepSleep SVG wordmark in the shell and an outlined DS monogram for the favicon. Why: product identity remains bilingual while team branding stays minimal.
+- Consultation presentation receives operations exported by the protected facade; result screens only render its stored output. Why: UI-authored questions or verdicts would break the deterministic boundary.

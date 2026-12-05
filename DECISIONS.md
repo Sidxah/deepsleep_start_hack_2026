@@ -146,6 +146,13 @@
 - **Watch out**: mocks are not validated answers; they react only to canton (NE, ZH), cantonal minimum age, immunodeficiency and the confirmed booklet date.
 - **Code**: `src/knowledge/schema.ts`, `src/lib/engine.ts`, `src/mocks/`, `src/i18n/answers.ts`
 
+### D12 — Consultation presentation uses the delivered facade (Sat 03:13, front end)
+- **Question**: how to connect consultation inputs and the result screen while keeping the engine lane protected?
+- **Alternatives**: create UI-owned scenario logic (rejected); import mocks directly (rejected); inject only the operations exported by `src/lib/engine.ts` into the consultation presentation (chosen).
+- **Decision**: the consultation stores inputs and the facade-produced result in React memory; the result page displays stored verdicts, dates, reasons and calculations, rendering answer references through the facade. Form validation checks syntax and the requested 0–120 input range only, never computes age or verdicts. Mock output is visibly labelled.
+- **Measured**: 56/56 tests passed, including 13 consultation tests; seven content URLs returned HTTP 200 with page-specific metadata. Tests cover example 1 in DE/FR, unknown answers, editing, chip removal, refusal without partial prefill, retry, language switching during parsing, age zero and limits, birth-date syntax, result failure, and private navigation.
+- **Watch out**: live tablet screenshots and browser console checks remain unverified: Playwright could not launch because the sandbox's preset executable is missing. The facade remains mock-backed, not clinically validated.
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |

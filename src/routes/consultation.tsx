@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PagePlaceholder } from "@/components/app/PagePlaceholder";
+import { ConsultationWorkspace } from "@/components/consultation/ConsultationWorkspace";
+import { newPatientInput, applyAnswer, parseQuestion, getFollowUpQuestions, evaluateConsultation, render, getKnowledgeBase } from "@/lib/engine";
+
+const operations = { newPatientInput, applyAnswer, parseQuestion, getFollowUpQuestions, evaluateConsultation, render };
 
 export const Route = createFileRoute("/consultation")({
   head: () => ({ meta: [
@@ -10,5 +13,5 @@ export const Route = createFileRoute("/consultation")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
   ] }),
-  component: () => <PagePlaceholder titleKey="page.consultation" />,
+  component: () => <ConsultationWorkspace operations={operations} knowledgeVersion={getKnowledgeBase().knowledgeVersion} />,
 });

@@ -9,8 +9,10 @@
 
 # Consultation
 
-- [ ] Approve the consultation implementation plan.
-- [ ] Receive the protected UI facade `src/lib/engine.ts` and its dependencies (currently absent).
-- [ ] Build bilingual basic facts, parsed-question states and engine-driven follow-ups.
-- [ ] Connect in-memory consultation evaluation and navigation to `/result`.
-- [ ] Test the specified example, language switching, privacy and tablet layouts.
+- [x] Approve the consultation implementation plan.
+- [x] Receive the protected UI facade `src/lib/engine.ts` and its dependencies.
+- [x] Build bilingual basic facts, parsed-question states and engine-driven follow-ups.
+- [x] Connect in-memory consultation evaluation and navigation to `/result`.
+- [x] Display facade-produced consultation results on the result page (additional user request).
+- [x] Test the specified example, language switching, privacy, refusal, retry and age/date input limits (56 tests pass overall).
+- [ ] Verify live tablet layouts and browser console at 1024×768 and 768×1024 — blocked: the sandbox's preset Playwright executable is missing; no browser run completed.

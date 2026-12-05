@@ -876,7 +876,7 @@ export interface ConsultationResult {
   coadministration: CoadministrationAnswer | null;
   refusal: Refusal | null;
   generalWarnings: TemplateRef[]; // e.g. "OKP pharmacy rules apply from 01.01.2027"
-  computedInMs: number; // excluded from determinism and parity checks
+  computedInMs: number; // always 0 from the facade (results stay deeply equal); measured time: lastEvaluationMs() in src/lib/engine.ts
 }
 
 // ───────────────────────────── Booklet reader (server function + engine) ─────────────────────────────

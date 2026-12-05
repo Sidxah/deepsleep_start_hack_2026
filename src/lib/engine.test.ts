@@ -17,6 +17,7 @@ import {
   getKnowledgeBase,
   getPatientExplainers,
   isKnowledgeLoaded,
+  lastEvaluationMs,
   mergeKnowledge,
   newPatientInput,
   REAL_VACCINES,
@@ -85,10 +86,11 @@ describe("facade: hybrid consultation", () => {
     expect(result.coverageEvaluationDate).toBe("2027-01-01");
   });
 
-  it("is deterministic apart from the measured time", () => {
+  it("is deterministic; the measured time is kept outside the result", () => {
     const input = patient({ ageYears: 67, pharmacyCanton: "NE" });
-    expect({ ...evaluateConsultation(input), computedInMs: 0 }).toEqual({ ...evaluateConsultation(input), computedInMs: 0 });
-    expect(evaluateConsultation(input).computedInMs).toBeLessThan(50);
+    expect(evaluateConsultation(input)).toEqual(evaluateConsultation(input));
+    expect(lastEvaluationMs()).not.toBeNull();
+    expect(lastEvaluationMs() ?? Infinity).toBeLessThan(50);
   });
 
   it("first sample question (55 years, ZH, influenza + zoster): three questions, citing requested vaccines only", () => {

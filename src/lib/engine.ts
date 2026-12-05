@@ -74,10 +74,23 @@ function now(): number {
   return typeof performance === "undefined" ? 0 : performance.now();
 }
 
+let lastMs: number | null = null;
+
+/**
+ * Measures the computation without writing the time into the result: two evaluations of the same
+ * input are strictly equal (the screens compare results with a deep equality). The measured time
+ * is read with `lastEvaluationMs()`.
+ */
 function timed(compute: () => ConsultationResult): ConsultationResult {
   const start = now();
   const result = compute();
-  return { ...result, computedInMs: Math.round((now() - start) * 10) / 10 };
+  lastMs = Math.round((now() - start) * 10) / 10;
+  return result;
+}
+
+/** Duration of the last evaluation in milliseconds (null = nothing evaluated yet). */
+export function lastEvaluationMs(): number | null {
+  return lastMs;
 }
 
 /**
@@ -396,7 +409,7 @@ export async function parseQuestion(text: string, lang: Lang): Promise<ParsedQue
 }
 
 /**
- * Computes every card for this person. Same input, same result (except `computedInMs`).
+ * Computes every card for this person. Same input, same result (duration: `lastEvaluationMs()`).
  * Throws while the knowledge base is loading: a verdict is never replaced by a mock.
  */
 export function evaluateConsultation(input: PatientInput): ConsultationResult {

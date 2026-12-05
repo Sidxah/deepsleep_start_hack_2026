@@ -1207,6 +1207,29 @@ export const sentences = {
     fr: () => "La personne souffre-t-elle d'une déficience en complément ?",
     en: () => "Does the person have a complement deficiency?",
   }),
+
+  // ── Cluster gateway questions (grouped conditions) ──
+  "question.cluster.chronic_diseases": s({
+    de: () => "Hat die Person eine chronische Erkrankung (Herz, Lunge, Nieren, Leber, Diabetes)?",
+    fr: () => "La personne souffre-t-elle d'une maladie chronique (cœur, poumons, reins, foie, diabète) ?",
+    en: () => "Does the person have a chronic disease (heart, lung, kidney, liver, diabetes)?",
+  }),
+  "question.cluster.immunocompromise": s({
+    de: () => "Hat die Person ein geschwächtes Immunsystem (Immunmangel, Immunsuppression, Krebs, Transplantation)?",
+    fr: () => "La personne a-t-elle un système immunitaire affaibli (immunodéficience, immunosuppression, cancer, transplantation) ?",
+    en: () => "Does the person have a weakened immune system (immunodeficiency, immunosuppression, cancer, transplant)?",
+  }),
+  "question.cluster.genetic_rare": s({
+    de: () => "Hat die Person eine genetische oder seltene Erkrankung (Trisomie 21, Asplenie, Komplementdefizit)?",
+    fr: () => "La personne souffre-t-elle d'une maladie génétique ou rare (trisomie 21, asplénisme, déficience en complément) ?",
+    en: () => "Does the person have a genetic or rare disease (Down syndrome, asplenia, complement deficiency)?",
+  }),
+  "question.cluster.other_risk_factors": s({
+    de: () => "Hat die Person andere Risikofaktoren (hohes BMI, neurologische Erkrankung)?",
+    fr: () => "La personne a-t-elle d'autres facteurs de risque (IMC élevé, maladie neurologique) ?",
+    en: () => "Does the person have other risk factors (high BMI, neurological disease)?",
+  }),
+
   "question.why_changes_answer_for": s<{ vaccines: string }>({
     de: (p) => `Ändert die Antwort für: ${vaccineList(p.vaccines, "de")}.`,
     fr: (p) => `Change la réponse pour : ${vaccineList(p.vaccines, "fr")}.`,

@@ -56,7 +56,7 @@ export function BookletForm({ review, onReview, identity, onIdentity, questions,
         <button type="button" className={textBtn} onClick={onScanAgain}>{t("v3.scanAgain")}</button>
       </div>
 
-      <div data-booklet-recap className={`${card} px-6 pb-[22px] pt-5`}>
+      <div id="booklet-patient" data-booklet-recap className={`${card} scroll-mt-6 px-6 pb-[22px] pt-5`}>
         <div className="mb-3 flex items-baseline gap-[10px]">
           <p className="text-[15px] font-semibold">{t("v3.patient")}</p>
           <span className="text-[13px] text-faint">{t("v3.readFromBooklet")}</span>
@@ -97,7 +97,7 @@ export function BookletForm({ review, onReview, identity, onIdentity, questions,
         </div>
       </div>
 
-      <div className={`${card} px-6 pb-[10px] pt-5`}>
+      <div id="booklet-entries" className={`${card} scroll-mt-6 px-6 pb-[10px] pt-5`}>
         <div className="mb-[14px] flex flex-wrap items-baseline gap-3">
           <h2 className="m-0 font-heading text-[18px] font-medium">{t("v3.entriesTitle")}</h2>
           <span className="text-[14px] text-muted-foreground">{t("v3.entries", { n: review.entries.length })}</span>
@@ -146,7 +146,7 @@ export function BookletForm({ review, onReview, identity, onIdentity, questions,
       </div>
 
       {questions.length > 0 && (
-        <div className={`${card} px-6 pb-[6px] pt-5`}>
+        <div id="booklet-questions" className={`${card} scroll-mt-6 px-6 pb-[6px] pt-5`}>
           <Questions questions={questions} answers={answers} onAnswer={onAnswer} />
         </div>
       )}

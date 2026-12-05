@@ -48,7 +48,7 @@ export function AnswerView({ result, review, identity, questions, answers, examp
   return (
     <div data-answer className="mx-auto flex w-full max-w-[1080px] flex-1 items-stretch gap-8 px-6 pb-6 pt-8">
       <div className="sticky top-6 flex max-h-[calc(100vh-48px)] w-[240px] flex-none flex-col gap-5 self-start overflow-y-auto">
-        <ProfileBox result={result} review={review} identity={identity} questions={questions} answers={answers} onEdit={onEdit} />
+        <ProfileBox input={result.input} review={review} identity={identity} questions={questions} answers={answers} onEdit={onEdit} />
         <ContentsRail items={contents} onGo={(id) => { if (asList) setOpenRow(id.slice(2) as VaccineId); }} />
       </div>
       <div className="flex min-w-0 flex-[0_1_760px] flex-col gap-5">

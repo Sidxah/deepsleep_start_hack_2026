@@ -52,7 +52,7 @@ export function ScanZone({ state, demoBooklets, formOpen, onOpenForm, onFiles, o
           )}
         </div>
         <span role="status" className="text-[14px] text-muted-foreground">
-          {state === "reading" ? t("booklet.reading") : state === "failed" ? <span className="text-destructive">{t("booklet.failed")}</span> : t("v3.scanHint")}
+          {state === "reading" ? t("booklet.reading") : state === "failed" ? <span className="text-destructive">{t("booklet.failed")}</span> : null}
         </span>
         <input
           ref={input}
@@ -71,9 +71,9 @@ export function ScanZone({ state, demoBooklets, formOpen, onOpenForm, onFiles, o
       {demoBooklets.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-hair pt-3 text-[13px] text-faint">
           <span>{t("v3.demo")}</span>
-          {demoBooklets.map((review) => (
+          {demoBooklets.map((review, i) => (
             <button key={review.reading.bookletId} type="button" className={`${textBtn} text-[13px]`} onClick={() => onDemo(review)}>
-              {review.reading.bookletId}{review.reading.cantonInferred ? ` · ${review.reading.cantonInferred}` : ""}
+              {t("v3.demoBooklet", { n: i + 1 })}{review.reading.cantonInferred ? ` · ${t(`canton.${review.reading.cantonInferred}`)}` : ""}
             </button>
           ))}
         </div>

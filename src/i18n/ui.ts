@@ -336,10 +336,10 @@ const base = {
   // V3: form first, then the answer (src/components/flow)
   "v3.newPatient": { de: "Neuer Patient", fr: "Nouveau patient" },
   "v3.scan": { de: "Impfausweis scannen", fr: "Scanner le carnet" },
-  "v3.scanHint": { de: "Foto oder Datei · füllt das Formular aus", fr: "Photo ou fichier · remplit le formulaire" },
   "v3.orForm": { de: "oder das Formular ausfüllen", fr: "ou remplir le formulaire" },
   "v3.fillForm": { de: "Formular ausfüllen", fr: "Remplir le formulaire" },
-  "v3.demo": { de: "Demo-Ausweise", fr: "Carnets de démo" },
+  "v3.demo": { de: "Zum Ausprobieren", fr: "Pour essayer" },
+  "v3.demoBooklet": { de: "Beispiel-Impfausweis {n}", fr: "Carnet d'exemple {n}" },
   "v3.patient": { de: "Patient", fr: "Patient" },
   "v3.optional": { de: "optional", fr: "facultatif" },
   "v3.optionalPh": { de: "Optional", fr: "Facultatif" },

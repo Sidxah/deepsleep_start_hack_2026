@@ -2,25 +2,26 @@ import type { PatientIdentity, RecordedAnswers } from "@/components/app/AppState
 import { validBirthDate } from "@/components/consultation/facts";
 import { formatDateCH } from "@/i18n/display";
 import { ui, useT, type UiKey } from "@/i18n/ui";
-import type { BookletReview, ConsultationResult, FollowUpQuestion } from "@/lib/contracts";
+import type { BookletReview, FollowUpQuestion, PatientInput } from "@/lib/contracts";
 import { useAppState } from "@/components/app/AppState";
 import { render } from "@/lib/engine";
 import { card, textBtn } from "./classes";
 
 interface Props {
-  result: ConsultationResult;
+  /** The input as entered or read: of the result on the answer, of the booklet while it is being confirmed. */
+  input: PatientInput;
   review: BookletReview | null;
   identity: PatientIdentity;
   questions: FollowUpQuestion[];
   answers: RecordedAnswers;
-  onEdit: () => void;
+  /** No "Edit" button when the pharmacist is already on the form. */
+  onEdit?: () => void;
 }
 
 /** "Patient" box above the contents: what was entered, as entered. No value is computed here. */
-export function ProfileBox({ result, review, identity, questions, answers, onEdit }: Props) {
+export function ProfileBox({ input, review, identity, questions, answers, onEdit }: Props) {
   const t = useT();
   const { lang } = useAppState();
-  const input = result.input;
   const name = [identity.firstName.trim(), identity.lastName.trim()].filter(Boolean).join(" ");
   const born = formatDateCH(review ? review.birthDate : validBirthDate(identity.birthDate));
   const age = input.ageYears !== null ? t("v3.years", { n: input.ageYears }) : "";
@@ -47,7 +48,7 @@ export function ProfileBox({ result, review, identity, questions, answers, onEdi
       <div className="flex items-baseline gap-2">
         <p className="text-[12.5px] text-faint">{t("v3.patient")}</p>
         <span className="flex-1" />
-        <button type="button" className={`${textBtn} text-[13px]`} onClick={onEdit}>{t("common.edit")}</button>
+        {onEdit && <button type="button" className={`${textBtn} text-[13px]`} onClick={onEdit}>{t("common.edit")}</button>}
       </div>
       <p className="mb-2 mt-1 text-[17px] font-semibold leading-[1.3]">{title}</p>
       {rows.map((row) => (

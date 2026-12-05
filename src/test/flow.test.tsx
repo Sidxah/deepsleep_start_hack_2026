@@ -68,8 +68,10 @@ async function fillForm(lang: MandatoryLang, age: number, vaccines: VaccineId[],
   await waitFor(() => one("[data-answer]"));
 }
 
+/** Opens a demo booklet by its place in the facade's list: the buttons show a number and the canton, never an id. */
 async function openBooklet(lang: MandatoryLang, id: string) {
-  fireEvent.click(await screen.findByRole("button", { name: new RegExp(`^${id}\\b`) }));
+  const index = facade.getDemoBooklets().findIndex((booklet) => booklet.reading.bookletId === id);
+  fireEvent.click(await screen.findByRole("button", { name: new RegExp(`^${translate(lang, "v3.demoBooklet", { n: index + 1 })}\\b`) }));
   await waitFor(() => one("[data-booklet-recap]"));
 }
 
@@ -263,6 +265,34 @@ describe("V3 form, then the answer (questions of case 1)", () => {
     expect(screen.getByRole("button", { name: translate(lang, "v3.showAnswer") })).toBeDisabled();
     expect(screen.queryByRole("button", { name: translate(lang, "v3.fillForm") })).toBeNull();
     expect(screen.getByRole("button", { name: translate(lang, "v3.scan") })).toBeTruthy(); // scanning stays possible
+  });
+
+  it("names the demo booklets by number and canton, and shows no hint next to the buttons", async () => {
+    await openHome("fr", "NE", { form: false });
+    const booklets = facade.getDemoBooklets();
+    const names = booklets.map((booklet, i) => `${translate("fr", "v3.demoBooklet", { n: i + 1 })}${booklet.reading.cantonInferred ? ` · ${translate("fr", `canton.${booklet.reading.cantonInferred}`)}` : ""}`);
+    for (const name of names) expect(await screen.findByRole("button", { name })).toBeTruthy();
+    for (const booklet of booklets) expect(screen.queryByRole("button", { name: new RegExp(`^${booklet.reading.bookletId}\\b`) })).toBeNull();
+    expect(text(one("[data-form] [role=status]"))).toBe("");
+  });
+
+  it("shows the patient box and the contents on the left as soon as a booklet is read", async () => {
+    await openHome("fr", "NE", { form: false });
+    await openBooklet("fr", "B2");
+    const review = memory().review!;
+    const box = one("[data-profile]");
+    expect(text(box)).toContain(formatDateCH(review.birthDate));
+    expect(text(box)).toContain(translate("fr", "v3.entries", { n: review.entries.length }));
+    expect(within(box).queryByRole("button", { name: translate("fr", "common.edit") })).toBeNull();
+    const contents = within(screen.getByRole("navigation", { name: translate("fr", "v3.contents") }));
+    expect(contents.getByText(translate("fr", "v3.entriesTitle"))).toBeTruthy();
+    expect(contents.queryByText(translate("fr", "v3.questions")) !== null).toBe(all("[data-question]").length > 0);
+    // Still there on the answer, now with "Edit".
+    confirmAll("fr");
+    fireEvent.click(screen.getByRole("button", { name: translate("fr", "v3.showStatus") }));
+    await waitFor(() => one("[data-answer]"));
+    expect(within(one("[data-profile]")).getByRole("button", { name: translate("fr", "common.edit") })).toBeTruthy();
+    expect(screen.getByRole("navigation", { name: translate("fr", "v3.contents") })).toBeTruthy();
   });
 
   it("goes from the two buttons to the booklet without opening the form", async () => {

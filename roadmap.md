@@ -25,3 +25,12 @@
 - [x] Remove duplicate follow-up explanation and make content-page titles follow DE/FR.
 - [x] Run focused tests and verify the exact age-67 NE question → ZH sheet flow in the simulated UI.
 - [ ] Verify live tablet layouts, screenshots and console at 1024×768 and 768×1024 — blocked: the preset Chromium executable is absent; no live browser verification completed.
+
+# Prompt 5 — Booklet
+
+- [ ] Fix browser-title ownership so every route follows the UI language.
+- [ ] Build photo/upload, reading, cancellation, retry and demo selection.
+- [ ] Build immutable pharmacist review, crops, corrections and separate non-evaluated entries.
+- [ ] Evaluate through the facade, store review/input/result in memory and navigate to results.
+- [ ] Add bilingual enum labels and fictional SVG demo pages.
+- [ ] Run flow and safety-rule tests; check tablet layouts if the preset browser becomes available.

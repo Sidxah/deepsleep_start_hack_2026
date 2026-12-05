@@ -17,6 +17,7 @@ const line = (over: Record<string, unknown> = {}) => ({
 const page = (over: Record<string, unknown> = {}) => ({
   formLanguage: "de",
   coverage: "complete",
+  photoQuality: "good",
   header: {
     nameRaw: null,
     addressRaw: null,
@@ -179,6 +180,14 @@ describe("deadline of the double read", () => {
     });
     const { reading } = await readBookletImage(image, { model: "slow", check: { model: "fast" }, deadlineMs: 50 });
     expect(reading.model.model).toBe("fast");
+    expect(reading.lines[0]!.fieldWarnings).toContainEqual({ field: "date", reason: "low_confidence" });
+  });
+});
+
+describe("poor photo", () => {
+  it("flags every date of a photo the model calls poor (rotated, blurred, too small)", async () => {
+    fetchMock.mockResolvedValueOnce(answer(page({ photoQuality: "poor" })));
+    const { reading } = await readBookletImage(image);
     expect(reading.lines[0]!.fieldWarnings).toContainEqual({ field: "date", reason: "low_confidence" });
   });
 });

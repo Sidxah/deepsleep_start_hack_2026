@@ -10,6 +10,7 @@ Return one JSON object and nothing else, with exactly these keys:
 {
  "formLanguage": "de" | "fr" | "it" | "unknown",
  "coverage": "complete" | "partial",   // "partial" if some vaccination rows on the photo cannot be read at all (cut off, blurred, covered)
+ "photoQuality": "good" | "poor",   // "poor" if the photo is rotated or upside down, clearly tilted, blurred, too small to read every character, or cut off
  "header": {"nameRaw", "addressRaw", "birthDateRaw", "sexRaw", "postcodeRaw", "allergiesRaw", "remarksRaw"},   // each: string as written, or null if absent from this photo or empty; postcodeRaw = the postcode digits of the address
  "headerConfidence": {"birthDate": "high"|"medium"|"low"|"n/a", "postcode": "high"|"medium"|"low"|"n/a"},   // "n/a" when not on this photo
  "sections": [{"headingRaw": printed table title, "pageNumber": printed page number or null, "rows": number of filled rows}],   // every vaccination table on the photo, empty ones included (rows: 0)

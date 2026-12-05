@@ -65,6 +65,7 @@ export const bookletPageSchema = z
   .object({
     formLanguage: z.enum(["de", "fr", "it", "unknown"]),
     coverage: z.enum(["complete", "partial"]), // partial: some rows on the photo could not be read at all
+    photoQuality: z.enum(["good", "poor"]), // poor: rotated, tilted, blurred, too small or cut off -> every date is confirmed
     header: z
       .object({
         nameRaw: text,

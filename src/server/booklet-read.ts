@@ -125,7 +125,11 @@ const EMPTY_HEADER: BookletReading["header"] = {
 };
 
 export function toBookletReading(answer: BookletPageAnswer, image: string, meta: LlmCallMeta, imageIndex = 0): BookletReading {
-  const lines = answer.lines.map((raw, index) => toLine(raw, index, imageIndex));
+  // Robustness bench (05.12): on a rotated photo both models misread the same date; a poor photo is never trusted silently.
+  const lines = answer.lines.map((raw, index) => {
+    const line = toLine(raw, index, imageIndex);
+    return answer.photoQuality === "poor" ? lowered(line, ["date"]) : line;
+  });
   const sectionsSeen = answer.sections.map((section) => ({
     pageNumber: section.pageNumber,
     sectionType: sectionTypeOf(section.headingRaw),

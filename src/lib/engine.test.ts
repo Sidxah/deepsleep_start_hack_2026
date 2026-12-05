@@ -179,12 +179,15 @@ describe("facade: booklet", () => {
 
 describe("realBackend (all eight vaccines on the engine, active from B5)", () => {
   it("answers 'information missing' for vaccines without rule rows instead of a mock card", () => {
-    const backend = createRealBackend(mergeKnowledge(officialKb, narrowKb));
+    // Rows of four vaccines removed, so the test holds whichever vaccines are encoded today.
+    const missing = ["covid19", "tbe", "rsv", "meningococcal"];
+    const merged = mergeKnowledge(officialKb, narrowKb);
+    const backend = createRealBackend({ ...merged, rules: merged.rules.filter((rule) => !missing.includes(rule.vaccine)) });
     const result = backend.evaluateConsultation(patient({ ageYears: 67, pharmacyCanton: "NE" }));
     expect(result.knowledgeVersion).not.toMatch(/mock/);
     expect(result.verdicts).toHaveLength(8);
     expect(result.verdicts.filter((item) => item.status === "information_missing").map((item) => item.vaccine)).toEqual(
-      expect.arrayContaining(["covid19", "zoster", "pneumococcal", "tbe", "rsv", "meningococcal"]),
+      expect.arrayContaining(missing),
     );
   });
 });

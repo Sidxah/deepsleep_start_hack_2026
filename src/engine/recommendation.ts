@@ -69,7 +69,7 @@ function notEncoded(): StatusResult {
 /** Extra reason lines about entries that were read but not counted. */
 function ignoredEntryReasons(undocumented: number, withoutDate: number): TemplateRef[] {
   const reasons: TemplateRef[] = [];
-  if (undocumented > 0) reasons.push(ref("reason.undocumented_entries_ignored", { count: undocumented }));
+  if (undocumented > 0) reasons.push(ref("reason.childhood_entries_ignored", { count: undocumented }));
   if (withoutDate > 0) reasons.push(ref("reason.entries_without_date_ignored", { count: withoutDate }));
   return reasons;
 }

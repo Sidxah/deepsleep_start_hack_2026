@@ -110,7 +110,7 @@ Le serveur ne voit **jamais** l'âge, le canton ou l'historique saisis. Trois fo
 | Fichier | Entrée | Sortie | Modèle |
 |---|---|---|---|
 | `booklet.ts` (`readBooklet`) | `ReadBookletRequest` (1 page par appel, 4 en parallèle côté client) | `BookletReading` | vision Nebius (Gemini si mesuré meilleur, D6) |
-| `parse-question.ts` (`parseQuestion`) | `ParseQuestionRequest` | `ParsedQuestion` | Nebius, seulement si le parse local (`src/engine/parse-local.ts`) est incomplet |
+| `parse-question.ts` (`parseQuestionOnServer`, route `/api/parse`) | `ParseQuestionRequest` | `{ fields, model }` (champs fixes, le navigateur fusionne) | Nebius, seulement si le parse local (`src/engine/parse-local.ts`) ne reconnaît rien (D30) |
 | `voice-token.ts` (`voiceToken`) | — | `VoiceTokenResponse` | ElevenLabs |
 
 **Lecteur de carnet** : le modèle **transcrit** (`[?]` pour un caractère illisible, `null` si illisible), confiance par champ, drapeaux, lectures alternatives, `bbox`.
@@ -179,7 +179,7 @@ construit une KB candidate, relance tests et eval (`KB_PATH`), écrit `pipeline/
 ## 10. Erreurs, vie privée
 
 - Aucune règle pour un cas → « je ne sais pas, vérifier <source> ». Fait inconnu qui change le verdict → question, jamais d'hypothèse silencieuse.
-- Données fictives uniquement. Moteur dans le navigateur ; âge, canton, situations et historique ne quittent pas l'appareil. Rien n'est stocké (pas de `localStorage`
+- Données fictives uniquement. Moteur dans le navigateur ; âge, canton, situations et historique ne quittent pas l'appareil. Exception (D30) : si le parse local ne reconnaît rien, le texte libre de la question part vers `/api/parse` et Nebius (il peut contenir un âge, un lieu ou un fait de santé) ; ni stocké ni journalisé. Rien n'est stocké (pas de `localStorage`
   pour les données patient ; seuls langue et canton de la pharmacie). Server functions sans état, sans log des contenus.
 - **Question ouverte (garde-fou 6)** : photo du carnet vers un modèle de vision cloud ? Mitigations : carnets fictifs ; nom et adresse transcrits pour le pré-remplissage mais gardés en mémoire seulement, jamais stockés ni journalisés (D20) ; serveur sans état ; saisie manuelle toujours disponible.
 

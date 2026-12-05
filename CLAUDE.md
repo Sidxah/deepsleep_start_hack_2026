@@ -30,7 +30,7 @@ Three owners work from GitHub issues (see "Lanes" below). **Lovable is no longer
 ## Architecture principle (do not break it)
 Official sources (`docs/case/data/`) → **pipeline 1, offline Python** (`pipeline/navkb/`: extract, verbatim-quote validation, conflict detection, human review) → `src/knowledge/knowledge.json` → **pure TS engine in the browser** (`src/engine/`) decides → `TemplateRef` rendered by `src/i18n/answers.ts`.
 **No LLM writes a verdict or a justification.**
-Server = 3 functions (`src/server/booklet.ts`, `parse-question.ts`, `voice-token.ts`) + the wrapper `src/server/llm.ts`. It never receives the patient's age, canton or history.
+Server = 3 functions (`src/server/booklet.ts`, `parse-question.ts`, `voice-token.ts`) + the wrapper `src/server/llm.ts`. It never receives the patient's structured input (age, canton, history). Exception (D30): when the local parser recognises nothing, the free question text the pharmacist typed goes to `/api/parse` and Nebius, which may contain an age, a place or a health fact; not stored, not logged.
 The front end builds against `src/lib/contracts.ts` through the facade `src/lib/engine.ts`, in mock mode first (`src/mocks/*.ts`). The real engine replaces the mocks without changing the contracts or the facade signatures.
 
 ## Stack & commands (generated from a Lovable template on Dec 4; Lovable no longer used)

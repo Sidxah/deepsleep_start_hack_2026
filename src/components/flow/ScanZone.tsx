@@ -1,16 +1,13 @@
 import { useRef } from "react";
 import { useT } from "@/i18n/ui";
-import type { BookletReview } from "@/lib/contracts";
-import { card, primaryBtn, secondaryBtn, textBtn } from "./classes";
+import { card, primaryBtn, secondaryBtn } from "./classes";
 
 interface Props {
   state: "idle" | "reading" | "failed";
-  demoBooklets: BookletReview[];
   /** True once the pharmacist chose to fill in the form by hand: the button is then not shown. */
   formOpen: boolean;
   onOpenForm: () => void;
   onFiles: (files: File[]) => void;
-  onDemo: (review: BookletReview) => void;
 }
 
 function CameraIcon() {
@@ -35,7 +32,7 @@ function FormIcon() {
  * The two ways in: "Scan the booklet" (a photo or a file fills in the form; the reading itself happens
  * behind the facade) or "Fill in the form" by hand. The form is shown only after that second button.
  */
-export function ScanZone({ state, demoBooklets, formOpen, onOpenForm, onFiles, onDemo }: Props) {
+export function ScanZone({ state, formOpen, onOpenForm, onFiles }: Props) {
   const t = useT();
   const input = useRef<HTMLInputElement>(null);
   return (
@@ -68,16 +65,6 @@ export function ScanZone({ state, demoBooklets, formOpen, onOpenForm, onFiles, o
           }}
         />
       </div>
-      {demoBooklets.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-hair pt-3 text-[13px] text-faint">
-          <span>{t("v3.demo")}</span>
-          {demoBooklets.map((review, i) => (
-            <button key={review.reading.bookletId} type="button" className={`${textBtn} text-[13px]`} onClick={() => onDemo(review)}>
-              {t("v3.demoBooklet", { n: i + 1 })}{review.reading.cantonInferred ? ` · ${t(`canton.${review.reading.cantonInferred}`)}` : ""}
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

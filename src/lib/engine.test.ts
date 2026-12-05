@@ -3,6 +3,7 @@
  * the six other cards are still the mock ones (MOCK badge). Patients are fictional.
  */
 import { describe, expect, it, vi } from "vitest";
+import { mockDemoBooklets } from "@/mocks/booklets";
 
 import { narrowKb, officialKb, ruleById } from "@/engine/__fixtures__/test-kb";
 import { knowledgeBaseSchema } from "@/knowledge/schema";
@@ -12,7 +13,6 @@ import {
   createRealBackend,
   evaluateBooklet,
   evaluateConsultation,
-  getDemoBooklets,
   getFollowUpQuestions,
   getKnowledgeBase,
   getPatientExplainers,
@@ -175,7 +175,7 @@ describe("facade: hybrid consultation", () => {
 
 describe("facade: booklet", () => {
   it("French demo booklet: dT booster due since 07.09.2024 in five steps, same dates in German and French", () => {
-    const review = getDemoBooklets().find((item) => item.reading.bookletId === "B2");
+    const review = mockDemoBooklets().find((item) => item.reading.bookletId === "B2");
     if (!review) throw new Error("demo booklet B2 missing");
     const result = evaluateBooklet(review, newPatientInput());
     const booster = result.verdicts.find((item) => item.vaccine === "dtp_booster");
@@ -194,7 +194,7 @@ describe("facade: booklet", () => {
 
 describe("facade: booklet sections that were not photographed", () => {
   const b2 = () => {
-    const review = getDemoBooklets().find((item) => item.reading.bookletId === "B2");
+    const review = mockDemoBooklets().find((item) => item.reading.bookletId === "B2");
     if (!review) throw new Error("demo booklet B2 missing");
     return review;
   };

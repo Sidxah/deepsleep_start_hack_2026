@@ -90,8 +90,8 @@ describe("dT booster", () => {
     expect(card.insuranceCoverage.evaluatedAt).toBe("2027-01-01");
     expect(pages(card.insuranceCoverage.citations)).toContain("D02 p4");
     expect(card.unreviewedRules).toBe(true);
-    // The copied entry of 1977 is listed, never counted.
-    expect(card.reasons.map((item) => item.key)).toContain("reason.undocumented_entries_ignored");
+    // The copied entry of 1977 counts (D29) but is older than 2004: it changes nothing, no childhood note.
+    expect(card.reasons.map((item) => item.key)).not.toContain("reason.childhood_entries_ignored");
   });
 
   it("takes 'today' as a parameter", () => {

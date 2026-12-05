@@ -389,6 +389,27 @@
 - **Watch out**: the ATC → antigen table follows the WHO ATC names, which are not saved offline nor quoted (shortcut noted in `brands.py`); J07AJ52 is read as dTpa (pertussis with toxoids). Brands absent from the current list are mostly older products: a Swissmedicinfo or archive source would be needed for them. Brands still never appear on result cards.
 - **Code**: `pipeline/navkb/brands.py`, `pipeline/tests/test_brands.py`, `pipeline/navkb/validate.py`, `pipeline/navkb/candidate.py`, `src/engine/booklet-interpret.ts`, `src/lib/booklet-client.ts`, `src/lib/engine.ts`
 
+### D29 — Booklet interpretation finished: century from the label, copied entries count, childhood doses do not, no demo booklet (Sat 20:30, WilenYaici, #7)
+- **Question**: the four open points of #7 (amendments a, b, c and the pack README on childhood vaccinations).
+- **Decision**:
+  - (b) Century of a 2-digit year: the label's expiry year (4 digits) decides, the dose being given on or before it; if that year is before the birth year there is no date and the warning `century_conflict`. Without an expiry year, the window 1950..today; the birth year only breaks a tie and never removes the only candidate (a misread birth date cannot make a dose vanish).
+  - (c) "(recopié)", "lt. Pat.", no stamp: counted as documented doses, with the warning `copied_or_no_stamp` (the line still needs the pharmacist's confirmation). Mentor question 9 is still open.
+  - Childhood doses (pack README: real cards hold childhood vaccinations to "read but not count for adult recommendations"): a dose whose every possible day falls before the birthday of the Art. 12a age is listed but not counted. The age is read from the knowledge base (row N-min-age of the cantonal table), not written in the code. Exception chosen by the team: any dose carrying tetanus or diphtheria (the dT card counts by antigen), whose next date follows from a dose given at 11-15 years (D01 p14, CASE test 6). The card says "n childhood entries not counted".
+  - (a) The app offers no demo booklet: only a photo is read. Tests scan a file and receive the fictional fixture of `src/mocks/booklets.ts`.
+  - Postcode to canton: not done. The pack has no postcode table; downloading swisstopo's official directory was declined (Sat 20:30): the pharmacist picks the canton.
+- **Alternatives**: childhood = before 16 for every vaccine (breaks CASE test 6) or no rule (counts infant pneumococcal doses for an adult); the team chose "before 16, except dT".
+- **Measured**: `bun run test` 372/372, eval 16/16 cases, 38/38 fields, 0 safety errors, DE/FR 16/16.
+- **Watch out**: the mock backend (used while the knowledge base loads) still holds the demo transcriptions and ships in the client bundle; amendment (a) asks to move them to `eval/gold`. A childhood line outside the eight vaccines (MMR) still needs a confirmation click.
+- **Code**: `src/engine/booklet-interpret.ts`, `src/engine/dates.ts` (`centuryOf`), `src/engine/booklet.ts` (`adultAgeOf`, `inputFromBooklet`), `src/lib/engine.ts`, `src/components/flow/ScanZone.tsx`, `NewPatientPage.tsx`, `src/i18n/answers.ts`
+
+### D30 — Question parser: local words first, Nebius fills only the empty fields (Sat 20:30, WilenYaici, #9)
+- **Question**: how does the question bar read a free question without letting a model decide or write?
+- **Alternatives**: model first (latency and cost on every question; T05 timeout 20 s); local only (misses phrasing outside the word lists); local first, server only when the local parse is unsure (`confidence: "low"`) (chosen).
+- **Decision**: `src/engine/parse-local.ts` (words only, no number) answers first; the old mock parser now calls it. When unsure, the browser posts to `/api/parse`; the model returns fixed fields only (vaccine ids, canton code, age, two situations, "asks for a brand", question types), checked by zod. Local fields win, the model fills the empty ones. Refusal messages stay templates. A down or invalid model leaves the local result. From the model, a situation is taken only when it says "yes": its "false" could be a default, and a guessed "no" would silence a safety question. The browser waits 45 s (the server's two 20 s attempts, D22).
+- **Measured**: 6 parser tests (GSK Q1 in DE and FR give the same fields, "rappel tétanos, 67 ans, Neuchâtel", brand refusal, yellow fever), 4 fallback tests, 3 server tests. Live: `/api/parse` with Kimi-K3, one question, 2.1 s; "septuagénaire" gave no age (not guessed).
+- **Watch out**: the question text goes to Nebius when the local parser recognises nothing (it may hold an age, a place or a health fact): CLAUDE.md and ARCHITECTURE §10 now say so. The V3 page uses the parser only for its example; the chat panel still sends nothing.
+- **Code**: `src/engine/parse-local.ts`, `src/lib/question-client.ts`, `src/server/parse-question.ts`, `src/routes/api/parse.ts`
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |

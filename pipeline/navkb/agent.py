@@ -154,7 +154,7 @@ def remember_pages(files: list[dict], data_dir: Path = DATA_DIR, snapshot: Path 
     changed = False
     for item in files:
         if item["kind"] == "pdf" and item["status"] == "unchanged" and known.get(item["sourceId"], {}).get("sha256") != item["sha256"]:
-            known[item["sourceId"]] = {"sha256": item["sha256"], "pages": page_texts(data_dir / item["file"])}
+            known[item["sourceId"]] = {"sha256": item["sha256"], "pages": page_texts(source_path(item["file"], data_dir))}
             changed = True
     if changed:
         snapshot.parent.mkdir(parents=True, exist_ok=True)
@@ -172,7 +172,7 @@ def changed_pages(item: dict, data_dir: Path, snapshot: Path) -> list[int] | Non
     before = old_pages(item, snapshot)
     if before is None:
         return None
-    after = page_texts(data_dir / item["file"])
+    after = page_texts(source_path(item["file"], data_dir))
     count = max(len(before), len(after))
     return [i + 1 for i in range(count) if i >= len(before) or i >= len(after) or before[i] != after[i]]
 

@@ -145,7 +145,7 @@ def test_unchanged_files_do_nothing(env):
     result = run_check(env)
     assert result["verdict"] == "unchanged"
     assert {item["status"] for item in result["files"]} == {"unchanged"}
-    assert len(result["files"]) == 10  # 7 PDFs, the cantonal table, the Swissmedic list (kept in the repo), the metadata workbook
+    assert len(result["files"]) == 12  # 7 PDFs, the cantonal table, the metadata workbook; kept in the repo: the Swissmedic list, 2 official French PDFs
     assert not env["root"].exists()
 
 
@@ -351,7 +351,7 @@ def test_the_service_answers_local_origins_only(env):
     try:
         status, headers, body = call("/scan", "http://localhost:8081")
         assert status == 200 and headers["Access-Control-Allow-Origin"] == "http://localhost:8081"
-        assert len(body["files"]) == 10
+        assert len(body["files"]) == 12
         assert call("/scan", "https://example.org")[0] == 403
         assert call("/check", "https://example.org", "POST", b"{}")[0] == 403
         assert call("/check", "http://localhost:8081", "POST", b"{}")[2]["verdict"] == "unchanged"

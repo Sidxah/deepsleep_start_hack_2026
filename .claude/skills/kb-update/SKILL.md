@@ -17,6 +17,7 @@ Never edit `src/knowledge/knowledge.json` by hand and never write in `docs/case/
 4. Apply, **human only** (the person types their own name):
    `bun run kb:apply pipeline/updates/<date>-T01 --by <name>`
    Refused if the proposal has a safety error or was already applied. Writes the next `knowledgeVersion` and a DE/FR change-log entry.
+   Auto mode (only if the person asks for it): `bun run kb:apply <folder> --auto` applies only when all gold tests are green with 0 safety errors; the version gets "+auto", `approvedBy` is null and changed rules go back to "validated", so the app shows them as not reviewed. A human still reviews it later.
 5. Run `bun run test` and `bun run eval`, and commit `knowledge.json` with the message "working kb update <version>".
    Do **not** run `bun run kb:build` afterwards: it rebuilds from the data pack, which still holds the old table, and would undo the update (and `kb:test`'s rebuild check fails until the pack owner replaces the source file). Say this to the person.
 

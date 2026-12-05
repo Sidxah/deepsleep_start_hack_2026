@@ -272,6 +272,15 @@
 - **Watch out**: a page that changes on every request (date, session id in the HTML, e.g. D05 bulletin page, cantonal pages) will notify each pass: a human sees a "new version" with no rule change. Fix if it happens: hash only the PDF link or the main text.
 - **Code**: `pipeline/navkb/watch.py`, `pipeline/sources/watchlist.json`, `pipeline/tests/test_watch.py`
 
+### D22 — Auto-approve mode, published as "not reviewed" (Sat 13:00, tech lead, T32)
+- **Numbering**: next free number on this branch; renumber at merge time if another entry took D22.
+- **Question**: can an update reach the counter without waiting for a human, and stay honest about it?
+- **Alternatives**: never (D8 only: an update waits as long as the reviewer is away); auto-apply on every change (rejected: a wrong row would reach the counter unflagged); auto-apply only when every gold test is green with 0 safety errors, and label the result "not reviewed" (chosen, opt-in).
+- **Decision**: `bun run kb:apply <folder> --auto` (exclusive with `--by`). Refused unless `testsAfter` is all green (passed = total > 0) and has 0 safety errors. The version gets a "+auto" segment, `changeLog[].approvedBy` is null, the DE/FR summary says "nicht geprüft" / "non vérifiée", changed rules go back to `reviewStatus "validated"` (the cards then show the "rule not yet reviewed" badge). The next human version counts on (".2+auto" → ".3"). The facade exports `isUnreviewedVersion(version)`, which finds "+auto" even when "+partial-mock" follows it; the front end adds the global banner (DE + FR) from it.
+- **Measured**: 6 new pytest tests (stale proposal with 1 safety error refused; 15/16 refused; 16/16 applied with "+auto" and approvedBy null; changed rule → validated; version counting; human apply without a name refused) and 2 vitest tests for the helper.
+- **Watch out**: the gate is the gold: 16 cases cannot cover every row of the table. Default stays the human apply (D8). The banner itself is front-lane work, not in this change.
+- **Code**: `pipeline/navkb/update.py` (`apply(..., auto=True)`), `src/lib/engine.ts` (`isUnreviewedVersion`)
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |

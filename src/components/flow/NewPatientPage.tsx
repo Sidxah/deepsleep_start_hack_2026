@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { EMPTY_IDENTITY, useAppState } from "@/components/app/AppState";
 import { hasRequiredFacts, validBirthDate } from "@/components/consultation/facts";
 import { pendingCount } from "@/components/booklet/review";
+import type { ChatReply } from "./ChatLauncher";
 import { defaultSelectedVaccines } from "@/components/verdict/presentation";
 import { reevaluateInput } from "@/components/verdict/reevaluate";
 import { useT } from "@/i18n/ui";
@@ -24,6 +25,7 @@ import {
   loadKnowledge,
   newPatientInput,
   parseQuestion,
+  render,
   readBooklet,
   realVaccines,
 } from "@/lib/engine";
@@ -204,19 +206,22 @@ export function NewPatientPage() {
     setScan("idle");
   }
 
-  async function readFiles(files: File[]) {
+  /** True when the booklet was read and its review is open. */
+  async function readFiles(files: File[]): Promise<boolean> {
     const id = ++request.current;
     setScan("reading");
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("timeout")), bookletReadBudgetMs(files.length)); });
       const read = await Promise.race([readBooklet(files), timeout]);
-      if (id !== request.current) return;
+      if (id !== request.current) return false;
       // A photo not read (model down, timeout, format the browser cannot open) is never shown as an empty booklet.
-      if (read.reading.status === "error" || read.reading.status === "timeout") setScan("failed");
-      else startBooklet(read);
+      if (read.reading.status === "error" || read.reading.status === "timeout") { setScan("failed"); return false; }
+      startBooklet(read);
+      return true;
     } catch {
       if (id === request.current) setScan("failed");
+      return false;
     } finally {
       clearTimeout(timer);
     }
@@ -247,9 +252,50 @@ export function NewPatientPage() {
     }
   }
 
+  // The question box of the answer: the parser names facts (vaccines, age, canton, situations), the page adds
+  // them to the input and the engine evaluates again. A refusal is the parser's template, rendered by the facade.
+  async function ask(text: string): Promise<ChatReply> {
+    const parsed = await parseQuestion(text, lang);
+    if (parsed.status !== "ok") return { kind: "not_understood" };
+    if (parsed.refusal) {
+      const refs = [parsed.refusal.message, ...(parsed.refusal.whereToCheck ? [parsed.refusal.whereToCheck] : [])];
+      return { kind: "refusal", lines: refs.map((ref) => render(ref, lang)) };
+    }
+    const named = parsed.vaccines.length > 0 || parsed.ageYears !== null || parsed.canton !== null || Object.keys(parsed.situations).length > 0;
+    if (!named) return { kind: "not_understood" };
+    const canton = parsed.canton ?? pharmacyCanton;
+    const situations = situationsForSex({ ...draft.situations, ...parsed.situations }, identity.sex);
+    try {
+      if (review && bookletInput) {
+        if (pendingCount(review) > 0) return { kind: "missing" };
+        const used: PatientInput = { ...bookletInput, situations, pharmacyCanton: canton ?? review.reading.cantonInferred };
+        const computed = evaluateBooklet(review, used);
+        if (parsed.canton) setPharmacyCanton(parsed.canton);
+        show(computed, used);
+        return { kind: "updated" };
+      }
+      const used: PatientInput = {
+        ...manualInput,
+        situations,
+        pharmacyCanton: canton,
+        ageYears: birthDate === null ? parsed.ageYears ?? draft.ageYears : null,
+        requestedVaccines: [...draft.requestedVaccines, ...parsed.vaccines.filter((id) => !draft.requestedVaccines.includes(id))],
+      };
+      if (!hasRequiredFacts(used)) return { kind: "missing" };
+      const computed = await evaluateConsultationWhenReady(used);
+      if (parsed.canton) setPharmacyCanton(parsed.canton);
+      show(computed, used);
+      return { kind: "updated" };
+    } catch {
+      return { kind: "not_understood" };
+    }
+  }
+
   if (result && !editing) {
     return (
       <AnswerView
+        onAsk={ask}
+        onFiles={readFiles}
         result={result}
         review={review}
         identity={identity}

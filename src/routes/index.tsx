@@ -3,9 +3,9 @@ import { NewPatientPage } from "@/components/flow/NewPatientPage";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
-    { title: "Start | Impf-Navigator" },
+    { title: "Start | PharmaSee" },
     { name: "description", content: "Impfberatung starten oder Impfausweis prüfen – mit Quelle, Version und Datum. Demo für Schweizer Apotheken." },
-    { property: "og:title", content: "Start | Impf-Navigator" },
+    { property: "og:title", content: "Start | PharmaSee" },
     { property: "og:description", content: "Impfberatung starten oder Impfausweis prüfen – mit Quelle, Version und Datum. Demo für Schweizer Apotheken." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },

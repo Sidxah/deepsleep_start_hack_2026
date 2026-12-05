@@ -5,7 +5,7 @@ import { KbAgentPanel } from "@/components/kbagent/KbAgentPanel";
 export const Route = createFileRoute("/kb-agent")({
   head: () => ({
     meta: [
-      { title: "Wissensbasis-Agent | Impf-Navigator" },
+      { title: "Wissensbasis-Agent | PharmaSee" },
       {
         name: "description",
         content:

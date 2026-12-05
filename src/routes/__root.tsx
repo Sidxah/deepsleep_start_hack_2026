@@ -87,9 +87,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Impf-Navigator" },
+      { title: "PharmaSee" },
       { name: "description", content: "Vaccination counter assistant for Swiss pharmacies (demo, fictional data)." },
-      { property: "og:title", content: "Impf-Navigator" },
+      { property: "og:title", content: "PharmaSee" },
       { property: "og:description", content: "Vaccination counter assistant for Swiss pharmacies (demo, fictional data)." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

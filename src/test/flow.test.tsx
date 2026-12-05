@@ -581,3 +581,61 @@ describe("V3 booklet: read, confirm, status per vaccine", () => {
     expect(frDates).toContain("15.12.2026"); // CASE.md, booklet B2: zoster dose 2
   });
 });
+
+describe("V3 question box of the answer: the parser names facts, the engine answers", () => {
+  function askInBox(lang: MandatoryLang, question: string) {
+    fireEvent.click(screen.getByRole("button", { name: translate(lang, "v3.chat") }));
+    fireEvent.change(one("[data-chat] input:not([type=file])"), { target: { value: question } });
+    fireEvent.click(screen.getByRole("button", { name: translate(lang, "v3.chatSend") }));
+  }
+
+  it("a vaccine named in the box is added to the input and evaluated through the facade", async () => {
+    await openHome("fr", "BE");
+    await fillForm("fr", 78, ["rsv"]);
+    const question = translate("fr", "vaccine.zoster");
+    const parsed = await facade.parseQuestion(question, "fr");
+    expect(parsed.vaccines).toContain("zoster");
+    askInBox("fr", question);
+    await waitFor(() => expect(memory().input?.requestedVaccines).toEqual(["rsv", ...parsed.vaccines.filter((id) => id !== "rsv")]));
+    const { input, result } = memory();
+    expect(input).toMatchObject({ ageYears: 78, pharmacyCanton: "BE" });
+    expect(result).toEqual(facade.evaluateConsultation(input!));
+    const verdict = result!.verdicts.find((item) => item.vaccine === "zoster")!;
+    expect(one("[data-status]", one('[data-verdict="zoster"]')).dataset["status"]).toBe(verdict.status);
+    expect(text(one("[data-chat-status]"))).toBe(translate("fr", "v3.chatUpdated"));
+  });
+
+  it("a brand question shows the parser's refusal template and changes nothing", async () => {
+    await openHome("fr", "BE");
+    await fillForm("fr", 78, ["rsv"]);
+    const before = memory();
+    const question = "Quelle marque de vaccin contre le zona ?";
+    const parsed = await facade.parseQuestion(question, "fr");
+    expect(parsed.refusal).not.toBeNull();
+    askInBox("fr", question);
+    await waitFor(() => one("[data-chat-refusal]"));
+    expect(text(one("[data-chat-refusal]"))).toContain(facade.render(parsed.refusal!.message, "fr").replace(/ /g, " "));
+    expect(memory().input).toEqual(before.input);
+    expect(memory().result).toEqual(before.result);
+  });
+
+  it("a text that names nothing says so and changes nothing", async () => {
+    await openHome("de", "BE");
+    await fillForm("de", 78, ["rsv"]);
+    const before = memory();
+    askInBox("de", "xyzzy");
+    await waitFor(() => expect(text(one("[data-chat-status]"))).toBe(translate("de", "v3.chatNotUnderstood")));
+    expect(memory().input).toEqual(before.input);
+  });
+
+  it("a photo added in the box opens the booklet review", async () => {
+    await openHome("fr", "NE");
+    await fillForm("fr", 67, ["zoster"]);
+    reader.next = mockDemoBooklets()[0]!;
+    fireEvent.click(screen.getByRole("button", { name: translate("fr", "v3.chat") }));
+    fireEvent.change(one("[data-chat-files]"), { target: { files: [new File(["fictional"], "page.jpg", { type: "image/jpeg" })] } });
+    await waitFor(() => one("[data-booklet-recap]"));
+    expect(memory().review?.reading.bookletId).toBe(reader.next.reading.bookletId);
+    expect(memory().result).toBeNull();
+  });
+});

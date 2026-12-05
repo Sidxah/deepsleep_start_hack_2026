@@ -288,6 +288,9 @@ export function unavailableReading(images: string[], error: LlmCallMeta["error"]
   };
 }
 
+/** Booklet tables that hold doses of the eight vaccines (MMR holds none of them). */
+const BOOKLET_TABLES: BookletSectionType[] = ["dtp_polio", "tbe", "influenza", "other"];
+
 /** The reading of one booklet from its pages (one call per photo). Header: the first value found. */
 export function mergeReadings(readings: BookletReading[]): BookletReading {
   if (readings.length === 0) return unavailableReading([], null);
@@ -306,7 +309,11 @@ export function mergeReadings(readings: BookletReading[]): BookletReading {
   );
 
   const seen = readings.flatMap((reading) => reading.sectionsSeen);
-  const seenTypes = new Set(seen.map((item) => item.sectionType));
+  const seenTypes = new Set([...seen.map((item) => item.sectionType), ...lines.map((line) => line.sectionType)]);
+  // A booklet has one table per vaccine group (a card has only "basic" and "other" grids): a table that
+  // no photo shows was not photographed, which is not "empty" (#56).
+  const isBooklet = [...seenTypes].some((type) => type === "dtp_polio" || type === "tbe" || type === "influenza" || type === "mmr");
+  const missingTables = isBooklet ? BOOKLET_TABLES.filter((type) => !seenTypes.has(type)) : [];
   const header = { ...first.header };
   for (const reading of readings.slice(1)) {
     const fields = reading.header;
@@ -319,7 +326,7 @@ export function mergeReadings(readings: BookletReading[]): BookletReading {
     header.remarksRaw ??= fields.remarksRaw;
   }
   const headerWarnings: BookletHeaderWarning[] = readings.flatMap((reading) => reading.headerWarnings);
-  const notPhotographed = [...new Set(readings.flatMap((reading) => reading.sectionsNotPhotographed))].filter((type) => !seenTypes.has(type));
+  const notPhotographed = [...new Set([...readings.flatMap((reading) => reading.sectionsNotPhotographed), ...missingTables])].filter((type) => !seenTypes.has(type));
   const errorModel = readings.find((item) => item.model.error !== null)?.model.error ?? null;
 
   return {

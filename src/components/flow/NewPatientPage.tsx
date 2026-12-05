@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppState } from "@/components/app/AppState";
 import { hasRequiredFacts, validBirthDate } from "@/components/consultation/facts";
-import { pendingEntries } from "@/components/booklet/review";
+import { pendingCount } from "@/components/booklet/review";
 import { defaultSelectedVaccines } from "@/components/verdict/presentation";
 import { reevaluateInput } from "@/components/verdict/reevaluate";
 import { useT } from "@/i18n/ui";
@@ -96,9 +96,10 @@ export function NewPatientPage() {
     birthDate: draft.ageYears === null ? validBirthDate(identity.birthDate) : null,
     fromBookletId: null,
   };
+  // The booklet's birth date sets the age; without one, the age the pharmacist gives to the engine's question.
   const bookletInput: PatientInput | null = review && {
     ...draft,
-    ageYears: null,
+    ageYears: review.birthDate ? null : draft.ageYears,
     birthDate: review.birthDate,
     pharmacyCanton: pharmacyCanton ?? review.reading.cantonInferred,
     requestedVaccines: [],
@@ -148,7 +149,10 @@ export function NewPatientPage() {
   }, [pharmacyCanton]);
 
   function answer(question: FollowUpQuestion, value: string | number | null) {
-    setPatientInput(applyAnswer(draft, question, value));
+    const next = applyAnswer(draft, question, value);
+    // The pharmacy canton lives in the app state (header), which both inputs read: an answer must land there.
+    if (question.field === "pharmacyCanton") setPharmacyCanton(next.pharmacyCanton);
+    setPatientInput(next);
     setAnswers({ ...answers, [question.id]: value });
     setFailed(false);
   }
@@ -172,7 +176,7 @@ export function NewPatientPage() {
   }
 
   function submitBooklet() {
-    if (!review || !bookletInput || pendingEntries(review).length > 0) return;
+    if (!review || !bookletInput || pendingCount(review) > 0) return;
     try {
       show(evaluateBooklet(review, bookletInput), bookletInput);
     } catch {
@@ -199,7 +203,10 @@ export function NewPatientPage() {
     try {
       const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("timeout")), bookletReadBudgetMs(files.length)); });
       const read = await Promise.race([readBooklet(files), timeout]);
-      if (id === request.current) startBooklet(read);
+      if (id !== request.current) return;
+      // A photo not read (model down, timeout, format the browser cannot open) is never shown as an empty booklet.
+      if (read.reading.status === "error" || read.reading.status === "timeout") setScan("failed");
+      else startBooklet(read);
     } catch {
       if (id === request.current) setScan("failed");
     } finally {
@@ -258,7 +265,7 @@ export function NewPatientPage() {
 
   if (review && bookletInput) {
     // The booklet was read: the patient box and the contents are already on the left while the pharmacist confirms.
-    const pending = pendingEntries(review).length;
+    const pending = pendingCount(review);
     const contents: ContentsItem[] = [
       { id: "booklet-patient", label: t("v3.patient"), sub: t("v3.readFromBooklet"), token: null },
       {

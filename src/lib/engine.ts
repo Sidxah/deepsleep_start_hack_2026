@@ -43,6 +43,7 @@ import {
   evaluateCoadministrationAnswer,
   generalWarnings,
   inputFromBooklet,
+  withUnphotographedSections,
   linkFollowUps,
   orderCards,
   type CardEvaluator,
@@ -139,7 +140,7 @@ export function createRealBackend(knowledge: KnowledgeBase): EngineBackend {
     readBooklet: mockBackend.readBooklet,
     evaluateBooklet: (review, input) => {
       const filled = inputFromBooklet(review, input);
-      return evaluate(filled, knowledge, filled.referenceDate);
+      return withUnphotographedSections(evaluate(filled, knowledge, filled.referenceDate), review);
     },
   };
 }
@@ -195,7 +196,7 @@ export function createHybridBackend(knowledge: KnowledgeBase): EngineBackend {
     evaluateConsultation: evaluateHybrid,
     getDemoBooklets: mockBackend.getDemoBooklets,
     readBooklet: mockBackend.readBooklet,
-    evaluateBooklet: (review, input) => evaluateHybrid(inputFromBooklet(review, input)),
+    evaluateBooklet: (review, input) => withUnphotographedSections(evaluateHybrid(inputFromBooklet(review, input)), review),
   };
 }
 

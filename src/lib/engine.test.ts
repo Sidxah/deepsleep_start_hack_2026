@@ -192,6 +192,42 @@ describe("facade: booklet", () => {
   });
 });
 
+describe("facade: booklet sections that were not photographed", () => {
+  const b2 = () => {
+    const review = getDemoBooklets().find((item) => item.reading.bookletId === "B2");
+    if (!review) throw new Error("demo booklet B2 missing");
+    return review;
+  };
+
+  it("TBE page not photographed and no TBE dose read: information missing, not 'start the series'", () => {
+    const review = b2();
+    expect(review.reading.sectionsNotPhotographed).toContain("tbe");
+    const card = evaluateBooklet(review, newPatientInput()).verdicts.find((item) => item.vaccine === "tbe");
+    expect(card?.status).toBe("information_missing");
+    expect(card?.nextDoseDate).toBeNull();
+    expect(card?.reasons[0]?.key).toBe("reason.tbe_section_not_photographed");
+    for (const lang of ["de", "fr"] as const) expect(render(card!.reasons[0]!, lang)).toMatch(/FSME/);
+    expect(card?.whereToCheck).not.toBeNull();
+  });
+
+  it("a dose read elsewhere in the booklet still counts: the card keeps its computed status", () => {
+    const review = b2();
+    const withDose = {
+      ...review,
+      reading: { ...review.reading, sectionsNotPhotographed: [...review.reading.sectionsNotPhotographed, "influenza" as const] },
+    };
+    const card = evaluateBooklet(withDose, newPatientInput()).verdicts.find((item) => item.vaccine === "influenza");
+    expect(card?.status).toBe("due");
+  });
+
+  it("the same booklet with the TBE page photographed and empty keeps the computed status", () => {
+    const review = b2();
+    const photographed = { ...review, reading: { ...review.reading, sectionsNotPhotographed: [], sectionsEmpty: ["tbe" as const] } };
+    const card = evaluateBooklet(photographed, newPatientInput()).verdicts.find((item) => item.vaccine === "tbe");
+    expect(card?.status).not.toBe("information_missing");
+  });
+});
+
 describe("realBackend (all eight vaccines on the engine, active from B5)", () => {
   it("answers 'information missing' for vaccines without rule rows instead of a mock card", () => {
     // Rows of four vaccines removed, so the test holds whichever vaccines are encoded today.

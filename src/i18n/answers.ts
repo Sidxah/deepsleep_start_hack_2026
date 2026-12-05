@@ -289,6 +289,10 @@ export const sentences = {
       `Dès ${yearsFr(p.minAge)} : 1 dose unique d'un vaccin conjugué (PCV). Aucune dose inscrite.`,
     en: (p) => `From ${yearsEn(p.minAge)}: one single dose of a conjugate vaccine (PCV). No dose recorded.`,
   }),
+  "reason.booklet_section_not_photographed": s({
+    de: () => "Diese Seite des Impfausweises wurde nicht fotografiert: Status unbekannt.",
+    fr: () => "Cette page du carnet n'a pas été photographiée : statut inconnu.",
+  }),
   "reason.tbe_section_not_photographed": s({
     de: () => "Die FSME-Seite des Impfausweises wurde nicht fotografiert: Status unbekannt.",
     fr: () => "La page FSME du carnet n'a pas été photographiée : statut inconnu.",
@@ -1047,6 +1051,10 @@ export const sentences = {
     fr: () =>
       "Aucune règle disponible pour ce canton : vérifier auprès du pharmacien cantonal ou dans le texte cantonal.",
     en: () => "No rule is available for this canton: check with the cantonal pharmacy authority or in the cantonal text.",
+  }),
+  "check.booklet_section_not_photographed": s({
+    de: () => "Fehlende Seite des Impfausweises fotografieren oder Impfungen erfragen.",
+    fr: () => "Photographier la page manquante du carnet ou demander les vaccinations.",
   }),
   "check.tbe_status_and_exposure": s({
     de: () => "FSME-Seite des Impfausweises und Zeckenexposition erfragen.",

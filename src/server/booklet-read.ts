@@ -22,10 +22,15 @@ export interface BookletImage {
   dataBase64: string;
 }
 
-export interface ReadOptions {
-  model?: string;
-  extraBody?: Record<string, unknown>;
+export interface ModelSetting {
+  model?: string | undefined;
+  extraBody?: Record<string, unknown> | undefined;
+}
+
+export interface ReadOptions extends ModelSetting {
   imageIndex?: number;
+  check?: ModelSetting | undefined; // second model read in parallel: disagreements become warnings, failover if the first fails
+  todayYear?: number; // for the "date in the future" check; default: current year
 }
 
 const UNREADABLE = "[?]";
@@ -162,10 +167,100 @@ export function fallbackReading(image: string, meta: LlmCallMeta): BookletReadin
   };
 }
 
-export async function readBookletImage(
-  image: BookletImage,
-  options: ReadOptions = {},
-): Promise<{ reading: BookletReading; usage: TokenUsage | null }> {
+// ─── zero silent errors: code checks and the double read (phase 4) ───
+
+/** Numbers of a raw date, month words kept as text: "12. MRZ. 2024" -> ["12", "MRZ", "2024"]. */
+const dateParts = (raw: string) => raw.split(/[^0-9A-Za-zÀ-ÿ]+/).filter(Boolean);
+/** Canonical digits of a raw date, leading zeros dropped per group: "03.11.2025" and "3.11.2025" agree. */
+const dateKey = (raw: string | null) => (raw ?? "").split(/[^0-9]+/).filter(Boolean).map(Number).join(".");
+
+/** Code checks on one transcription: impossible day or month, a 4-digit year in the future -> low confidence. */
+export function checkDate(line: BookletLine, todayYear: number): BookletLine {
+  const parts = line.dateRaw ? dateParts(line.dateRaw).filter((p) => /^\d+$/.test(p)) : [];
+  const [d, m] = parts.length === 3 ? parts.map(Number) : [];
+  const impossible =
+    (d !== undefined && (d < 1 || d > 31)) ||
+    (m !== undefined && (m < 1 || m > 12)) ||
+    parts.some((p) => p.length === 4 && Number(p) > todayYear);
+  if (!impossible || line.confidence.date === "low") return line;
+  const next = { ...line, confidence: { ...line.confidence, date: "low" as const } };
+  return { ...next, fieldWarnings: fieldWarningsOf(next) };
+}
+
+const brandKey = (line: BookletLine) =>
+  (line.label?.brandRaw ?? line.productRaw ?? "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 5);
+const lotOf = (line: BookletLine) => (line.lotRaw ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/O/g, "0");
+const columnsKey = (line: BookletLine) =>
+  line.markedColumnsRaw.map((c) => c.toLowerCase().replace(/[^a-zà-ÿ]/g, "").slice(0, 5)).sort().join("|");
+
+/** How well two transcriptions of the same photo describe the same row (0 = not the same row). */
+function sameRow(a: BookletLine, b: BookletLine): number {
+  if (a.sectionType !== b.sectionType) return 0;
+  const date = a.dateRaw !== null && dateKey(a.dateRaw) === dateKey(b.dateRaw) ? 2 : 0;
+  const brand = brandKey(a) !== "" && brandKey(a) === brandKey(b) ? 1 : 0;
+  const row = a.rowIndex === b.rowIndex ? 1 : 0;
+  return date + brand > 0 ? date + brand + row : 0;
+}
+
+const lowered = (line: BookletLine, fields: ("date" | "product" | "lot")[]): BookletLine => {
+  const confidence = { ...line.confidence };
+  for (const field of fields) confidence[field] = "low";
+  const next = { ...line, confidence };
+  return { ...next, fieldWarnings: fieldWarningsOf(next) };
+};
+
+/**
+ * Double read: the primary reading is kept; every field the check model reads differently gets a
+ * warning (the other date goes into dateReadingsRaw), a row seen by one model only is kept and flagged.
+ */
+export function mergeReadings(primary: BookletReading, check: BookletReading): BookletReading {
+  if (primary.model.fallbackUsed) return check.model.fallbackUsed ? primary : check;
+  if (check.model.fallbackUsed) return primary;
+  const pairs: [number, number, number][] = [];
+  primary.lines.forEach((a, i) => check.lines.forEach((b, j) => {
+    const score = sameRow(a, b);
+    if (score > 0) pairs.push([score, i, j]);
+  }));
+  pairs.sort((x, y) => y[0] - x[0]);
+  const partner = new Map<number, number>();
+  const used = new Set<number>();
+  for (const [, i, j] of pairs) if (!partner.has(i) && !used.has(j)) (partner.set(i, j), used.add(j));
+
+  const lines = primary.lines.map((a, i) => {
+    const j = partner.get(i);
+    if (j === undefined) return lowered(a, ["date", "product"]);
+    const b = check.lines[j]!;
+    const fields: ("date" | "product" | "lot")[] = [];
+    let next = a;
+    if (dateKey(a.dateRaw) !== dateKey(b.dateRaw)) {
+      fields.push("date");
+      const readings = [a.dateRaw, ...a.dateReadingsRaw, b.dateRaw, ...b.dateReadingsRaw].filter((r): r is string => Boolean(r));
+      next = { ...next, dateReadingsRaw: [...new Set(readings)] };
+    }
+    if (brandKey(a) !== brandKey(b) || columnsKey(a) !== columnsKey(b)) fields.push("product");
+    if (lotOf(a) !== lotOf(b)) fields.push("lot");
+    return fields.length ? lowered(next, fields) : next;
+  });
+  const extra = check.lines
+    .filter((_, j) => !used.has(j))
+    .map((b, k) => lowered({ ...b, id: `${b.id}-check${k + 1}` }, ["date", "product"]));
+
+  const headerWarnings = [...primary.headerWarnings];
+  const differs = (x: string | null, y: string | null) => (x ?? "").replace(/\D/g, "") !== (y ?? "").replace(/\D/g, "");
+  if (primary.header.birthDateRaw && check.header.birthDateRaw && dateKey(primary.header.birthDateRaw) !== dateKey(check.header.birthDateRaw))
+    headerWarnings.push({ field: "birthDate", reason: "multiple_readings" });
+  if (primary.header.postcodeRaw && check.header.postcodeRaw && differs(primary.header.postcodeRaw, check.header.postcodeRaw))
+    headerWarnings.push({ field: "postcode", reason: "multiple_readings" });
+
+  return {
+    ...primary,
+    status: primary.status === "partial" || check.status === "partial" ? "partial" : primary.status,
+    headerWarnings,
+    lines: [...lines, ...extra],
+  };
+}
+
+async function readOnce(image: BookletImage, setting: ModelSetting, imageIndex: number) {
   const result = await callNebiusJson({
     system: BOOKLET_SYSTEM_PROMPT,
     content: [
@@ -174,11 +269,30 @@ export async function readBookletImage(
     ],
     schema: bookletPageSchema,
     maxTokens: 12_000,
-    model: options.model,
-    extraBody: options.extraBody,
+    model: setting.model,
+    extraBody: setting.extraBody,
   });
   const reading = result.ok
-    ? toBookletReading(result.data, image.name, result.meta, options.imageIndex ?? 0)
+    ? toBookletReading(result.data, image.name, result.meta, imageIndex)
     : fallbackReading(image.name, result.meta);
   return { reading, usage: result.usage };
+}
+
+/** Applies the code checks to every line of a reading. */
+export function withDateChecks(reading: BookletReading, todayYear: number): BookletReading {
+  return { ...reading, lines: reading.lines.map((line) => checkDate(line, todayYear)) };
+}
+
+export async function readBookletImage(
+  image: BookletImage,
+  options: ReadOptions = {},
+): Promise<{ reading: BookletReading; usage: TokenUsage | null; checkUsage: TokenUsage | null }> {
+  const imageIndex = options.imageIndex ?? 0;
+  const todayYear = options.todayYear ?? new Date().getFullYear();
+  const [first, second] = await Promise.all([
+    readOnce(image, options, imageIndex),
+    options.check ? readOnce(image, options.check, imageIndex) : Promise.resolve(null),
+  ]);
+  const merged = second ? mergeReadings(first.reading, second.reading) : first.reading;
+  return { reading: withDateChecks(merged, todayYear), usage: first.usage, checkUsage: second?.usage ?? null };
 }

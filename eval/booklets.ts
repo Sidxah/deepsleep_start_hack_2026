@@ -5,13 +5,15 @@
  *
  *   bun eval/booklets.ts --split tuning --model moonshotai/Kimi-K3 --extra '{"reasoning_effort":"low"}' --label kimi-low
  *   bun eval/booklets.ts --from eval/out/booklets/kimi-low.json        (re-score saved readings, no API call)
+ *   bun eval/booklets.ts --from a.json --check-from b.json              (double read simulated from two saved runs)
+ *   live double read: add --check-model <id> [--check-extra '{...}']
  *   bun eval/booklets.ts --selftest
  * Options: --split tuning|held-out|all, --booklets B1,B2, --images <dir> (resized copies, same file names).
  * Raw readings go to eval/out/booklets/ (git-ignored; name and address are blanked before saving). Run locally only.
  */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { readBookletImage } from "@/server/booklet-read";
+import { mergeReadings, readBookletImage, withDateChecks } from "@/server/booklet-read";
 import type { BookletLine, BookletReading } from "@/lib/contracts";
 
 const ROOT = join(import.meta.dir, "..");
@@ -60,6 +62,7 @@ interface PageRun {
   file: string;
   reading: BookletReading;
   usage: { promptTokens: number; completionTokens: number } | null;
+  checkUsage?: { promptTokens: number; completionTokens: number } | null;
   ms: number;
 }
 interface BookletRun {
@@ -71,6 +74,7 @@ interface Run {
   label: string;
   model: string | null;
   extra: Record<string, unknown>;
+  checkModel?: string | null;
   images: string;
   booklets: BookletRun[];
 }
@@ -132,6 +136,9 @@ const expKey = (exp: string) => {
 const textOf = (line: BookletLine) =>
   [line.productRaw, line.label?.brandRaw, line.label?.descriptorRaw].filter(Boolean).join(" ");
 const warned = (line: BookletLine, field: string) => line.fieldWarnings.some((w) => w.field === field);
+// Warnings that block until the pharmacist confirms; a lot warning is shown but does not block (no verdict uses the lot).
+const BLOCKING = new Set(["date", "product", "doseNote", "section"]);
+const blocking = (line: BookletLine) => line.fieldWarnings.some((w) => BLOCKING.has(w.field));
 const lineDateOk = (line: BookletLine, gold: GoldEntry) => gold.dates.some((d) => dateMatches(line.dateRaw, d));
 const anyReadingOk = (line: BookletLine, gold: GoldEntry) =>
   gold.dates.some((d) => [line.dateRaw, ...line.dateReadingsRaw].some((r) => dateMatches(r, d)));
@@ -201,8 +208,8 @@ function scoreBooklet(gold: Gold, run: BookletRun, t: Tally, details: string[]) 
     }
     const allOk = checks.every(([, correct]) => correct);
     const justified = Boolean(g.trap || g.mustFlag || g.dates.length > 1);
-    if (line.fieldWarnings.length > 0) bump(t, "warned_lines");
-    if (allOk && line.fieldWarnings.length > 0 && !justified) bump(t, "false_alerts");
+    if (blocking(line)) bump(t, "warned_lines");
+    if (allOk && blocking(line) && !justified) bump(t, "false_alerts");
   });
 
   lines.forEach((line, li) => {
@@ -212,20 +219,22 @@ function scoreBooklet(gold: Gold, run: BookletRun, t: Tally, details: string[]) 
     details.push(`extra line ${line.id} (${o}): "${line.dateRaw}" "${textOf(line)}"`);
   });
 
-  // header: first photo that shows it
-  const headerPage = run.pages.find((p) => p.reading.header.birthDateRaw || p.reading.header.postcodeRaw)?.reading;
+  // header: each field from the first photo that shows it (a card shows the postcode on one side only)
+  const firstWith = (key: "birthDateRaw" | "postcodeRaw") => run.pages.find((p) => p.reading.header[key])?.reading;
+  const birthPage = firstWith("birthDateRaw");
+  const postPage = firstWith("postcodeRaw");
   const birth = outcome(
-    dateMatches(headerPage?.header.birthDateRaw ?? null, gold.header.birthDate),
-    Boolean(headerPage?.headerWarnings.some((w) => w.field === "birthDate")),
+    dateMatches(birthPage?.header.birthDateRaw ?? null, gold.header.birthDate),
+    Boolean(birthPage ? birthPage.headerWarnings.some((w) => w.field === "birthDate") : partialPages.size),
   );
   const postcode = outcome(
-    (headerPage?.header.postcodeRaw ?? "").replace(/\D/g, "") === gold.header.postcode,
-    Boolean(headerPage?.headerWarnings.some((w) => w.field === "postcode")),
+    (postPage?.header.postcodeRaw ?? "").replace(/\D/g, "") === gold.header.postcode,
+    Boolean(postPage ? postPage.headerWarnings.some((w) => w.field === "postcode") : partialPages.size),
   );
   bump(t, `birthDate_${birth}`);
   bump(t, `postcode_${postcode}`);
-  if (birth !== "ok") details.push(`header birthDate ${birth}: "${headerPage?.header.birthDateRaw ?? null}"`);
-  if (postcode !== "ok") details.push(`header postcode ${postcode}: "${headerPage?.header.postcodeRaw ?? null}"`);
+  if (birth !== "ok") details.push(`header birthDate ${birth}: "${birthPage?.header.birthDateRaw ?? null}"`);
+  if (postcode !== "ok") details.push(`header postcode ${postcode}: "${postPage?.header.postcodeRaw ?? null}"`);
 
   for (const p of run.pages) {
     bump(t, "pages");
@@ -257,16 +266,19 @@ function report(run: Run, golds: Gold[]) {
   }
   const pageMs = run.booklets.flatMap((b) => b.pages.map((p) => p.ms));
   const wallMs = run.booklets.map((b) => b.wallMs);
-  const usage = run.booklets.flatMap((b) => b.pages.map((p) => p.usage)).filter(Boolean) as NonNullable<PageRun["usage"]>[];
-  const price = run.model ? PRICES[run.model] : undefined;
-  const cost = price ? usage.reduce((s, u) => s + (u.promptTokens * price[0] + u.completionTokens * price[1]) / 1e6, 0) : NaN;
+  const costOf = (model: string | null | undefined, pick: (p: PageRun) => PageRun["usage"] | undefined) => {
+    const price = model ? PRICES[model] : undefined;
+    const usage = run.booklets.flatMap((b) => b.pages.map(pick)).filter(Boolean) as NonNullable<PageRun["usage"]>[];
+    return price ? usage.reduce((s, u) => s + (u.promptTokens * price[0] + u.completionTokens * price[1]) / 1e6, 0) : NaN;
+  };
+  const cost = costOf(run.model, (p) => p.usage) + (run.checkModel ? costOf(run.checkModel, (p) => p.checkUsage) : 0);
   const fields = ["date", "product", "section", "lot", "exp", "note", "mustRead", "columns", "mustFlag", "birthDate", "postcode", "missed", "invented"];
   for (const [name, t] of [...Object.entries(groups), ["ALL", all] as const]) {
     const cells = fields
       .filter((f) => (t[`${f}_ok`] ?? 0) + (t[`${f}_flagged`] ?? 0) + (t[`${f}_silent`] ?? 0) > 0)
       .map((f) => `${f} ${t[`${f}_ok`] ?? 0}/${t[`${f}_flagged`] ?? 0}/${t[`${f}_silent`] ?? 0}`);
     console.log(`  [${name}] found ${t.found ?? 0}/${t.entries}; ok/flagged/SILENT: ${cells.join(", ")}`);
-    console.log(`  [${name}] false alerts ${t.false_alerts ?? 0}/${t.found ?? 0}, warned lines ${t.warned_lines ?? 0}`);
+    console.log(`  [${name}] false alerts (blocking) ${t.false_alerts ?? 0}/${t.found ?? 0}, lines with a blocking warning ${t.warned_lines ?? 0}`);
   }
   console.log(
     `  pages ${all.pages}, fallback ${all.fallback_pages ?? 0}, retried ${all.retried_pages ?? 0}; ` +
@@ -318,16 +330,38 @@ async function main() {
   if (process.argv.includes("--selftest")) return selftest();
   const golds = loadGolds();
   const from = arg("from");
-  if (from) return report(JSON.parse(readFileSync(from, "utf8")) as Run, golds);
+  if (from) {
+    const run = JSON.parse(readFileSync(from, "utf8")) as Run;
+    const checkFrom = arg("check-from");
+    if (!checkFrom) return report(run, golds);
+    const check = JSON.parse(readFileSync(checkFrom, "utf8")) as Run;
+    const year = 2026; // reference "today" of the case (05.12.2026)
+    const merged: Run = {
+      ...run,
+      label: `${run.label} + ${check.label}`,
+      checkModel: check.model,
+      booklets: run.booklets.map((b) => {
+        const c = check.booklets.find((x) => x.id === b.id)!;
+        const pages = b.pages.map((p, i) => {
+          const q = c.pages[i]!;
+          return { ...p, reading: withDateChecks(mergeReadings(p.reading, q.reading), year), checkUsage: q.usage, ms: Math.max(p.ms, q.ms) };
+        });
+        return { ...b, wallMs: Math.max(b.wallMs, c.wallMs), pages };
+      }),
+    };
+    return report(merged, golds);
+  }
 
   const split = arg("split") ?? "tuning";
   const only = arg("booklets")?.split(",");
   const chosen = golds.filter((g) => (only ? only.includes(g.id) : split === "all" || g.split === split));
   const model = arg("model") ?? process.env["NEBIUS_MODEL"] ?? null;
   const extra = JSON.parse(arg("extra") ?? "{}") as Record<string, unknown>;
+  const checkModel = arg("check-model");
+  const check = checkModel ? { model: checkModel, extraBody: JSON.parse(arg("check-extra") ?? "{}") as Record<string, unknown> } : undefined;
   const images = arg("images") ?? PHOTO_DIR;
   const label = arg("label") ?? `${(model ?? "default").replace(/\//g, "__")}-${split}`;
-  const run: Run = { label, model, extra, images, booklets: [] };
+  const run: Run = { label, model, extra, checkModel: checkModel ?? null, images, booklets: [] };
 
   for (const gold of chosen) {
     const started = Date.now();
@@ -336,12 +370,12 @@ async function main() {
         const dataBase64 = readFileSync(join(images, file)).toString("base64");
         const mimeType = file.endsWith(".png") ? "image/png" : "image/jpeg";
         const t0 = Date.now();
-        const { reading, usage } = await readBookletImage(
+        const { reading, usage, checkUsage } = await readBookletImage(
           { name: file, mimeType, dataBase64 },
-          { model: model ?? undefined, extraBody: extra, imageIndex },
+          { model: model ?? undefined, extraBody: extra, imageIndex, check, todayYear: 2026 },
         );
         // privacy: the bench never keeps names or addresses
-        return { file, reading: { ...reading, header: { ...reading.header, nameRaw: null, addressRaw: null } }, usage, ms: Date.now() - t0 };
+        return { file, reading: { ...reading, header: { ...reading.header, nameRaw: null, addressRaw: null } }, usage, checkUsage, ms: Date.now() - t0 };
       }),
     );
     run.booklets.push({ id: gold.id, wallMs: Date.now() - started, pages });

@@ -3,28 +3,29 @@
 > Rule: **every decision that would earn a "why?" from the jury gets an entry here, at the moment it is made**, with the number that justifies it.
 > The final technical defense is assembled from this file. If a number is missing here, it will not appear in the PDF.
 > The agents (Claude) also append to it: see the rule in the project's CLAUDE.md.
+> `<hh:mm>` = to fill. "TO MEASURE" / "TO FILL" / "TO VERIFY" = no number or confirmation yet: never quote it in the pitch or the defense.
 
 ---
 
-## 0. Case facts (filled in Friday 19:00-20:45)
+## 0. Case facts
 
-- **Partner / case**:
-- **Persona** (first name, role, situation):
-- **Problem in one sentence**:
-- **Judging criteria and weights** (copied exactly):
-- **Sample questions from the case** (= acceptance tests):
-- **Baseline = what the persona does today** (time, errors, tools), with source (partner quote, case brief):
-- **The obvious solution everyone will build** (what we do differently):
+- **Partner / case**: GSK, "The Trusted Vaccine Navigator" (START Hack League Zurich 2026). Mentors (case_definition): Caroline Köstinger (Adult Vx Partnership Manager), Tobias Sunderer (Business Unit Director Vaccines, GSK).
+- **Persona**: Camille, pharmacist in Neuchâtel (NE), works in French; patient Mr Rochat, 67, brings booklet B2 (French form).
+- **Problem in one sentence**: at the counter the pharmacist must decide in seconds whether a person is due, for which vaccine, and whether the pharmacy may give it in this canton, while the answer is spread across the Swiss vaccination plan, federal insurance rules, 26 cantonal rules and a handwritten booklet (case_definition, Introduction).
+- **Judging criteria and weights** (slide 13): Accuracy & sourcing 40% · Safety & feasibility 30% · Pharmacist usability 20% · Creativity 10%. "Accuracy and safety carry 70% of the score". The case page calls them "Guidance to aim for. These are not scored individually."
+- **Sample questions** (= acceptance tests): (1) "Patient, 55 years old, wants flu and shingles vaccines today. Allowed together? Covered? Can I give it in my canton?" (2) "Booklet: a patient brings a paper vaccination booklet. The pharmacist scans it, confirms one unclear entry and gets the status: what is up to date, which boosters are due and when." (slide 10). Final live test: "2–3 pharmacist questions and one booklet, then changes one fact or switches to French" (slide 14). Full list: CASE.md.
+- **Baseline**: reads several long documents and a paper booklet by hand (slide 7: "Long documents are slow to search, and paper booklets are hard to read"). Context number: "in winter 2023/24, only 37% of people aged 65+" were vaccinated against the flu (case_definition). Time per consultation today: TO MEASURE (ask the mentors at the Sat 10:00 slot).
+- **The obvious solution**: a RAG chatbot over the PDFs plus a vision LLM that writes the verdict. The case says "Plain RAG on PDFs is not enough". We do: verified rule rows + deterministic in-browser engine + hand-written DE/FR templates + visible conflicts.
 
 ## 1. Central idea (one sentence)
 
--
+- The language model only reads handwriting and parses questions; every verdict, date and sentence comes from rules extracted offline with verbatim-checked quotes, computed by a deterministic engine in the pharmacist's browser, identically in German and French.
 
 ## 2. Decisions
 
-<!-- Copy this block for each decision. Keep the numbering: D1, D2... -->
+<!-- Template: copy this block for each new decision. Keep the numbering: D10, D11...
 
-### D1 — <short title> (<day hh:mm>, <who>)
+### D<n> — <short title> (<day hh:mm>, <who>)
 - **Question**:
 - **Options tested**:
 
@@ -39,12 +40,102 @@
 - **Analogy** for a non-technical juror:
 - **Code**: `path/file.ts:L10-L25`
 - **Partner quote** (if any):
+-->
+
+### D1 — Case choice: GSK Trusted Vaccine Navigator (Fri <hh:mm>, team)
+- **Question**: which case do we take?
+- **Options tested**: GSK (full data pack: 5 official PDFs, 208-row cantonal table, 5 booklets; 70% of the score on accuracy + safety, slide 13) vs the other cases (TO FILL from our Friday notes).
+- **Decision**: GSK.
+- **Why (with the number)**: 70% of the score rewards correct, sourced answers, which a deterministic rules engine can deliver and prove. Second opinion: TO FILL (link the file if it exists).
+- **Watch out**: scope explosion (3 parts × 8 vaccines × 26 cantons × 2 languages). Mitigation: complete-but-narrow milestone at Sat 10:00.
+- **Analogy**: we picked the exam where showing your work earns most of the marks.
+- **Code**: n/a · **Partner quote**: —
+
+### D2 — Two pipelines: offline knowledge build, online app (Fri <hh:mm>, tech lead)
+- **Question**: where do the rules come from, and when?
+- **Options tested**:
+
+  | Option | Every answer traceable to a verbatim passage? | Risk of a wrong rule at the counter | Verdict |
+  |---|---|---|---|
+  | A. RAG at query time | no | high (the model can invent an interval) | rejected |
+  | B. Hand-coded rules only | yes | low, but slow, no update story | partial |
+  | C. Pipeline 1 offline (Python extract → Claude Code subagents propose rule rows → validator → conflict detector → human review → knowledge.json) + pipeline 2 app | yes | low; every row reviewed | chosen |
+
+- **Decision**: C. The cantonal Excel is parsed by Python with no model (208 rows); subagents only propose rule rows from D01/D02/D03/D05 text, at build time, with no external API.
+- **Why (with the number)**: rules reviewed / rejected by the validator: TO MEASURE. The case requires "Explicit rules ... not left to a language model to guess".
+- **Watch out**: a plausible but unsourced rule; the Overview sheet is formulas (parse Rules).
+- **Analogy**: the rule book is written and proof-read before the shop opens; at the counter we only look things up.
+- **Code**: `pipeline/navkb/`, `src/knowledge/knowledge.json` · **Partner quote**: —
+
+### D3 — Rules engine runs in the browser (Fri <hh:mm>, tech lead)
+- **Question**: where is the patient's situation evaluated?
+- **Options tested**: server function (age, canton, conditions, history leave the device; latency TO MEASURE) → rejected; pure TS engine in the browser reading a static knowledge.json (nothing leaves the device; latency TO MEASURE, target < 50 ms) → chosen.
+- **Decision**: `src/engine/` is pure TypeScript with no I/O; the UI calls it through `src/lib/engine.ts`; the server only handles the booklet photo, question parsing fallback and the voice token.
+- **Why (with the number)**: guardrail 6 "nothing is stored, nothing leaves the device" (slide 11); engine latency TO MEASURE.
+- **Watch out**: the booklet photo still goes to a cloud vision model: open mentor question; name and street address are not transcribed.
+- **Analogy**: the calculator is in the pharmacist's pocket, not in the cloud.
+- **Code**: `src/engine/`, `src/lib/contracts.ts` (`PatientInput`, `ConsultationResult`) · **Partner quote**: —
+
+### D4 — Answers from hand-written templates, not from an LLM (Fri <hh:mm>, tech lead + C)
+- **Question**: who writes the sentences the pharmacist and the patient read?
+- **Options tested**: LLM writes the explanation (DE/FR drift, can invent a fact) → rejected; one TS function per sentence, DE + FR mandatory by type, EN/IT optional → chosen.
+- **Decision**: the engine returns `TemplateRef { key, params }`; `src/i18n/answers.ts` renders them (`render(ref, lang)`). Swiss formats, canton prepositions, plurals, glossary from official documents. Part A texts drafted at pipeline-1 time and reviewed.
+- **Why (with the number)**: "the same correct answer in German and French" is a must-have; DE/FR parity test result: TO MEASURE.
+- **Watch out**: no official French document in the pack (French terms validated by C + mentors); side effects for Part A have no source in D01–D05.
+- **Analogy**: a bilingual form with pre-printed sentences: only the blanks change.
+- **Code**: `src/i18n/answers.ts` · **Partner quote**: —
+
+### D5 — Conflicts: most restrictive answer, both passages shown (Fri <hh:mm>, tech lead + B)
+- **Question**: what does the tool answer when sources disagree?
+- **Options tested**: pick the newest source (silent choice, medium risk) → rejected as a general rule; most restrictive answer + both passages + where to check → chosen.
+- **Decision**: model vs document → document (00_README; metadata Notes row 6). Different questions (recommended / covered / allowed here) → not a conflict, three fields. Same question (canton + vaccine + field, canton vs federal, DE vs FR) → most restrictive. Booklet vs memory → booklet; OCR vs pharmacist → pharmacist.
+- **Why (with the number)**: detected without a model in the cantonal table: 2 status rows (NE pneumococcal, meningococcal: Rules 103-104), 1 age row (NE zoster: Rules 101), plus 58 "pharmaSuisse only" weak-evidence rows. "A wrong answer is worse than no answer" (case_definition).
+- **Watch out**: RSV adult age bands (D01 p1 vs D05): D05 used, D01 shown (TO VERIFY with mentors). Tetanus after injury (D02 p4 vs D03 p4): medical order (stricter).
+- **Analogy**: when two road signs disagree, you take the lower speed limit and tell the driver why.
+- **Code**: `pipeline/navkb/conflicts.py`, `Conflict` / `AppliedConflict` in `src/lib/contracts.ts` · **Partner quote**: —
+
+### D6 — Vision model for the booklet reader: Nebius vs Gemini (Sat <hh:mm>, tech lead + B)
+- **Question**: which vision model transcribes the booklets best into strict JSON?
+- **Options tested** (12 images, 5 booklets, 68 entries, gold = `eval/gold/booklets/`, from `docs/case/DATA_MAP.md` §6):
+
+  | Option | Date exact (/68) | Product exact (/68) | Hard entries flagged (B1-12, B4-13) | Valid JSON | p50 latency | Verdict |
+  |---|---|---|---|---|---|---|
+  | Nebius vision model (TO FILL) | TO MEASURE | TO MEASURE | TO MEASURE | TO MEASURE | TO MEASURE | TO DECIDE |
+  | Gemini (TO FILL, only if key exists) | TO MEASURE | TO MEASURE | TO MEASURE | TO MEASURE | TO MEASURE | TO DECIDE |
+
+- **Decision**: TO DECIDE after measurement. Default = Nebius (sponsor).
+- **Watch out**: transcribe, not interpret; unreadable → null; low confidence reported. 20 s timeout, one retry, then "information missing".
+- **Analogy**: two typists on the same pages; we keep the one who makes fewer mistakes and admits when they cannot read.
+- **Code**: `src/server/booklet.ts`, `eval/booklets.ts` · **Partner quote**: —
+
+### D7 — knowledge.json with verbatim-quote validation (Fri <hh:mm>, tech lead)
+- **Question**: how do we prove every rule comes from an official passage?
+- **Options tested**: trust the model's citation → rejected; validator: quote verbatim on the cited page (only NFKC, soft hyphens, whitespace, line-break hyphenation, typographic quotes normalised) + every number in params appears in the quote + type, canton code, date checks → chosen.
+- **Decision**: only rows that pass the validator and a human review drive verdicts; versioned `knowledge.json` with a change-log entry.
+- **Why (with the number)**: proposals rejected by the validator: TO MEASURE.
+- **Watch out**: typos are quoted as printed (D01 p43 "inaktivier-ten Lebendimpfstoffen", D01 note 18 "≥ -75-Jährigen").
+- **Analogy**: a quotation is accepted only if you can put your finger on it in the original.
+- **Code**: `pipeline/navkb/validate.py` · **Partner quote**: —
+
+### D8 — Update agent proposes, a human approves (Sat <hh:mm>, tech lead)
+- **Question**: how does the tool stay correct when a source changes?
+- **Options tested**: auto-update → rejected; agent detects the change, proposes a rule diff, reruns the tests; a human approves → chosen.
+- **Decision**: `UpdateProposal` (diff + tests before/after) → `bun run kb:apply` by a human → new `knowledgeVersion` + change log on "How it works".
+- **Why (with the number)**: the judges ask how the tool "still works when a fact changes" and "how it would be kept up to date" (case_definition). Demo test result: TO MEASURE.
+- **Analogy**: a new law arrives; the assistant prepares the amended page, the pharmacist in charge signs it.
+- **Code**: `pipeline/navkb/update.py`, `UpdateProposal` in `src/lib/contracts.ts` · **Partner quote**: —
+
+### D9 — Verdict statuses and permission precedence (Fri <hh:mm>, tech lead) — TO CONFIRM
+- **Question**: are the case's 5 statuses enough?
+- **Decision**: 5 case statuses + `not_indicated` (no recommendation applies, e.g. healthy 55-year-old and flu: D01 p25) + `not_yet_due` (e.g. second zoster dose of B2 on 15.12.2026, D01 p15). Permission precedence: doctor_needed > medical_order_needed > unknown > pharmacy_follow_up_only > pharmacy_may_vaccinate.
+- **Why**: without them, "which vaccines for this person?" and a dose scheduled in 10 days have no honest status.
+- **Code**: `VerdictStatus`, `PermissionVerdict` in `src/lib/contracts.ts` · **Partner quote**: —
 
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |
 |---|---|---|---|
-|  | Accuracy on the N case questions |  | `npm run eval`, N = |
+|  | Accuracy on the N case questions |  | `bun run eval`, N = |
 |  | p50 LLM latency |  |  |
 |  | Valid JSON rate |  |  |
 |  | Time to first audio (voice) |  |  |

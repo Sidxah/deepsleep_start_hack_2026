@@ -42,3 +42,9 @@ defense/*.log
 defense/*.out
 defense/*.toc
 package-lock.json
+
+# Pipeline 1 (Python, offline)
+pipeline/.venv/
+pipeline/build/
+__pycache__/
+.pytest_cache/

@@ -140,7 +140,7 @@ class Source(Model):
     url: str | None
     used_for: str | None
     retrieved_on: IsoDate | None
-    origin: Literal["metadata", "synthesized_from_cantons_sheet"]
+    origin: Literal["metadata", "synthesized_from_cantons_sheet", "downloaded"]
     provenance: Provenance
 
 
@@ -155,6 +155,22 @@ class Citation(Model):
     date: PartialIsoDate | None
     url: str | None
     provenance: Provenance | None
+
+
+class QuoteKey(Model):
+    doc_id: DocId
+    page: PositiveInt | None
+    quote: NonEmptyStr
+
+
+class QuoteVariant(Model):
+    """The same passage in another language, for display only (pipeline/translations/quotes.jsonl)."""
+
+    of: QuoteKey
+    lang: Lang
+    quote: NonEmptyStr
+    official: bool
+    citation: Citation | None
 
 
 # ───────────────────────────── Rules ─────────────────────────────
@@ -637,5 +653,6 @@ class KnowledgeBase(Model):
     brand_mappings: list[BrandMapping]
     glossary: list[GlossaryEntry]
     patient_explainers: list[PatientExplainer]
+    quote_variants: Optional[list[QuoteVariant]] = None
     change_log: list[ChangeLogEntry]
     test_score: TestScore | None

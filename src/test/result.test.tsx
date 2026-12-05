@@ -12,6 +12,7 @@ import { translate } from "@/i18n/ui";
 import * as facade from "@/lib/engine";
 import type { BookletReview, ConsultationResult, PatientInput, VaccineId, VerdictStatus } from "@/lib/contracts";
 import { reevaluateInput } from "@/components/verdict/reevaluate";
+import { mockDemoBooklets } from "@/mocks/booklets";
 
 const seniorInput = (): PatientInput => ({ ...facade.newPatientInput(), ageYears: 67, pharmacyCanton: "NE", requestedVaccines: ["pneumococcal", "zoster"], hasVaccinationRecord: "yes" });
 const seniorResult = () => facade.evaluateConsultation(seniorInput());
@@ -113,7 +114,7 @@ describe("Result interactions", () => {
     expect(screen.queryByRole("region", { name: translate("de", "result.openQuestions") })).toBeNull();
   });
   it("keeps the previous booklet result when answering without its stored review", async () => {
-    const review = facade.getDemoBooklets().find((item) => item.reading.bookletId === "B1");
+    const review = mockDemoBooklets().find((item) => item.reading.bookletId === "B1");
     if (!review) throw new Error("Missing B1 review");
     const initial = facade.evaluateBooklet(review, { ...facade.newPatientInput(), birthDate: "1992-03-14", pharmacyCanton: "ZH", fromBookletId: "B1" });
     await openResult(initial);
@@ -136,14 +137,14 @@ describe("Result interactions", () => {
     const consultation = vi.spyOn(facade, "evaluateConsultation");
     const booklet = vi.spyOn(facade, "evaluateBooklet");
     expect(() => reevaluateInput(input, null)).toThrow("Matching booklet review unavailable");
-    const mismatch = facade.getDemoBooklets().find((review) => review.reading.bookletId === "B2");
+    const mismatch = mockDemoBooklets().find((review) => review.reading.bookletId === "B2");
     if (!mismatch) throw new Error("Missing B2 review");
     expect(() => reevaluateInput(input, mismatch)).toThrow("Matching booklet review unavailable");
     expect(consultation).not.toHaveBeenCalled();
     expect(booklet).not.toHaveBeenCalled();
   });
   it("preserves the booklet review and birth date when applying fact-sheet changes", async () => {
-    const review = facade.getDemoBooklets().find((item) => item.reading.bookletId === "B1");
+    const review = mockDemoBooklets().find((item) => item.reading.bookletId === "B1");
     if (!review) throw new Error("Missing B1 review");
     const initial = facade.evaluateBooklet(review, { ...facade.newPatientInput(), birthDate: "1992-03-14", pharmacyCanton: "NE", fromBookletId: "B1" });
     await openResult(initial, review);
@@ -264,10 +265,14 @@ describe("Citation interactions", () => {
     const trigger = screen.getByRole("button", { name: (name) => name.startsWith(citation.title) });
     fireEvent.click(trigger);
     const popover = await screen.findByRole("dialog");
-    // This is source payload integrity, not a translation or wording assertion.
-    expect(popover.querySelector("blockquote")?.textContent).toBe(citation.quote);
+    // This is source payload integrity, not a translation or wording assertion: the first passage is the one
+    // the facade gives for the screen language, and the stored passage stays in the popover, unchanged.
+    const passages = () => [...popover.querySelectorAll("blockquote")].map((block) => block.textContent);
+    expect(passages()[0]).toBe(facade.passageFor(citation, "de").shown.quote);
+    expect(passages()).toContain(citation.quote);
     fireEvent.click(screen.getByRole("button", { name: "FR" }));
-    expect(popover.querySelector("blockquote")?.textContent).toBe(citation.quote);
+    expect(passages()[0]).toBe(facade.passageFor(citation, "fr").shown.quote);
+    expect(passages()).toContain(citation.quote);
     fireEvent.keyDown(popover, { key: "Escape" });
     await waitFor(() => expect(screen.queryByRole("dialog")).toBe(null));
   });

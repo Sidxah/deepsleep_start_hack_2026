@@ -24,7 +24,7 @@ def test_two_assemblies_give_the_same_bytes(kb):
 def test_serialised_form_is_sorted_indented_and_ends_with_a_line_break(kb):
     text = build.serialise(kb)
     assert text.endswith("}\n") and not text.endswith("\n\n")
-    assert text.startswith('{\n  "brandMappings": [],\n  "cantonPermissions": {\n    "AG|covid19": {')  # sorted, indent 2
+    assert text.startswith('{\n  "brandMappings": [\n    {\n      "antigens": [')  # sorted, indent 2
     assert json.loads(text) == kb
     reparsed = json.loads(text)
     assert list(reparsed) == sorted(reparsed)
@@ -52,7 +52,7 @@ def test_knowledge_base_matches_the_pydantic_mirror(kb):
 def test_acceptance_counts(kb):
     assert len(kb["cantonPermissions"]) == 208
     assert Counter(row["code"] for row in kb["cantonPermissions"].values()) == {"Y": 171, "N": 32, "F": 5}
-    assert len(kb["cantons"]) == 26 and len(kb["nationalRules"]) == 8 and len(kb["sources"]) == 32
+    assert len(kb["cantons"]) == 26 and len(kb["nationalRules"]) == 8 and len(kb["sources"]) == 33
     assert [c["id"] for c in kb["conflicts"] if c["canton"] == "NE"] == [
         "C-NE-zoster-age",
         "C-NE-pneumococcal-status",

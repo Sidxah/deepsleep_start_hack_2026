@@ -10,7 +10,7 @@ import { readBookletImage, type ModelSetting } from "./booklet-read";
  */
 
 // Reasoning setting per model id, as measured in D6. A model missing here gets no extra parameter.
-const MODEL_SETTINGS: Record<string, Record<string, unknown>> = {
+export const MODEL_SETTINGS: Record<string, Record<string, unknown>> = {
   "moonshotai/Kimi-K3": { reasoning_effort: "low" },
   "thinkingmachines/Inkling-2-Small": { reasoning_effort: "none" },
 };

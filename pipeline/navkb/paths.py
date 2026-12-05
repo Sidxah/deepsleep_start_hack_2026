@@ -19,6 +19,8 @@ DATA_DIR = Path(os.environ.get("NAVKB_DATA_DIR") or ROOT / "docs" / "case" / "da
 # NAVKB_CANTONAL_TABLE: a new version of the table for the update agent (T24); the pack file is never written.
 CANTONAL_TABLE = Path(os.environ.get("NAVKB_CANTONAL_TABLE") or DATA_DIR / "02_Cantonal_table.xlsx")
 SOURCES_METADATA = DATA_DIR / "04_Sources_metadata.xlsx"
+# Outside the data pack, downloaded by hand once (#52, source S01).
+SWISSMEDIC_VACCINES = ROOT / "pipeline" / "sources" / "swissmedic_IBP_HAM_30112026.xlsx"
 
 # Working outputs (gitignored).
 BUILD_DIR = Path(os.environ.get("NAVKB_BUILD_DIR") or ROOT / "pipeline" / "build")
@@ -29,7 +31,7 @@ VALIDATION_REPORT = Path(os.environ.get("NAVKB_VALIDATION_REPORT") or BUILD_DIR 
 SEEDS_DIR = ROOT / "pipeline" / "seeds"
 SEED_CONFLICTS = Path(os.environ.get("NAVKB_SEED_CONFLICTS") or SEEDS_DIR / "conflicts.json")
 SEED_RELEASE = SEEDS_DIR / "release.json"
-# NAVKB_PROPOSALS_DIR / NAVKB_DECISIONS_CSV: the rule rows of a proposal of the knowledge-base agent (D31).
+# NAVKB_PROPOSALS_DIR / NAVKB_DECISIONS_CSV: the rule rows of a proposal of the knowledge-base agent (D38).
 PROPOSALS_DIR = Path(os.environ.get("NAVKB_PROPOSALS_DIR") or ROOT / "pipeline" / "proposals")
 DECISIONS_CSV = Path(os.environ.get("NAVKB_DECISIONS_CSV") or ROOT / "pipeline" / "review" / "decisions.csv")
 

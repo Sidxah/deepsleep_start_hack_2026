@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useAppState } from "@/components/app/AppState";
+import { EMPTY_IDENTITY, useAppState } from "@/components/app/AppState";
 import { hasRequiredFacts, validBirthDate } from "@/components/consultation/facts";
-import { pendingEntries } from "@/components/booklet/review";
+import { pendingCount } from "@/components/booklet/review";
 import { defaultSelectedVaccines } from "@/components/verdict/presentation";
 import { reevaluateInput } from "@/components/verdict/reevaluate";
 import { useT } from "@/i18n/ui";
@@ -18,7 +18,6 @@ import {
   bookletReadBudgetMs,
   evaluateBooklet,
   evaluateConsultationWhenReady,
-  getDemoBooklets,
   getFollowUpQuestions,
   getKnowledgeBase,
   loadKnowledge,
@@ -33,6 +32,7 @@ import type { ContentsItem } from "./ContentsRail";
 import { PatientForm } from "./PatientForm";
 import { SideColumn } from "./SideColumn";
 import { ScanZone } from "./ScanZone";
+import { situationsForSex } from "./sex";
 
 
 /** The vaccines of the patient sheet: those the pharmacist asked about, and those with a dose due or planned. */
@@ -93,13 +93,16 @@ export function NewPatientPage() {
   // What the engine receives. The name never enters it; the birth date only when no age was typed.
   const manualInput: PatientInput = {
     ...draft,
+    situations: situationsForSex(draft.situations, identity.sex),
     pharmacyCanton,
     birthDate: draft.ageYears === null ? validBirthDate(identity.birthDate) : null,
     fromBookletId: null,
   };
+  // The booklet's birth date sets the age; without one, the age the pharmacist gives to the engine's question.
   const bookletInput: PatientInput | null = review && {
     ...draft,
-    ageYears: null,
+    situations: situationsForSex(draft.situations, identity.sex),
+    ageYears: review.birthDate ? null : draft.ageYears,
     birthDate: review.birthDate,
     pharmacyCanton: pharmacyCanton ?? review.reading.cantonInferred,
     requestedVaccines: [],
@@ -129,7 +132,6 @@ export function NewPatientPage() {
     return VACCINE_IDS.filter((vaccine) => !real.includes(vaccine));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready]);
-  const demoBooklets = useMemo(() => (ready ? getDemoBooklets() : []), [ready]);
 
   // Changing the pharmacy canton on the answer recomputes it through the facade (same provenance).
   useEffect(() => {
@@ -150,7 +152,10 @@ export function NewPatientPage() {
   }, [pharmacyCanton]);
 
   function answer(question: FollowUpQuestion, value: string | number | null) {
-    setPatientInput(applyAnswer(draft, question, value));
+    const next = applyAnswer(draft, question, value);
+    // The pharmacy canton lives in the app state (header), which both inputs read: an answer must land there.
+    if (question.field === "pharmacyCanton") setPharmacyCanton(next.pharmacyCanton);
+    setPatientInput(next);
     setAnswers({ ...answers, [question.id]: value });
     setFailed(false);
   }
@@ -174,7 +179,7 @@ export function NewPatientPage() {
   }
 
   function submitBooklet() {
-    if (!review || !bookletInput || pendingEntries(review).length > 0) return;
+    if (!review || !bookletInput || pendingCount(review) > 0) return;
     try {
       show(evaluateBooklet(review, bookletInput), bookletInput);
     } catch {
@@ -187,7 +192,7 @@ export function NewPatientPage() {
     setPatientInput(null);
     setAnswers({});
     setFollowUpQuestions([]);
-    setIdentity({ lastName: next.reading.header.nameRaw ?? "", firstName: "", birthDate: "" });
+    setIdentity({ ...EMPTY_IDENTITY, lastName: next.reading.header.nameRaw ?? "" });
     setResult(null);
     setEditing(false);
     setFailed(false);
@@ -201,7 +206,10 @@ export function NewPatientPage() {
     try {
       const timeout = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("timeout")), bookletReadBudgetMs(files.length)); });
       const read = await Promise.race([readBooklet(files), timeout]);
-      if (id === request.current) startBooklet(read);
+      if (id !== request.current) return;
+      // A photo not read (model down, timeout, format the browser cannot open) is never shown as an empty booklet.
+      if (read.reading.status === "error" || read.reading.status === "timeout") setScan("failed");
+      else startBooklet(read);
     } catch {
       if (id === request.current) setScan("failed");
     } finally {
@@ -215,7 +223,7 @@ export function NewPatientPage() {
     setPatientInput(null);
     setAnswers({});
     setFollowUpQuestions([]);
-    setIdentity({ lastName: "", firstName: "", birthDate: "" });
+    setIdentity(EMPTY_IDENTITY);
     setResult(null);
     setScan("idle");
   }
@@ -252,7 +260,7 @@ export function NewPatientPage() {
   // The form is shown only once the pharmacist chose it ("Fill in the form"): from then on an input exists in memory.
   const formOpen = patientInput !== null;
   const untouched = draft.ageYears === null && draft.requestedVaccines.length === 0 && Object.keys(answers).length === 0
-    && identity.lastName === "" && identity.firstName === "" && identity.birthDate === "";
+    && identity.lastName === "" && identity.firstName === "" && identity.birthDate === "" && identity.sex === "";
   const canSubmit = hasRequiredFacts(manualInput);
   const notice = failed ? t("consult.evaluateFailed")
     : pharmacyCanton === null ? t("home.noCanton")
@@ -260,7 +268,7 @@ export function NewPatientPage() {
 
   if (review && bookletInput) {
     // The booklet was read: the patient box and the contents are already on the left while the pharmacist confirms.
-    const pending = pendingEntries(review).length;
+    const pending = pendingCount(review);
     const contents: ContentsItem[] = [
       { id: "booklet-patient", label: t("v3.patient"), sub: t("v3.readFromBooklet"), token: null },
       {
@@ -306,7 +314,7 @@ export function NewPatientPage() {
         <SideColumn input={manualInput} review={null} identity={identity} questions={questions} answers={answers} contents={contents} />
         <section className="flex min-w-0 flex-[0_1_808px] flex-col gap-[18px]">
           <h1 className="m-0">{t("v3.newPatient")}</h1>
-          <ScanZone state={scan} demoBooklets={demoBooklets} formOpen onOpenForm={() => undefined} onFiles={(files) => void readFiles(files)} onDemo={startBooklet} />
+          <ScanZone state={scan} formOpen onOpenForm={() => undefined} onFiles={(files) => void readFiles(files)} />
           <div className="flex items-center gap-[14px] text-[13px] text-faint">
             <span className="h-px flex-1 bg-border" />{t("v3.orForm")}<span className="h-px flex-1 bg-border" />
           </div>
@@ -334,11 +342,9 @@ export function NewPatientPage() {
       <h1 className="m-0">{t("v3.newPatient")}</h1>
       <ScanZone
         state={scan}
-        demoBooklets={demoBooklets}
         formOpen={false}
         onOpenForm={() => { setPatientInput({ ...blank }); setFailed(false); }}
         onFiles={(files) => void readFiles(files)}
-        onDemo={startBooklet}
       />
     </section>
   );

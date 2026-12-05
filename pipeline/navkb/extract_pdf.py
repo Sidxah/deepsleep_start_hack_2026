@@ -33,8 +33,9 @@ from pathlib import Path
 
 import pymupdf
 
+from .downloads import DownloadedPdf, documents as downloaded_documents
 from .metadata import MetadataRow, pdf_documents, sha256_of
-from .paths import BUILD_DIR, TEXT_DIR, data_relative
+from .paths import BUILD_DIR, TEXT_DIR, data_relative, display
 
 Block = tuple[float, float, float, float, str]
 FooterKey = tuple[int, str]
@@ -162,7 +163,15 @@ def printed_page_number(page: pymupdf.Page) -> int | None:
     return candidates.pop() if len(candidates) == 1 else None
 
 
-def extract_document(document: MetadataRow, out_dir: Path = TEXT_DIR) -> dict:
+def _file_of(path: Path) -> str:
+    """Path written in the index: relative to the pack, or to the repository for a downloaded PDF."""
+    try:
+        return data_relative(path)
+    except ValueError:
+        return display(path)
+
+
+def extract_document(document: MetadataRow | DownloadedPdf, out_dir: Path = TEXT_DIR) -> dict:
     path = document.path
     assert path is not None
     target = out_dir / document.id
@@ -182,7 +191,7 @@ def extract_document(document: MetadataRow, out_dir: Path = TEXT_DIR) -> dict:
     mismatches = sorted(int(index) for index, number in found.items() if int(index) != number)
     info = {
         "docId": document.id,
-        "file": data_relative(path),
+        "file": _file_of(path),
         "sha256": sha256_of(path),
         "pages": pages,
         "extractor": f"pymupdf {pymupdf.__version__}",
@@ -197,9 +206,10 @@ def extract_document(document: MetadataRow, out_dir: Path = TEXT_DIR) -> dict:
 
 
 def extract_all(out_dir: Path = TEXT_DIR) -> list[dict]:
-    """Extract every PDF listed in the metadata. Returns the per-document indexes."""
+    """Extract every PDF listed in the metadata, then the official PDFs saved under pipeline/sources/.
+    Returns the per-document indexes."""
     out_dir.mkdir(parents=True, exist_ok=True)
-    indexes = [extract_document(document, out_dir) for document in pdf_documents()]
+    indexes = [extract_document(document, out_dir) for document in [*pdf_documents(), *downloaded_documents()]]
     (out_dir / "index.json").write_text(
         json.dumps(indexes, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )

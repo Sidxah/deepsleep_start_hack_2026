@@ -1,4 +1,4 @@
-"""agent.py (D30, D31): the app's button asks whether the source files changed (sha256 against knowledge.json),
+"""agent.py (D37, D38): the app's button asks whether the source files changed (sha256 against knowledge.json),
 and a language model reads the changed PDF pages (here a fake model: no test calls Nebius).
 
 Every test works on a copy of the data folder, of knowledge.json and of the rule rows in a temporary

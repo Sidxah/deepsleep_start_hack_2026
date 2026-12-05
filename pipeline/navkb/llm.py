@@ -1,4 +1,4 @@
-"""Nebius Token Factory call for the knowledge-base agent (decision D31), standard library only.
+"""Nebius Token Factory call for the knowledge-base agent (decision D38), standard library only.
 
 The agent sends the text of official documents (never patient data) and asks for JSON. The model only
 proposes: every proposed rule row is then checked by the validator, the gold cases and a human.

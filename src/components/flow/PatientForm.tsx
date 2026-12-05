@@ -5,6 +5,7 @@ import { useT } from "@/i18n/ui";
 import { VACCINE_IDS, type FollowUpQuestion, type PatientInput, type VaccineId } from "@/lib/contracts";
 import { card, field, fieldLabel, primaryBtn, seg } from "./classes";
 import { Questions } from "./Questions";
+import { SexChoice } from "./SexChoice";
 
 interface Props {
   identity: PatientIdentity;
@@ -39,7 +40,7 @@ export function PatientForm({ identity, onIdentity, input, onInput, questions, a
     const on = input.requestedVaccines.includes(vaccine);
     onInput({ ...input, requestedVaccines: on ? input.requestedVaccines.filter((id) => id !== vaccine) : VACCINE_IDS.filter((id) => id === vaccine || input.requestedVaccines.includes(id)) });
   };
-  const identityField = (key: keyof PatientIdentity, label: string, placeholder: string, invalid = false) => (
+  const identityField = (key: "lastName" | "firstName" | "birthDate", label: string, placeholder: string, invalid = false) => (
     <label className="min-w-0">
       <span className={fieldLabel}>{label}</span>
       <input
@@ -62,10 +63,11 @@ export function PatientForm({ identity, onIdentity, input, onInput, questions, a
           <p className="text-[15px] font-semibold">{t("v3.patient")}</p>
           <span className="text-[13px] text-faint">{t("v3.optional")}</span>
         </div>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-3">
           {identityField("lastName", t("v3.lastName"), t("v3.optionalPh"))}
           {identityField("firstName", t("v3.firstName"), t("v3.optionalPh"))}
           {identityField("birthDate", t("v3.birthDate"), t("v3.birthDatePh"), birthInvalid)}
+          <SexChoice value={identity.sex} onChange={(sex) => onIdentity({ ...identity, sex })} />
         </div>
       </div>
       <div id="form-situation" className="scroll-mt-6">

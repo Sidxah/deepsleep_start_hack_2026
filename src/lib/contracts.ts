@@ -146,6 +146,9 @@ export type DocId =
   | "L02"
   | "L03"
   | "L04"
+  | "S01" // Swissmedic list of authorised vaccines (brand -> ATC), downloaded by hand, outside the pack (#52)
+  | "F02" // official French version of D02 (OFSP), downloaded by hand, outside the pack: passages shown in French only
+  | "F03" // official French version of D03 (OFSP), downloaded by hand, outside the pack: passages shown in French only
   | `CANTON_${CantonCode}`;
 
 /** Where a fact was read: file + sheet/row for spreadsheets, page for PDFs. */
@@ -180,7 +183,7 @@ export interface Source {
   url: string | null;
   usedFor: string | null;
   retrievedOn: IsoDate | null;
-  origin: "metadata" | "synthesized_from_cantons_sheet";
+  origin: "metadata" | "synthesized_from_cantons_sheet" | "downloaded"; // downloaded: saved by hand under pipeline/sources/
   provenance: Provenance;
 }
 
@@ -196,6 +199,18 @@ export interface Citation {
   date: PartialIsoDate | null; // version date
   url: string | null;
   provenance: Provenance | null; // for spreadsheet citations (sheet + row)
+}
+
+/**
+ * The same passage in another language, for display only. The engine never reads it: it keeps the
+ * stored citation, and the screen asks the facade for the passage in its language (`passageFor`).
+ */
+export interface QuoteVariant {
+  of: { docId: DocId; page: number | null; quote: string }; // the stored citation this passage corresponds to
+  lang: Lang;
+  quote: string;
+  official: boolean; // true: verbatim from an official document in that language (citation below); false: our translation of the stored passage
+  citation: Citation | null; // official only: document, page, version, date and link of the passage in that language
 }
 
 // ───────────────────────────── Patient situations ─────────────────────────────
@@ -247,6 +262,25 @@ export type SituationFlag =
   | "anaphylaxis_prior_vaccine"
   | "acute_severe_illness"
   | "active_zoster";
+
+/** Cluster ID for grouped follow-up questions (e.g. chronic diseases). */
+export type FollowUpClusterId = "chronic_diseases" | "immunocompromise" | "genetic_rare" | "other_risk_factors";
+
+/** Configuration for clustered follow-up questions to reduce pharmacist time. */
+export const FOLLOWUP_CLUSTERS: Record<FollowUpClusterId, { conditions: readonly SituationFlag[] }> = {
+  chronic_diseases: {
+    conditions: ["chronic_heart_disease", "chronic_lung_disease", "chronic_kidney_disease", "chronic_liver_disease", "diabetes", "asthma_severe", "copd"],
+  },
+  immunocompromise: {
+    conditions: ["immunodeficiency", "immunosuppressive_therapy", "cancer_active_treatment", "transplant_sot", "transplant_hsct"],
+  },
+  genetic_rare: {
+    conditions: ["trisomy_21", "asplenia", "complement_deficiency"],
+  },
+  other_risk_factors: {
+    conditions: ["obesity_bmi_ge_35", "neuromuscular_disease"],
+  },
+};
 
 /** Optional clinical values that set risk thresholds (NYHA, GOLD, GFR, CD4...). Never required: unknown -> refer or ask. */
 export interface ClinicalValues {
@@ -768,6 +802,7 @@ export interface KnowledgeBase {
   brandMappings: BrandMapping[];
   glossary: GlossaryEntry[];
   patientExplainers: PatientExplainer[];
+  quoteVariants?: QuoteVariant[]; // cited passages in the other languages (pipeline/translations/quotes.jsonl)
   changeLog: ChangeLogEntry[];
   testScore: { passed: number; total: number; deFrIdentical: number | null; runAt: IsoDate } | null; // null = not measured yet
 }

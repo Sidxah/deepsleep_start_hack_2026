@@ -8,7 +8,7 @@ import { useT, type UiKey } from "@/i18n/ui";
 /**
  * Local service of the knowledge-base agent (`bun run kb:agent`, pipeline/navkb/agent.py), listening on
  * this computer only. The page shows what the agent answers; it never decides whether a rule changed.
- * For a changed PDF a language model proposes rule rows (D31); the agent's validator has already checked
+ * For a changed PDF a language model proposes rule rows (D38); the agent's validator has already checked
  * each one, and the page only shows the result: the files that were updated, the proposed rule changes,
  * what a human must re-read, and the signature that applies a proposal. It is written for a pharmacist:
  * vaccine and document names instead of rule ids and file codes, no model, token or version details.
@@ -43,7 +43,7 @@ export interface AgentProposal {
   rules: string[];
   testsBefore: GoldTests;
   testsAfter: GoldTests;
-  /** Each change on its own: a human accepts or rejects it (D31). */
+  /** Each change on its own: a human accepts or rejects it (D38). */
   items?: AgentItem[] | undefined;
 }
 

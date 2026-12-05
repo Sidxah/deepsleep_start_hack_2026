@@ -1,4 +1,4 @@
-import type { Antigen, BookletFlag, BookletSectionType, CantonCode, MandatoryLang } from "@/lib/contracts";
+import type { Antigen, BookletFlag, BookletSectionType, BookletWarningField, BookletWarningReason, CantonCode, MandatoryLang } from "@/lib/contracts";
 import { useAppState } from "@/components/app/AppState";
 
 type Pair = { de: string; fr: string };
@@ -46,7 +46,7 @@ const base = {
   "booklet.demoCard": { de: "Demo-Ausweis {id} · {canton} · {n} Einträge", fr: "Carnet de démo {id} · {canton} · {n} entrées" },
   "booklet.privacy": { de: "Nur fiktive Demo-Ausweise. Das Bild wird nur zum Abschreiben an das Lesemodell (Nebius) gesendet und von dieser App nicht gespeichert. Name und Adresse werden abgeschrieben, um die Prüfung vorzufüllen: nur im Arbeitsspeicher, nie gespeichert oder protokolliert.", fr: "Uniquement des carnets fictifs de démo. L'image est envoyée au modèle de lecture (Nebius) seulement pour la transcrire, et n'est pas enregistrée par cette app. Le nom et l'adresse sont transcrits pour préremplir la vérification : en mémoire seulement, jamais enregistrés ni journalisés." },
   "booklet.reading": { de: "Ausweis wird gelesen…", fr: "Lecture du carnet…" },
-  "booklet.failed": { de: "Lesen hat zu lange gedauert oder ist fehlgeschlagen.", fr: "La lecture a pris trop de temps ou a échoué." },
+  "booklet.failed": { de: "Lesen fehlgeschlagen, zu lange gedauert oder Datei kein lesbares Bild. Bitte erneut scannen.", fr: "La lecture a échoué, a pris trop de temps ou le fichier n'est pas une image lisible. Scannez à nouveau." },
   "booklet.useDemo": { de: "Demo-Ausweis verwenden", fr: "Utiliser un carnet de démo" },
   "booklet.consultationOnly": { de: "Nur mit Beratung fortfahren", fr: "Continuer avec la consultation uniquement" },
   "booklet.partial": { de: "Ausweis nur teilweise gelesen – Angaben fehlen. Bitte Einträge prüfen.", fr: "Carnet partiellement lu – information manquante. Vérifiez les entrées." },
@@ -289,6 +289,7 @@ const base = {
   "result.slCheck": { de: "Spezialitätenliste prüfen", fr: "Vérifier la liste des spécialités" },
   "citation.open": { de: "Quelle öffnen", fr: "Ouvrir la source" },
   "citation.original": { de: "Original {lang}", fr: "Original {lang}" },
+  "citation.originalText": { de: "Originaltext ({lang})", fr: "Texte d'origine ({lang})" },
   "citation.version": { de: "Version", fr: "Version" },
   "citation.date": { de: "Datum", fr: "Date" },
   "citation.location": { de: "Fundstelle", fr: "Emplacement" },
@@ -409,6 +410,9 @@ const base = {
   "v3.lastName": { de: "Name", fr: "Nom" },
   "v3.firstName": { de: "Vorname", fr: "Prénom" },
   "v3.birthDate": { de: "Geburtsdatum", fr: "Date de naissance" },
+  "v3.sex": { de: "Geschlecht", fr: "Sexe" },
+  "v3.sexFemale": { de: "Frau", fr: "Femme" },
+  "v3.sexMale": { de: "Mann", fr: "Homme" },
   "v3.birthDatePh": { de: "TT.MM.JJJJ", fr: "JJ.MM.AAAA" },
   "v3.situation": { de: "Situation", fr: "Situation" },
   "v3.age": { de: "Alter", fr: "Âge" },
@@ -440,6 +444,7 @@ const base = {
   "v3.vaccines": { de: "Impfungen", fr: "Vaccins" },
   "v3.booklet": { de: "Impfausweis", fr: "Carnet" },
   "v3.entries": { de: "{n} Einträge", fr: "{n} inscriptions" },
+  "v3.confirmAll": { de: "Alle {n} bestätigen", fr: "Tout confirmer ({n})" },
   "v3.born": { de: "Geboren am", fr: "Né(e) le" },
   "v3.readFromBooklet": { de: "aus dem Impfausweis gelesen", fr: "lu sur le carnet" },
   "v3.notRead": { de: "Nicht gelesen", fr: "Non lu" },
@@ -451,6 +456,7 @@ const base = {
   "v3.toConfirm1": { de: "1 Eintrag noch zu bestätigen", fr: "1 inscription reste à confirmer" },
   "v3.toConfirmN": { de: "{n} Einträge noch zu bestätigen", fr: "{n} inscriptions restent à confirmer" },
   "v3.scanAgain": { de: "Erneut scannen", fr: "Scanner à nouveau" },
+  "v3.partialReading": { de: "Einige Zeilen konnten nicht gelesen werden: bitte mit dem Impfausweis vergleichen.", fr: "Certaines lignes n'ont pas pu être lues : comparez avec le carnet." },
   "v3.photo": { de: "Impfausweis · Foto {n}", fr: "Carnet · photo {n}" },
   "v3.statusTitle": { de: "Status pro Impfung", fr: "Statut par vaccin" },
   "v3.asOf": { de: "Stand {date}", fr: "au {date}" },
@@ -527,7 +533,31 @@ const base = {
   "vaccine.pneumococcal": { de: "Pneumokokken", fr: "Pneumocoques" },
   "vaccine.meningococcal": { de: "Meningokokken", fr: "Méningocoques" },
   "vaccine.rsv": { de: "RSV", fr: "VRS (virus respiratoire syncytial)" },
-} satisfies Record<string, Pair> & Record<`antigen.${Antigen}` | `flag.${BookletFlag}` | `section.${BookletSectionType}`, Pair>;
+  // Why a booklet line waits for the pharmacist (InterpretedBookletEntry.warnings)
+  "warning.field.date": { de: "Datum", fr: "Date" },
+  "warning.field.product": { de: "Produkt", fr: "Produit" },
+  "warning.field.lot": { de: "Charge", fr: "Lot" },
+  "warning.field.doseNote": { de: "Dosisvermerk", fr: "Mention de dose" },
+  "warning.field.section": { de: "Abschnitt", fr: "Section" },
+  "warning.field.birthDate": { de: "Geburtsdatum", fr: "Date de naissance" },
+  "warning.reason.unreadable_chars": { de: "{field}: unleserliche Zeichen", fr: "{field} : caractères illisibles" },
+  "warning.reason.low_confidence": { de: "{field}: bitte prüfen", fr: "{field} : à vérifier" },
+  "warning.incomplete": { de: "Impfung oder Datum fehlt: bitte korrigieren", fr: "Vaccin ou date manquant : à corriger" },
+  "warning.reason.multiple_readings": { de: "{field}: mehrere Lesungen möglich", fr: "{field} : plusieurs lectures possibles" },
+  "warning.reason.unknown_section": { de: "Abschnitt nicht erkannt", fr: "Section non reconnue" },
+  "warning.reason.misplaced_section": { de: "Im Abschnitt einer anderen Impfung eingetragen", fr: "Inscrit dans la section d'un autre vaccin" },
+  "warning.reason.copied_or_no_stamp": { de: "Abgeschrieben, vom Patienten angegeben oder ohne Stempel", fr: "Recopié, déclaré par le patient ou sans tampon" },
+  "warning.reason.century_conflict": { de: "Jahrhundert unklar", fr: "Siècle incertain" },
+  "warning.reason.unknown_brand": { de: "Produkt nicht erkannt: bitte Impfung wählen", fr: "Produit non reconnu : choisir le vaccin" },
+} satisfies Record<string, Pair> &
+  Record<
+    | `antigen.${Antigen}`
+    | `flag.${BookletFlag}`
+    | `section.${BookletSectionType}`
+    | `warning.field.${BookletWarningField}`
+    | `warning.reason.${BookletWarningReason}`,
+    Pair
+  >;
 
 export const ui = { ...base, ...cantonKeys } satisfies Record<string, Pair>;
 

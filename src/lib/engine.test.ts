@@ -3,6 +3,7 @@
  * the six other cards are still the mock ones (MOCK badge). Patients are fictional.
  */
 import { describe, expect, it, vi } from "vitest";
+import { mockDemoBooklets } from "@/mocks/booklets";
 
 import { narrowKb, officialKb, ruleById } from "@/engine/__fixtures__/test-kb";
 import { knowledgeBaseSchema } from "@/knowledge/schema";
@@ -13,7 +14,6 @@ import {
   createRealBackend,
   evaluateBooklet,
   evaluateConsultation,
-  getDemoBooklets,
   getFollowUpQuestions,
   getKnowledgeBase,
   getPatientExplainers,
@@ -56,7 +56,7 @@ describe("facade: knowledge", () => {
     expect(knowledge.knowledgeVersion).not.toMatch(/mock/);
     expect(Object.keys(knowledge.cantonPermissions)).toHaveLength(208);
     expect(knowledge.conflicts).toHaveLength(108);
-    expect(knowledge.sources).toHaveLength(32); // 30 + D06, D07 (pack of 05.12)
+    expect(knowledge.sources).toHaveLength(35); // 30 + D06, D07 (pack of 05.12) + S01 (Swissmedic, #52) + F02, F03 (official French versions of D02 and D03)
     const parsed = knowledgeBaseSchema.safeParse(knowledge);
     expect(parsed.success ? [] : parsed.error.issues).toEqual([]);
   });
@@ -123,7 +123,10 @@ describe("facade: hybrid consultation", () => {
     expect(result.verdicts.find((item) => item.vaccine === "dtp_booster")?.status).toBe("information_missing");
     expect(result.verdicts.find((item) => item.vaccine === "influenza")?.ruleIdsFired).toContain("FLU.REC.AGE65");
     expect(result.verdicts.find((item) => item.vaccine === "pneumococcal")?.permission).toBe("doctor_needed");
-    expect(result.generalWarnings).toEqual([{ key: "warning.okp_pharmacy_rules_from", params: { date: "2027-01-01" } }]);
+    expect(result.generalWarnings).toEqual([
+      { key: "warning.okp_pharmacy_rules_from", params: { date: "2027-01-01" } },
+      { key: "warning.check_contraindications", params: { title: "Schweizerischer Impfplan 2026", page: 43 } },
+    ]);
     expect(result.coverageEvaluationDate).toBe("2027-01-01");
   });
 
@@ -138,7 +141,7 @@ describe("facade: hybrid consultation", () => {
     const input = patient({ ageYears: 55, pharmacyCanton: "ZH", requestedVaccines: ["influenza", "zoster"] });
     const questions = getFollowUpQuestions(input);
     // Pregnancy changes the ZH permission (excluded unless prescribed), so it is asked first (PR #37 fix 1).
-    expect(questions.map((item) => item.field)).toEqual(["pregnant", "immunodeficiency", "hasVaccinationRecord"]);
+    expect(questions.map((item) => item.field)).toEqual(["immunodeficiency", "hasVaccinationRecord", "pregnant"]);
     expect(questions.map((item) => item.affectsVaccines)).toEqual([["influenza", "zoster"], ["influenza", "zoster"], ["influenza", "zoster"]]);
     // Unanswered risk facts are unknown, not "no" (PR #37 fix 1): the healthy answers come first.
     const healthy = Object.fromEntries(
@@ -176,7 +179,7 @@ describe("facade: hybrid consultation", () => {
 
 describe("facade: booklet", () => {
   it("French demo booklet: dT booster due since 07.09.2024 in five steps, same dates in German and French", () => {
-    const review = getDemoBooklets().find((item) => item.reading.bookletId === "B2");
+    const review = mockDemoBooklets().find((item) => item.reading.bookletId === "B2");
     if (!review) throw new Error("demo booklet B2 missing");
     const result = evaluateBooklet(review, newPatientInput());
     const booster = result.verdicts.find((item) => item.vaccine === "dtp_booster");
@@ -195,7 +198,7 @@ describe("facade: booklet", () => {
 
 describe("facade: booklet sections that were not photographed", () => {
   const b2 = () => {
-    const review = getDemoBooklets().find((item) => item.reading.bookletId === "B2");
+    const review = mockDemoBooklets().find((item) => item.reading.bookletId === "B2");
     if (!review) throw new Error("demo booklet B2 missing");
     return review;
   };

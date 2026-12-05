@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render as mount, screen, waitFor, within } from "@testing-library/react";
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, Outlet, RouterProvider } from "@tanstack/react-router";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AppStateProvider, useAppState, type PatientIdentity } from "@/components/app/AppState";
 import { coverageMeta, permissionMeta, statusMeta } from "@/components/verdict/meta";
 import { formatDateCH } from "@/i18n/display";
@@ -8,6 +8,17 @@ import { translate } from "@/i18n/ui";
 import * as facade from "@/lib/engine";
 import type { BookletReview, CantonCode, Citation, ConsultationResult, MandatoryLang, PatientInput, VaccineId, VaccineVerdict } from "@/lib/contracts";
 import { HomePage } from "@/routes/index";
+import { mockDemoBooklets } from "@/mocks/booklets";
+
+// The app has no demo booklet (#7 amendment a): a test "photographs" a file and the reader returns a fixture.
+const reader = vi.hoisted(() => ({ next: null as BookletReview | null }));
+vi.mock("@/lib/engine", async (original) => ({
+  ...(await original<typeof import("@/lib/engine")>()),
+  readBooklet: async () => {
+    if (!reader.next) throw new Error("no booklet fixture");
+    return reader.next;
+  },
+}));
 
 /**
  * Proofs for the V3 flow (form first, then the answer). Every expected text is computed from the
@@ -68,10 +79,12 @@ async function fillForm(lang: MandatoryLang, age: number, vaccines: VaccineId[],
   await waitFor(() => one("[data-answer]"));
 }
 
-/** Opens a demo booklet by its place in the facade's list: the buttons show a number and the canton, never an id. */
+/** Scans one photo; the reader returns the fictional transcription `id` of the test fixtures. */
 async function openBooklet(lang: MandatoryLang, id: string) {
-  const index = facade.getDemoBooklets().findIndex((booklet) => booklet.reading.bookletId === id);
-  fireEvent.click(await screen.findByRole("button", { name: new RegExp(`^${translate(lang, "v3.demoBooklet", { n: index + 1 })}\\b`) }));
+  reader.next = mockDemoBooklets().find((booklet) => booklet.reading.bookletId === id) ?? null;
+  const input = document.querySelector<HTMLInputElement>(`input[type=file][aria-label="${translate(lang, "v3.scan")}"]`);
+  if (!input) throw new Error("Not on screen: the scan input");
+  fireEvent.change(input, { target: { files: [new File(["fictional"], "page.jpg", { type: "image/jpeg" })] } });
   await waitFor(() => one("[data-booklet-recap]"));
 }
 
@@ -88,12 +101,16 @@ async function showStatus(lang: MandatoryLang) {
   await waitFor(() => one("[data-answer]"));
 }
 
-function expectSource(block: Element, citation: Citation, lang: MandatoryLang) {
+/** The passage the screen must show for a stored citation: the one the facade gives for the screen language. */
+function expectSource(block: Element, stored: Citation, lang: MandatoryLang) {
+  const { shown: citation, original } = facade.passageFor(stored, lang);
   const shown = text(block);
   expect(shown).toContain(`“${citation.quote}”`);
   expect(shown).toContain(citation.title);
   expect(shown).toContain(citation.version);
   expect(shown).toContain(citation.date ? formatDateCH(citation.date) : translate(lang, "v3.notStated"));
+  // the stored passage stays one click away whenever another text is shown
+  if (original) expect(shown).toContain(translate(lang, "citation.originalText", { lang: stored.quoteLang.toUpperCase() }));
 }
 
 function openSources(block: HTMLElement, lang: MandatoryLang) {
@@ -213,6 +230,42 @@ describe("V3 form, then the answer (questions of case 1)", () => {
     expect(router.state.location.searchStr).toBe("");
   });
 
+  it("asks about pregnancy while the sex is not entered or is 'female', and stops asking for a man", async () => {
+    const router = await openHome("fr", "NE");
+    fireEvent.change(screen.getByLabelText(translate("fr", "v3.age")), { target: { value: "67" } });
+    fireEvent.click(screen.getByRole("button", { name: translate("fr", "v3.short.influenza") }));
+    await waitFor(() => one('[data-question="fu.pregnant"]'));
+    fireEvent.click(screen.getByRole("button", { name: translate("fr", "v3.sexFemale") }));
+    expect(all('[data-question="fu.pregnant"]')).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", { name: translate("fr", "v3.sexMale") }));
+    await waitFor(() => expect(all('[data-question="fu.pregnant"]')).toEqual([]));
+    expect(text(one("[data-profile]"))).toContain(translate("fr", "v3.sexMale"));
+
+    await fillForm("fr", 67, []);
+    const { input, result, identity } = memory();
+    expect(identity.sex).toBe("male");
+    // Same data entry as answering "no" to the two questions; the sex itself is not in the engine input.
+    expect(input?.situations).toMatchObject({ pregnant: "no", postpartum_lt_4_weeks: "no" });
+    expect(input).not.toHaveProperty("sex");
+    expect(result?.followUps.map((question) => question.field)).not.toContain("pregnant");
+    expect(JSON.stringify(result)).not.toContain('"sex"');
+    expect(Object.keys(localStorage).sort()).toEqual(["vn.lang", "vn.pharmacyCanton"]);
+    expect(sessionStorage.length).toBe(0);
+    expect(router.state.location.searchStr).toBe("");
+  });
+
+  it("keeps an answer the pharmacist gave to the pregnancy question when 'male' is pressed afterwards", async () => {
+    await openHome("de", "NE");
+    fireEvent.change(screen.getByLabelText(translate("de", "v3.age")), { target: { value: "30" } });
+    fireEvent.click(screen.getByRole("button", { name: translate("de", "v3.short.influenza") }));
+    const row = await waitFor(() => one('[data-question="fu.pregnant"]'));
+    fireEvent.click(within(row).getByRole("button", { name: translate("de", "answer.yes") }));
+    fireEvent.click(screen.getByRole("button", { name: translate("de", "v3.sexMale") }));
+    await fillForm("de", 30, []);
+    expect(memory().input?.situations).toMatchObject({ pregnant: "yes", postpartum_lt_4_weeks: "no" });
+  });
+
   it("uses a typed birth date only when no age is typed, and never computes the age itself", async () => {
     await openHome("fr", "NE");
     fireEvent.change(screen.getByLabelText(translate("fr", "v3.birthDate")), { target: { value: "02.08.1959" } });
@@ -267,13 +320,36 @@ describe("V3 form, then the answer (questions of case 1)", () => {
     expect(screen.getByRole("button", { name: translate(lang, "v3.scan") })).toBeTruthy(); // scanning stays possible
   });
 
-  it("names the demo booklets by number and canton, and shows no hint next to the buttons", async () => {
+  it("offers no demo booklet: only a real photo is read (#7 amendment a), and shows no hint next to the buttons", async () => {
     await openHome("fr", "NE", { form: false });
-    const booklets = facade.getDemoBooklets();
-    const names = booklets.map((booklet, i) => `${translate("fr", "v3.demoBooklet", { n: i + 1 })}${booklet.reading.cantonInferred ? ` · ${translate("fr", `canton.${booklet.reading.cantonInferred}`)}` : ""}`);
-    for (const name of names) expect(await screen.findByRole("button", { name })).toBeTruthy();
-    for (const booklet of booklets) expect(screen.queryByRole("button", { name: new RegExp(`^${booklet.reading.bookletId}\\b`) })).toBeNull();
+    expect(facade.getDemoBooklets()).toEqual([]);
+    expect(screen.queryByText(translate("fr", "v3.demo"))).toBeNull();
     expect(text(one("[data-form] [role=status]"))).toBe("");
+  });
+
+  it("a reading that failed shows the failure, never an empty booklet to compute from", async () => {
+    await openHome("fr", "NE", { form: false });
+    const b2 = mockDemoBooklets().find((booklet) => booklet.reading.bookletId === "B2")!;
+    reader.next = { ...b2, entries: [], reading: { ...b2.reading, status: "error", lines: [] } };
+    const input = document.querySelector<HTMLInputElement>(`input[type=file][aria-label="${translate("fr", "v3.scan")}"]`)!;
+    fireEvent.change(input, { target: { files: [new File(["fictional"], "page.jpg", { type: "image/jpeg" })] } });
+    await waitFor(() => expect(screen.getByText(translate("fr", "booklet.failed"))).toBeTruthy());
+    expect(memory().review).toBeNull();
+    expect(document.querySelector("[data-booklet-recap]")).toBeNull();
+  });
+
+  it("booklet without a pharmacy canton: the answer to the canton question reaches the engine", async () => {
+    await openHome("fr", null, { form: false });
+    const b2 = mockDemoBooklets().find((booklet) => booklet.reading.bookletId === "B2")!;
+    reader.next = { ...b2, reading: { ...b2.reading, cantonInferred: null } }; // the real reader infers no canton
+    const input = document.querySelector<HTMLInputElement>(`input[type=file][aria-label="${translate("fr", "v3.scan")}"]`)!;
+    fireEvent.change(input, { target: { files: [new File(["fictional"], "page.jpg", { type: "image/jpeg" })] } });
+    await waitFor(() => one('[data-question="fu.pharmacyCanton"] select'));
+    const select = one('[data-question="fu.pharmacyCanton"] select') as HTMLSelectElement;
+    fireEvent.change(select, { target: { value: "NE" } });
+    confirmAll("fr");
+    await showStatus("fr");
+    expect(memory().input).toMatchObject({ fromBookletId: "B2", pharmacyCanton: "NE" });
   });
 
   it("shows the patient box and the contents on the left as soon as a booklet is read", async () => {
@@ -354,6 +430,19 @@ describe("V3 form, then the answer (questions of case 1)", () => {
 });
 
 describe("V3 booklet: read, confirm, status per vaccine", () => {
+  it.each(["fr", "de"] as const)("Confirm all confirms every waiting line at once and unblocks the status (%s)", async (lang) => {
+    await openHome(lang, "NE");
+    await openBooklet(lang, "B2");
+    const waiting = screen.getAllByRole("button", { name: translate(lang, "booklet.confirm") }).length;
+    expect(waiting).toBeGreaterThan(1);
+    expect(screen.getByRole("button", { name: translate(lang, "v3.showStatus") })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: translate(lang, "v3.confirmAll", { n: waiting }) }));
+    expect(screen.queryAllByRole("button", { name: translate(lang, "booklet.confirm") })).toHaveLength(0);
+    expect(screen.queryByRole("button", { name: translate(lang, "v3.confirmAll", { n: waiting }) })).toBeNull();
+    expect(memory().review!.entries.filter((entry) => entry.needsPharmacistConfirmation).every((entry) => entry.confirmation === "confirmed")).toBe(true);
+    expect(screen.getByRole("button", { name: translate(lang, "v3.showStatus") })).toBeEnabled();
+  });
+
   it.each(["fr", "de"] as const)("shows every entry as written and blocks the status until confirmed (%s)", async (lang) => {
     await openHome(lang, "NE");
     await openBooklet(lang, "B2");
@@ -409,7 +498,7 @@ describe("V3 booklet: read, confirm, status per vaccine", () => {
     verdict.calculation.forEach((step, i) => {
       expect(steps[i]!.dataset["step"]).toBe(String(step.step));
       expect(text(steps[i]!)).toContain(facade.render(step.text, lang));
-      if (step.citation) expect(text(steps[i]!)).toContain(`“${step.citation.quote}”`);
+      if (step.citation) expect(text(steps[i]!)).toContain(`“${facade.passageFor(step.citation, lang).shown.quote}”`);
     });
     const final = verdict.calculation.findIndex((step) => step.isResult);
     expect(final).toBeGreaterThanOrEqual(0);
@@ -435,8 +524,8 @@ describe("V3 booklet: read, confirm, status per vaccine", () => {
       const box = one(`[data-conflict="${item.conflict.id}"]`, row);
       expect(item.conflict.values.length).toBeGreaterThanOrEqual(2);
       for (const side of item.conflict.values) {
-        expect(text(box)).toContain(side.value);
-        if (side.citation) expect(text(box)).toContain(`“${side.citation.quote}”`);
+        expect(text(box)).toContain(facade.tableTextFor(side.value, "fr"));
+        if (side.citation) expect(text(box)).toContain(`“${facade.passageFor(side.citation, "fr").shown.quote}”`);
       }
       expect(text(box)).toContain(facade.render(item.applied, "fr"));
     }

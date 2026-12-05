@@ -24,6 +24,7 @@ export function ProfileBox({ input, review, identity, onEdit }: Props) {
   const rows: { key: string; label: string; value: string }[] = [];
   if (born && title !== born) rows.push({ key: "born", label: t("v3.born"), value: born });
   if (age && title !== age) rows.push({ key: "age", label: t("v3.age"), value: age });
+  if (identity.sex !== "") rows.push({ key: "sex", label: t("v3.sex"), value: t(identity.sex === "male" ? "v3.sexMale" : "v3.sexFemale") });
   if (input.pharmacyCanton) rows.push({ key: "canton", label: t("v3.pharmacy"), value: `${t(`canton.${input.pharmacyCanton}`)} (${input.pharmacyCanton})` });
   if (!review) rows.push({ key: "vaccines", label: t("v3.vaccines"), value: input.requestedVaccines.length > 0 ? input.requestedVaccines.map((id) => t(`v3.short.${id}`)).join(", ") : t("v3.all") });
   if (review) rows.push({ key: "booklet", label: t("v3.booklet"), value: t("v3.entries", { n: review.entries.length }) });

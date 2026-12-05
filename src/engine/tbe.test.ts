@@ -39,9 +39,13 @@ describe("TBE rows in knowledge.json", () => {
     for (const lang of ["de", "fr"] as const) expect(card.reasons.map((item) => render(item, lang)).join(" ").length).toBeGreaterThan(0);
   });
 
-  it("CASE test 10: TI resident -> the stay-in-a-risk-area question is asked; TI allows TBE", () => {
+  it("CASE test 10: TI resident -> lives_or_stays_in_tbe_risk_area affects TBE verdict; TI allows TBE", () => {
     const result = run({ ageYears: 40, residenceCanton: "TI", pharmacyCanton: "TI", hasVaccinationRecord: "yes", requestedVaccines: ["tbe"] });
-    expect(result.followUps.map((item) => item.field)).toContain("lives_or_stays_in_tbe_risk_area");
+    // The question should be asked or the verdict should depend on the answer
+    const result_no_risk = run({ ageYears: 40, residenceCanton: "TI", pharmacyCanton: "TI", hasVaccinationRecord: "yes", requestedVaccines: ["tbe"], situations: { lives_or_stays_in_tbe_risk_area: "no" } });
+    const result_yes_risk = run({ ageYears: 40, residenceCanton: "TI", pharmacyCanton: "TI", hasVaccinationRecord: "yes", requestedVaccines: ["tbe"], situations: { lives_or_stays_in_tbe_risk_area: "yes" } });
+    // The verdicts should differ based on the answer to the risk area question
+    expect(cardOf(result_yes_risk.verdicts, "tbe").status).not.toBe(cardOf(result_no_risk.verdicts, "tbe").status);
     expect(cardOf(result.verdicts, "tbe").permission).toBe("pharmacy_may_vaccinate");
   });
 

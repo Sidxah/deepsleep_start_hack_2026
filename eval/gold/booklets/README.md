@@ -1,6 +1,6 @@
 # Booklet reader reference (gold)
 
-One file per booklet of the data pack (`docs/case/data/03_Vaccination_booklets/`), read on the photos at 2.5x to 12x zoom. **No name or address** in these files. Scored by `eval/booklets.ts`.
+One file per booklet of the data pack (`docs/case/data/03_Vaccination_booklets/`), read on the photos at 2.5x to 12x zoom. **No name or address** in these files: photos are listed by suffix (`p1-2`), the bench finds `<id>_*_<suffix>.jpg`. Scored by `eval/booklets.ts`.
 
 ## Format
 - `header.birthDate`, `header.postcode`: what the reader must transcribe (they set the age and canton of every result card).
@@ -27,3 +27,4 @@ Every file was re-read against the photos by an independent reader that read the
 - B10-09, B10-10: the X sits one column left of the handwritten "Grippe" / "Covid" headers → columns not scored. B10-10 variant too blurry to decide between LP.8.1 and LP.81 → not scored.
 - R1: X-marked columns added on 8 entries; trap notes added (B1-10, B3-15..17, B4-03, B4-04, B9-05).
 - Scoring conventions from the check: lots compare letter O and digit 0 as equal; a warning on a line with a `trap` is not counted as a false alert.
+- After the held-out runs 1 and 2 (Sat 15:41): card columns are matched in either language of the bilingual header ("Starrkrampf - Tetanus"); this only turned some held-out column results from flagged to ok, no silent result changed.

@@ -108,30 +108,32 @@
   | Inkling-2-Small, no reasoning | 84 | 2 | 7 | 5 | 7.6 / 12.9 s | 0.26 |
   | Qwen3.8-27B, no thinking | 85 | 2 | 7 | 18 | 3.4 / 4.5 s | 0.66 |
   | GLM-5.3-Flash, low | 84 | 1 | 7 | 9 | 9.5 / 15.1 s | 0.14 |
-  | **Kimi-K3 low + Inkling re-read (merge simulated)** | 85 | **0** | **0** | **0** | 11.2 / 16.8 s | 3.5 |
-  | muse-spark + Inkling (simulated) | 85 | 0 | 0 | 0 | 8.1 / 12.9 s | 1.4 |
+  | **Kimi-K3 low + Inkling re-read (merge simulated, 20 s deadline applied)** | 85 | **0** | **0** | **0** | 11.2 / 16.8 s | 3.5 |
+  | muse-spark + Inkling (simulated, deadline applied) | 85 | 0 | 0 | 0 | 8.1 / 12.9 s | 1.4 |
+  | Kimi-K3 low + Inkling, live (prompt v1, Sat 15:05) | 85 | 0 | 0 | 0 | 7.8 / 16.8 s | 3.4 |
   | Kimi-K3 at 1600 / 1280 px | more lot and date errors, no reliable speed gain | | | | | |
 
 - **Decision**: Kimi-K3 (`reasoning_effort: low`) transcribes; Inkling-2-Small (`reasoning_effort: none`) reads the same photo in parallel. Code, never the model, turns every disagreement on date, product, card columns or lot into a warning (the other date goes into `dateReadingsRaw`); a row seen by one model only is kept and flagged; impossible or future dates are flagged; a photo the model calls "poor" (rotated, tilted, blurred, cut off) has every date flagged; after 20 s the reading that arrived is used alone with every line flagged. Original photo size. Kimi + Inkling chosen over muse + Inkling (faster) because its first reading is more often right (dates 84 vs 83/85, card columns 30 vs 23/31), so fewer lines to correct.
 - **Prompt**: v1 kept as base; v2 (omit empty keys) rejected: longer outputs, slower, a silent lot error. v3 (= v1 + `photoQuality`) adopted: on a photo rotated 90°, both models misread B3-10 the same way ("2.10.25" for 21.10.25, silent in v1, flagged in v3); no extra flag on the good tuning photos.
 - **Robustness** (B2 + B3, 24 entries, v1): tilted 5°: 0 silent; JPEG quality 20: 0 silent; 800 px wide: 0 silent date; rotated 90°: 1 silent date in v1, 0 in v3.
-- **Measured on the held-out set** (frozen config, commit bd52180, 2 runs, Sat 15:37 and 15:38):
+- **Measured on the held-out set** (frozen config, commit bd52180, runs 1-2 at Sat 15:37 and 15:38; run 3 at 15:47 after the code review, with two reader fixes that do not change the transcription: an unreadable date no longer pairs with a dateless row, the deadline timer is cleared; run 3 also records each model call):
 
-  | | Run 1 | Run 2 | Target |
-  |---|---|---|---|
-  | Entries found | 99/99 | 99/99 | |
-  | Invented entries | 0 | 0 | 0 |
-  | Silent wrong dates / products / lots / columns | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 0 |
-  | Silent missed entries | 0 | 0 | 0 |
-  | Birth date and postcode | 6/6 and 6/6 right | 6/6 and 6/6 right | 0 silent |
-  | Valid JSON after strict zod | 14/14 photos | 14/14 photos | 100 % |
-  | Blocking false alerts | 18/99 (18 %) | 33/99 (33 %) | ≤ 20 % |
-  | Photos where Inkling missed the 20 s deadline | 1/14 | 4/14 | |
-  | Booklet read time p50 / p95 (photos in parallel) | 14.8 / 20.0 s | 19.0 / 20.0 s | p95 ≤ 10 s |
-  | Cost per photo | 3.7 ct | 3.7 ct | |
+  | | Run 1 | Run 2 | Run 3 | Target |
+  |---|---|---|---|---|
+  | Entries found | 99/99 | 99/99 | 99/99 | |
+  | Invented entries | 0 | 0 | 0 | 0 |
+  | Silent wrong dates / products / lots / columns | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 0 |
+  | Silent missed entries | 0 | 0 | 0 | 0 |
+  | Birth date and postcode | 6/6 and 6/6 right | 6/6 and 6/6 right | 6/6 and 6/6 right | 0 silent |
+  | Model calls answered with valid JSON (strict zod) | not recorded per model | not recorded per model | Kimi 14/14, Inkling 11/11 answered in time | 100 % |
+  | Blocking false alerts | 18/99 (18 %) | 33/99 (33 %) | 26/99 (26 %) | ≤ 20 % |
+  | Photos where Inkling missed the 20 s deadline | 1/14 (no check usage) | 4/14 (no check usage) | 3/14 (recorded) | |
+  | Booklet read time p50 / p95 (photos in parallel) | 14.8 / 20.0 s | 19.0 / 20.0 s | 15.8 / 20.0 s | p95 ≤ 10 s |
+  | Cost per photo (US ct; late calls are billed but not counted) | ≥ 3.7 | ≥ 3.7 | ≥ 3.6 | |
 
-- **Targets missed, as measured**: reading time (p95 20 s, the deadline; Kimi took about 13 s per photo at 15:37 against 5.5 s at 15:00 on the same kind of photo: Nebius load varies) and false alerts in run 2 (33 %: a photo not cross-checked in time has every line flagged). Product fields are scored by keywords; lots compare letter O and digit 0 as equal; a lot warning is shown but does not block (no verdict uses the lot), to be applied in T07 (#7).
-- **Watch out**: 28 Kimi calls at once saturate Nebius (timeouts): read one booklet at a time. The reading of B1-12 ("19/1?.16") is flagged only because the two models disagree. Childhood entries of R1/R2 and the postcode-to-canton step are T07 (#7).
+- **Targets missed, as measured**: reading time (p95 20 s, the deadline; per-photo p50 13.1 s in run 1 against 5.5 s in the live tuning run of 15:05, file `eval/out/booklets/dual-v1.json`: Nebius load varies) and false alerts in runs 2 and 3 (33 % and 26 %: a photo not cross-checked in time has every line flagged). Product fields are scored by keywords; lots compare letter O and digit 0 as equal; a lot warning is shown but does not block (no verdict uses the lot), to be applied in T07 (#7).
+- **Scoring changed after runs 1-2** (Sat 15:41, before run 3): card columns are matched in either language of the bilingual header ("Starrkrampf - Tetanus"). Runs 1-2 were re-scored from their saved readings; no silent result changed (columns silent 0 before and after).
+- **Watch out**: "flagged" means a warning in the server output. Blocking at the counter needs T07 to turn every blocking warning (date, product, dose note, birth date, postcode) into `needsPharmacistConfirmation` (#7). A header disagreement keeps only the first model's value (the other is not shown yet). 28 Kimi calls at once saturate Nebius (timeouts): read one booklet at a time. The reading of B1-12 ("19/1?.16") is flagged only because the two models disagree. Childhood entries of R1/R2 and the postcode-to-canton step are T07 (#7).
 - **Analogy**: two typists copy the same page; wherever their copies differ, the pharmacist looks.
 - **Code**: `src/server/booklet-read.ts`, `booklet-prompt.ts`, `booklet-schema.ts`, `src/server/llm.ts`, `eval/booklets.ts`, `eval/gold/booklets/` · **Partner quote**: —
 
@@ -307,10 +309,10 @@
 |  | Accuracy on the N case questions |  | `bun run eval`, N = |
 | Sat 04:35 | Engine time, first cold evaluation (booklet B2, 8 cards) | 16.84 ms | `bun run eval/demo-b2.ts`, 1 run, laptop (D18) |
 | Sat 04:35 | Client chunks after the engine | main 651.89 kB (204.71 gzip); knowledge 343.27 kB (23.11 gzip), lazy | `bun run build` (D18) |
-| Sat 15:37 | Booklet reader, held-out (99 entries, 2 runs): silent errors | 0 and 0 | `bun eval/booklets.ts --split held-out` (D6) |
-| Sat 15:37 | Booklet read time p50 / p95, photos in parallel | 14.8 / 20.0 s and 19.0 / 20.0 s | same runs (D6) |
-| Sat 15:37 | Valid JSON rate (strict zod) | 28/28 photos | same runs (D6) |
-| Sat 15:37 | Cost per photo (Kimi-K3 + Inkling-2-Small) | 3.7 ct | same runs, catalog prices of 05.12 (D6) |
+| Sat 15:37 | Booklet reader, held-out (99 entries, 3 runs): silent errors | 0, 0 and 0 | `bun eval/booklets.ts --split held-out` (D6) |
+| Sat 15:37 | Booklet read time p50 / p95, photos in parallel | 14.8 / 20.0 s, 19.0 / 20.0 s, 15.8 / 20.0 s | same runs (D6) |
+| Sat 15:47 | Valid JSON rate (strict zod), per model call answered in time | Kimi 14/14, Inkling 11/11 | run 3 (D6) |
+| Sat 15:37 | Cost per photo (Kimi-K3 + Inkling-2-Small) | ≥ 3.6 US ct | same runs, catalog prices of 05.12 (D6) |
 |  | Time to first audio (voice) |  |  |
 |  | Time per unit: baseline vs our product |  |  |
 |  | Cost per call / per user per month |  |  |

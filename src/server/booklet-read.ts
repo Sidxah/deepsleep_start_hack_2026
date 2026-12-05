@@ -201,7 +201,7 @@ const columnsKey = (line: BookletLine) =>
 /** How well two transcriptions of the same photo describe the same row (0 = not the same row). */
 function sameRow(a: BookletLine, b: BookletLine): number {
   if (a.sectionType !== b.sectionType) return 0;
-  const date = a.dateRaw !== null && dateKey(a.dateRaw) === dateKey(b.dateRaw) ? 2 : 0;
+  const date = dateKey(a.dateRaw) !== "" && dateKey(a.dateRaw) === dateKey(b.dateRaw) ? 2 : 0; // an unreadable date pairs with nothing
   const brand = brandKey(a) !== "" && brandKey(a) === brandKey(b) ? 1 : 0;
   const row = a.rowIndex === b.rowIndex ? 1 : 0;
   // same date, or same product in the same row; same product alone would hide a row one model missed
@@ -295,25 +295,42 @@ export function withDateChecks(reading: BookletReading, todayYear: number): Book
   return { ...reading, lines: reading.lines.map((line) => checkDate(line, todayYear)) };
 }
 
-const late = (ms: number): Promise<null> => new Promise((resolve) => setTimeout(() => resolve(null), ms));
+
+/** What happened to each model call of one photo: ok, past the deadline, or its fallback error. */
+export type CallOutcome = "ok" | "late" | NonNullable<LlmCallMeta["error"]>;
+const callOf = (reading: BookletReading): CallOutcome => (reading.model.fallbackUsed ? (reading.model.error ?? "http_error") : "ok");
+
+export interface ReadResult {
+  reading: BookletReading;
+  usage: TokenUsage | null;
+  checkUsage: TokenUsage | null;
+  calls: CallOutcome[]; // [primary] or [primary, check]
+}
 
 export async function readBookletImage(
   image: BookletImage,
   options: ReadOptions = {},
-): Promise<{ reading: BookletReading; usage: TokenUsage | null; checkUsage: TokenUsage | null }> {
+): Promise<ReadResult> {
   const imageIndex = options.imageIndex ?? 0;
   const todayYear = options.todayYear ?? new Date().getFullYear();
   if (!options.check) {
     const only = await readOnce(image, options, imageIndex);
-    return { reading: withDateChecks(only.reading, todayYear), usage: only.usage, checkUsage: null };
+    return { reading: withDateChecks(only.reading, todayYear), usage: only.usage, checkUsage: null, calls: [callOf(only.reading)] };
   }
   const firstCall = readOnce(image, options, imageIndex);
   const secondCall = readOnce(image, options.check, imageIndex);
   // shortcut: a late primary is not aborted (callNebiusJson takes no signal); its answer is just ignored
-  const deadline = late(options.deadlineMs ?? 20_000);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<null>((resolve) => (timer = setTimeout(() => resolve(null), options.deadlineMs ?? 20_000)));
   const [first, second] = await Promise.all([Promise.race([firstCall, deadline]), Promise.race([secondCall, deadline])]);
+  clearTimeout(timer);
   const failed = (name: string): BookletReading =>
     fallbackReading(name, { provider: "nebius", model: null, latencyMs: null, retries: 0, fallbackUsed: true, error: "timeout" });
   const merged = mergeReadings(first?.reading ?? failed(image.name), second?.reading ?? failed(image.name));
-  return { reading: withDateChecks(merged, todayYear), usage: first?.usage ?? null, checkUsage: second?.usage ?? null };
+  return {
+    reading: withDateChecks(merged, todayYear),
+    usage: first?.usage ?? null, // a call past the deadline is still billed: its tokens are unknown here
+    checkUsage: second?.usage ?? null,
+    calls: [first ? callOf(first.reading) : "late", second ? callOf(second.reading) : "late"],
+  };
 }

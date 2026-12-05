@@ -6,9 +6,9 @@
  "split": "tuning",
  "note": "Reference transcription, read on the photo (docs/case/data/03_Vaccination_booklets). No names or addresses. dates = accepted ISO readings (several = ambiguous); product = keywords that must appear; lot null = no lot; lotUnclear = lot not scored; mustFlag = the reader must raise a warning; mustRead = exact text expected; columns = antigen columns marked X (card layout); child = childhood entry (README: read, not counted for adult recommendations).",
  "pages": [
-  "B3_Zbinden_p1-2.jpg",
-  "B3_Zbinden_p3-4.jpg",
-  "B3_Zbinden_p5-6.jpg"
+  "p1-2",
+  "p3-4",
+  "p5-6"
  ],
  "header": {
   "birthDate": "1948-06-11",

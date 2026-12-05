@@ -13,7 +13,7 @@
  */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { mergeReadings, readBookletImage, withDateChecks } from "@/server/booklet-read";
+import { fallbackReading, mergeReadings, readBookletImage, withDateChecks, type CallOutcome } from "@/server/booklet-read";
 import type { BookletLine, BookletReading } from "@/lib/contracts";
 
 const ROOT = join(import.meta.dir, "..");
@@ -54,7 +54,7 @@ interface Gold {
   layout: "booklet" | "card";
   split: "tuning" | "held-out";
   real?: boolean;
-  pages: string[];
+  pages: string[]; // photo suffixes ("p1-2"); the file is <id>_<name>_<suffix>.jpg, resolved at run time
   header: { birthDate: string; postcode: string };
   entries: GoldEntry[];
 }
@@ -63,6 +63,7 @@ interface PageRun {
   reading: BookletReading;
   usage: { promptTokens: number; completionTokens: number } | null;
   checkUsage?: { promptTokens: number; completionTokens: number } | null;
+  calls?: CallOutcome[]; // per model: ok, late (past the deadline) or the fallback error
   ms: number;
 }
 interface BookletRun {
@@ -225,7 +226,7 @@ function scoreBooklet(gold: Gold, run: BookletRun, t: Tally, details: string[]) 
 
   lines.forEach((line, li) => {
     if (lineTaken.has(li)) return;
-    const o = line.fieldWarnings.length > 0 ? "flagged" : "silent";
+    const o = blocking(line) ? "flagged" : "silent";
     bump(t, `invented_${o}`);
     details.push(`extra line ${line.id} (${o}): "${line.dateRaw}" "${textOf(line)}"`);
   });
@@ -251,6 +252,7 @@ function scoreBooklet(gold: Gold, run: BookletRun, t: Tally, details: string[]) 
     bump(t, "pages");
     if (p.reading.model.fallbackUsed) bump(t, "fallback_pages");
     if (p.reading.model.retries) bump(t, "retried_pages");
+    (p.calls ?? []).forEach((c, i) => bump(t, `call${i}_${c}`));
   }
 }
 
@@ -283,6 +285,9 @@ function report(run: Run, golds: Gold[]) {
     return price ? usage.reduce((s, u) => s + (u.promptTokens * price[0] + u.completionTokens * price[1]) / 1e6, 0) : NaN;
   };
   const cost = costOf(run.model, (p) => p.usage) + (run.checkModel ? costOf(run.checkModel, (p) => p.checkUsage) : 0);
+  const anyLate = run.booklets.some((b) => b.pages.some((p) => p.calls?.includes("late")));
+  const calls = (i: number) =>
+    Object.entries(all).filter(([k]) => k.startsWith(`call${i}_`)).map(([k, v]) => `${k.slice(6)} ${v}`).join(", ") || "not recorded";
   const fields = ["date", "product", "section", "lot", "exp", "note", "mustRead", "columns", "mustFlag", "birthDate", "postcode", "missed", "invented"];
   for (const [name, t] of [...Object.entries(groups), ["ALL", all] as const]) {
     const cells = fields
@@ -295,8 +300,9 @@ function report(run: Run, golds: Gold[]) {
     `  pages ${all.pages}, fallback ${all.fallback_pages ?? 0}, retried ${all.retried_pages ?? 0}; ` +
       `page p50 ${(pct(pageMs, 50) / 1000).toFixed(1)} s p95 ${(pct(pageMs, 95) / 1000).toFixed(1)} s; ` +
       `booklet (pages in parallel) p50 ${(pct(wallMs, 50) / 1000).toFixed(1)} s p95 ${(pct(wallMs, 95) / 1000).toFixed(1)} s; ` +
-      `cost ${Number.isNaN(cost) ? "n/a" : `$${cost.toFixed(4)} total, ${((cost / all.pages!) * 100).toFixed(2)} ct/page`}`,
+      `cost ${Number.isNaN(cost) ? "n/a" : `${anyLate ? ">= " : ""}$${cost.toFixed(4)} total, ${((cost / all.pages!) * 100).toFixed(2)} US ct/page`}`,
   );
+  console.log(`  calls per photo: ${run.model} [${calls(0)}]${run.checkModel ? `; ${run.checkModel} [${calls(1)}]` : ""}`);
 }
 
 // ─── run ───
@@ -347,6 +353,11 @@ async function main() {
     if (!checkFrom) return report(run, golds);
     const check = JSON.parse(readFileSync(checkFrom, "utf8")) as Run;
     const year = 2026; // reference "today" of the case (05.12.2026)
+    const DEADLINE = 20_000; // same as the shipped double read: a call past it is ignored
+    const late = (p: PageRun) =>
+      fallbackReading(p.file, { provider: "nebius", model: null, latencyMs: null, retries: 0, fallbackUsed: true, error: "timeout" });
+    const outcomeOf = (p: PageRun): CallOutcome =>
+      p.ms > DEADLINE ? "late" : p.reading.model.fallbackUsed ? (p.reading.model.error ?? "http_error") : "ok";
     const merged: Run = {
       ...run,
       label: `${run.label} + ${check.label}`,
@@ -355,9 +366,17 @@ async function main() {
         const c = check.booklets.find((x) => x.id === b.id)!;
         const pages = b.pages.map((p, i) => {
           const q = c.pages[i]!;
-          return { ...p, reading: withDateChecks(mergeReadings(p.reading, q.reading), year), checkUsage: q.usage, ms: Math.max(p.ms, q.ms) };
+          const a = p.ms > DEADLINE ? late(p) : p.reading;
+          const b = q.ms > DEADLINE ? late(q) : q.reading;
+          return {
+            ...p,
+            reading: withDateChecks(mergeReadings(a, b), year),
+            checkUsage: q.usage,
+            calls: [outcomeOf(p), outcomeOf(q)],
+            ms: Math.min(Math.max(p.ms, q.ms), DEADLINE),
+          };
         });
-        return { ...b, wallMs: Math.max(b.wallMs, c.wallMs), pages };
+        return { ...b, wallMs: Math.min(Math.max(b.wallMs, c.wallMs), DEADLINE), pages };
       }),
     };
     return report(merged, golds);
@@ -377,16 +396,18 @@ async function main() {
   for (const gold of chosen) {
     const started = Date.now();
     const pages = await Promise.all(
-      gold.pages.map(async (file, imageIndex): Promise<PageRun> => {
+      gold.pages.map(async (suffix, imageIndex): Promise<PageRun> => {
+        const file = readdirSync(images).find((f) => f.startsWith(`${gold.id}_`) && f.endsWith(`_${suffix}.jpg`));
+        if (!file) throw new Error(`no photo ${gold.id} ${suffix} in ${images}`);
         const dataBase64 = readFileSync(join(images, file)).toString("base64");
         const mimeType = file.endsWith(".png") ? "image/png" : "image/jpeg";
         const t0 = Date.now();
-        const { reading, usage, checkUsage } = await readBookletImage(
+        const { reading, usage, checkUsage, calls } = await readBookletImage(
           { name: file, mimeType, dataBase64 },
           { model: model ?? undefined, extraBody: extra, imageIndex, check, todayYear: 2026 },
         );
         // privacy: the bench never keeps names or addresses
-        return { file, reading: { ...reading, header: { ...reading.header, nameRaw: null, addressRaw: null } }, usage, checkUsage, ms: Date.now() - t0 };
+        return { file, reading: { ...reading, header: { ...reading.header, nameRaw: null, addressRaw: null } }, usage, checkUsage, calls, ms: Date.now() - t0 };
       }),
     );
     run.booklets.push({ id: gold.id, wallMs: Date.now() - started, pages });

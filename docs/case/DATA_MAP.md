@@ -120,15 +120,15 @@ Les 20 textes cantonaux n'ont pas d'id : le pipeline crée `CANTON_xx`. Liaison 
 | B3 | B3_Zbinden_p1-2, p3-4, p5-6 | Zbinden-Gerber, Margrit | 11.06.1948 | 78 | BE (3014) | DE | p2 DTP+Polio, p3 FSME, p4 Grippe, p5 Andere, p6 MMR **vide** ; allergie « Penicillin? » |
 | B4 | B4_Furrer_p1-2, p3-4 | Furrer, Daniel | 23.01.1981 | 45 | VS (3900) | DE | p2 DTP+Polio, p3 FSME, p4 Andere ; **pas de page Grippe ni MMR** |
 | B5 | B5_Morand_p1-2, p3-4 | Morand, Léa | 30.09.2007 | 19 | VD (1007) | FR | p2 DTP-Polio, p3 ROR, p4 Autres |
-| B7 | B7_Bernasconi_p1-2, p3-4 | — | 14.09.1948 | 78 | TI (6900) | IT | p2 DTP-Polio, p3 Influenza, p4 Altre ; **pas de page MMR ni FSME** |
-| B8 | B8_Dufour_p1, p2 | — | 22.07.1958 | 68 | GE (1205) | FR | **carte** : p1 grille de base (colonnes cochées X), p2 Autres (colonnes « Grippe » et « Covid » manuscrites) |
-| B9 | B9_Wicki_p1-2, p3-4, p5-6 | — | 03.11.1992 | 34 | LU (6003) | DE | p2 DTP+Polio, p3 FSME, p4 Grippe, p5 Andere, p6 MMR **vide** ; remarque « Schwangerschaft » 2023 |
-| B10 | B10_Rueegg_p1, p2 | — | 08.08.1959 | 67 | SG (9006) | DE | **carte**, photos floues : p1 Basisimpfungen, p2 Andere (colonnes « Grippe » et « Covid » manuscrites) |
-| B11 | B11_Gysin_p1-2, p3-4, p5-6 | — | 25.01.1944 | 82 | BS (4055) | DE | p2 DTP+Polio, p3 Grippe, p4-p5 Andere, p6 FSME **vide** ; **pas de page MMR** |
-| R1 | R1_Bruegger_p1, p2 | — | 01.02.1996 | 30 | BE (3007) | DE | **vraie carte anonymisée** : p1 Basisimpfungen, p2 Andere |
-| R2 | R2_Aebischer_p1, p2 | — | 30.03.1975 | 51 | ZH (8004) | DE | **vraie carte anonymisée** : p1 Basisimpfungen, p2 Andere + en-tête |
+| B7 | B7 p1-2, p3-4 | — | 14.09.1948 | 78 | TI (6900) | IT | p2 DTP-Polio, p3 Influenza, p4 Altre ; **pas de page MMR ni FSME** |
+| B8 | B8 p1, p2 | — | 22.07.1958 | 68 | GE (1205) | FR | **carte** : p1 grille de base (colonnes cochées X), p2 Autres (colonnes « Grippe » et « Covid » manuscrites) |
+| B9 | B9 p1-2, p3-4, p5-6 | — | 03.11.1992 | 34 | LU (6003) | DE | p2 DTP+Polio, p3 FSME, p4 Grippe, p5 Andere, p6 MMR **vide** ; remarque « Schwangerschaft » 2023 |
+| B10 | B10 p1, p2 | — | 08.08.1959 | 67 | SG (9006) | DE | **carte**, photos floues : p1 Basisimpfungen, p2 Andere (colonnes « Grippe » et « Covid » manuscrites) |
+| B11 | B11 p1-2, p3-4, p5-6 | — | 25.01.1944 | 82 | BS (4055) | DE | p2 DTP+Polio, p3 Grippe, p4-p5 Andere, p6 FSME **vide** ; **pas de page MMR** |
+| R1 | R1 p1, p2 | — | 01.02.1996 | 30 | BE (3007) | DE | **vraie carte anonymisée** : p1 Basisimpfungen, p2 Andere |
+| R2 | R2 p1, p2 | — | 30.03.1975 | 51 | ZH (8004) | DE | **vraie carte anonymisée** : p1 Basisimpfungen, p2 Andere + en-tête |
 
-**184 entrées** : B1-B5 68 (B1 16, B2 7, B3 17, B4 15, B5 13), B7-B11 71 (B7 12, B8 11, B9 17, B10 10, B11 21), R1 22, R2 23. Les noms des carnets ajoutés le 05.12 ne sont pas recopiés ici (« — »). Conf. H/M/L. « étiq. » = étiquette imprimée. Les noms de produit sont des **entrées lues**, jamais des recommandations.
+**184 entrées** : B1-B5 68 (B1 16, B2 7, B3 17, B4 15, B5 13), B7-B11 71 (B7 12, B8 11, B9 17, B10 10, B11 21), R1 22, R2 23. Les noms des carnets ajoutés le 05.12 ne sont pas recopiés ici (« — », photos désignées par id + suffixe). Conf. H/M/L. « étiq. » = étiquette imprimée. Les noms de produit sont des **entrées lues**, jamais des recommandations.
 
 **B1 (ZH)** : 01-03 DTP 16.6.92 · 20.8.92 · 22.10.92 (« 2210.92 ») DiTePer + Polio, H · 04 DTP 5.11.93 (« 5ll.93 ») DTP-Polio, M · 05 DTP 12.9.97 DTPa-[?]PV, M (IPV probable) ·
 06 DTP 03.10.2006 dT, H · 07 DTP 22.05.2017 Boostrix® / dTpa, étiq. EXP 11.2018, H · 08 MMR 28.5.93 MMR-[??], M · 09 MMR 12.9.97 MMR, H ·

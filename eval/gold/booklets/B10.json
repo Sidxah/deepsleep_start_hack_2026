@@ -6,8 +6,8 @@
  "split": "held-out",
  "note": "Reference transcription, read on the photo (docs/case/data/03_Vaccination_booklets). No names or addresses. dates = accepted ISO readings (several = ambiguous); product = keywords that must appear; lot null = no lot; lotUnclear = lot not scored; mustFlag = the reader must raise a warning; mustRead = exact text expected; columns = antigen columns marked X (card layout); child = childhood entry (README: read, not counted for adult recommendations).",
  "pages": [
-  "B10_Rueegg_p1.jpg",
-  "B10_Rueegg_p2.jpg"
+  "p1",
+  "p2"
  ],
  "header": {
   "birthDate": "1959-08-08",

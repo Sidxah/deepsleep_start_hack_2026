@@ -18,9 +18,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .errors import PipelineError
-from .paths import ROOT
+from .paths import DECISIONS_CSV
 
-DECISIONS_CSV = ROOT / "pipeline" / "review" / "decisions.csv"
 DECISION_VALUES = ("approve", "reject", "needs_mentor")
 COLUMNS = ["id", "decision", "reviewedBy", "reviewedAt", "comment"]
 

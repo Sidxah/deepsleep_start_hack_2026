@@ -53,3 +53,6 @@ __pycache__/
 eval/out/report.*
 # booklet bench raw readings (never committed)
 eval/out/booklets/
+
+# Update agent proposals (T24): hold a copy of a new source file
+pipeline/updates/

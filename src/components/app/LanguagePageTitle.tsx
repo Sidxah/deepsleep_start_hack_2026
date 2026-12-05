@@ -7,6 +7,7 @@ import { patientLanguage, vaccineId } from "@/components/patient/presentation";
 const pageKeys: Record<string, UiKey> = {
   "/": "page.home", "/consultation": "page.consultation", "/result": "page.result",
   "/booklet": "page.booklet", "/explain": "page.explain", "/how-it-works": "page.howItWorks",
+  "/kb-agent": "page.kbAgent",
 };
 
 /** Route heads remain SSR metadata; the in-memory UI language updates the browser title. */

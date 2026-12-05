@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 
 from . import constants as C
@@ -23,10 +24,10 @@ from .explainers import load_explainers
 from .proposals import rules_for_build
 
 
-def sources_fingerprint(sources: list[dict]) -> str:
+def sources_fingerprint(sources: list[dict], metadata: Path = SOURCES_METADATA) -> str:
     """One hash over every source file of the pack that the build read (id:sha256 lines, sorted)."""
     lines = sorted(f"{source['id']}:{source['sha256']}" for source in sources if source.get("sha256"))
-    lines.append(f"{SOURCES_METADATA.name}:{sha256_of(SOURCES_METADATA)}")
+    lines.append(f"{metadata.name}:{sha256_of(metadata)}")
     return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
 
 
@@ -72,7 +73,7 @@ def assemble() -> dict:
 
     release = load_release()
     by_id = {source["id"]: source for source in sources}
-    return {
+    kb = {
         "schemaVersion": 1,
         "knowledgeVersion": release["knowledgeVersion"],
         "sourcesSha256": sources_fingerprint(sources),
@@ -91,3 +92,8 @@ def assemble() -> dict:
         "changeLog": release["changeLog"],
         "testScore": load_test_score(),
     }
+    # The knowledge-base agent builds from rule rows it has just rewritten (D38): a passage in another
+    # language whose stored passage is gone is left out. A normal build keeps it and the validator refuses it.
+    if os.environ.get("NAVKB_ORPHAN_VARIANTS") == "drop":
+        kb["quoteVariants"] = variants.attached(kb)
+    return kb

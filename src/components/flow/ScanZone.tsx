@@ -54,7 +54,7 @@ export function ScanZone({ state, formOpen, onOpenForm, onFiles }: Props) {
         <input
           ref={input}
           type="file"
-          accept="image/*,application/pdf"
+          accept="image/*"
           multiple
           hidden
           aria-label={t("v3.scan")}

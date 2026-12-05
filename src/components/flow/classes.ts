@@ -10,6 +10,8 @@ export const pill =
   "v3-ctl inline-flex h-9 cursor-pointer items-center gap-[6px] rounded-full border border-border bg-card px-[14px] text-[14px] font-medium text-foreground";
 export const primaryBtn =
   "v3-ctl inline-flex h-11 cursor-pointer items-center gap-[10px] rounded-[12px] border-0 bg-primary px-5 text-[15px] font-semibold text-primary-foreground no-underline disabled:cursor-default disabled:opacity-30";
+export const secondaryBtn =
+  "v3-ctl inline-flex h-11 cursor-pointer items-center gap-[10px] rounded-[12px] border border-border bg-card px-5 text-[15px] font-semibold text-foreground no-underline disabled:cursor-default disabled:opacity-30";
 export const smallDark =
   "v3-ctl h-8 cursor-pointer rounded-full border-0 bg-primary px-3 text-[13px] font-semibold text-primary-foreground";
 export const smallLight =

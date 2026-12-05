@@ -1,11 +1,14 @@
 import { useRef } from "react";
 import { useT } from "@/i18n/ui";
 import type { BookletReview } from "@/lib/contracts";
-import { card, primaryBtn, textBtn } from "./classes";
+import { card, primaryBtn, secondaryBtn, textBtn } from "./classes";
 
 interface Props {
   state: "idle" | "reading" | "failed";
   demoBooklets: BookletReview[];
+  /** True once the pharmacist chose to fill in the form by hand: the button is then not shown. */
+  formOpen: boolean;
+  onOpenForm: () => void;
   onFiles: (files: File[]) => void;
   onDemo: (review: BookletReview) => void;
 }
@@ -19,16 +22,35 @@ function CameraIcon() {
   );
 }
 
-/** "Scan the booklet": a photo or a file fills in the form. The reading itself happens behind the facade. */
-export function ScanZone({ state, demoBooklets, onFiles, onDemo }: Props) {
+function FormIcon() {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+      <rect x="2" y="1.75" width="12" height="12.5" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M5 5.5 H11 M5 8 H11 M5 10.5 H8.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/**
+ * The two ways in: "Scan the booklet" (a photo or a file fills in the form; the reading itself happens
+ * behind the facade) or "Fill in the form" by hand. The form is shown only after that second button.
+ */
+export function ScanZone({ state, demoBooklets, formOpen, onOpenForm, onFiles, onDemo }: Props) {
   const t = useT();
   const input = useRef<HTMLInputElement>(null);
   return (
     <div className={`${card} px-[18px] py-4`}>
-      <div className="flex items-center gap-4">
-        <button type="button" className={`${primaryBtn} flex-none`} disabled={state === "reading"} onClick={() => input.current?.click()}>
-          <CameraIcon />{t("v3.scan")}
-        </button>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <div className="flex flex-none flex-wrap items-center gap-[10px]">
+          <button type="button" className={`${primaryBtn} flex-none`} disabled={state === "reading"} onClick={() => input.current?.click()}>
+            <CameraIcon />{t("v3.scan")}
+          </button>
+          {!formOpen && (
+            <button type="button" className={`${secondaryBtn} flex-none`} disabled={state === "reading"} onClick={onOpenForm}>
+              <FormIcon />{t("v3.fillForm")}
+            </button>
+          )}
+        </div>
         <span role="status" className="text-[14px] text-muted-foreground">
           {state === "reading" ? t("booklet.reading") : state === "failed" ? <span className="text-destructive">{t("booklet.failed")}</span> : t("v3.scanHint")}
         </span>

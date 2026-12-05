@@ -30,7 +30,8 @@ function Shell() {
   );
 }
 
-async function openHome(lang: MandatoryLang, canton: CantonCode | null) {
+/** Opens `/`. The form is shown only after "Fill in the form": `form: false` leaves the page on its two buttons. */
+async function openHome(lang: MandatoryLang, canton: CantonCode | null, { form = true }: { form?: boolean } = {}) {
   localStorage.setItem("vn.lang", lang);
   if (canton) localStorage.setItem("vn.pharmacyCanton", canton);
   const root = createRootRoute({ component: Shell });
@@ -39,6 +40,7 @@ async function openHome(lang: MandatoryLang, canton: CantonCode | null) {
   const router = createRouter({ routeTree: root.addChildren([home, explain]), history: createMemoryHistory({ initialEntries: ["/"] }) });
   mount(<AppStateProvider><RouterProvider router={router} /></AppStateProvider>);
   await screen.findByRole("heading", { level: 1, name: translate(lang, "v3.newPatient") });
+  if (form) fireEvent.click(screen.getByRole("button", { name: translate(lang, "v3.fillForm") }));
   return router;
 }
 
@@ -239,16 +241,45 @@ describe("V3 form, then the answer (questions of case 1)", () => {
     expect(screen.getByRole("button", { name: translate("fr", "v3.short.zoster") })).toHaveAttribute("aria-pressed", "true");
     expect(all('[data-question] [aria-pressed="true"]').length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: "reset" }));
-    await waitFor(() => expect(screen.getByLabelText(translate("fr", "v3.age"))).toHaveValue(""));
+    // New patient: back to the two buttons, nothing kept.
+    await waitFor(() => expect(screen.getByRole("button", { name: translate("fr", "v3.fillForm") })).toBeTruthy());
+    expect(screen.queryByLabelText(translate("fr", "v3.age"))).toBeNull();
     expect(memory()).toMatchObject({ input: null, result: null, review: null, identity: { lastName: "", firstName: "", birthDate: "" } });
+    fireEvent.click(screen.getByRole("button", { name: translate("fr", "v3.fillForm") }));
+    expect(screen.getByLabelText(translate("fr", "v3.age"))).toHaveValue("");
+    expect(all('[data-question]')).toEqual([]);
+  });
+
+  it.each(["fr", "de"] as const)("shows the form only after \"Fill in the form\", next to \"Scan the booklet\" (%s)", async (lang) => {
+    await openHome(lang, "NE", { form: false });
+    const scan = screen.getByRole("button", { name: translate(lang, "v3.scan") });
+    const fill = screen.getByRole("button", { name: translate(lang, "v3.fillForm") });
+    expect(scan.parentElement).toBe(fill.parentElement);
+    expect(screen.queryByLabelText(translate(lang, "v3.age"))).toBeNull();
+    expect(screen.queryByRole("button", { name: translate(lang, "v3.showAnswer") })).toBeNull();
+    expect(memory().input).toBeNull();
+    fireEvent.click(fill);
+    expect(screen.getByLabelText(translate(lang, "v3.age"))).toHaveValue("");
+    expect(screen.getByRole("button", { name: translate(lang, "v3.showAnswer") })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: translate(lang, "v3.fillForm") })).toBeNull();
+    expect(screen.getByRole("button", { name: translate(lang, "v3.scan") })).toBeTruthy(); // scanning stays possible
+  });
+
+  it("goes from the two buttons to the booklet without opening the form", async () => {
+    await openHome("fr", "NE", { form: false });
+    await openBooklet("fr", "B2");
+    expect(screen.queryByRole("button", { name: translate("fr", "v3.fillForm") })).toBeNull();
+    expect(screen.queryByLabelText(translate("fr", "v3.age"))).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: translate("fr", "v3.scanAgain") }));
+    await waitFor(() => expect(screen.getByRole("button", { name: translate("fr", "v3.fillForm") })).toBeTruthy());
+    expect(screen.queryByLabelText(translate("fr", "v3.age"))).toBeNull();
   });
 
   it("fills the form from the example through the question parser, in memory only", async () => {
     const router = await openHome("fr", "NE");
     const parsed = await facade.parseQuestion(translate("fr", "home.ex1"), "fr");
     fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${translate("fr", "v3.exampleFill")}`) }));
-    await waitFor(() => expect(memory().input).not.toBeNull());
-    expect(memory().input).toMatchObject({ ageYears: parsed.ageYears, requestedVaccines: parsed.vaccines });
+    await waitFor(() => expect(memory().input).toMatchObject({ ageYears: parsed.ageYears, requestedVaccines: parsed.vaccines }));
     expect(document.querySelector("[data-answer]")).toBeNull(); // the pharmacist still confirms and submits
     expect(router.state.location.searchStr).toBe("");
     expect(sessionStorage.length).toBe(0);

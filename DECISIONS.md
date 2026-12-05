@@ -269,9 +269,9 @@
 - **Watch out**: the gold encodes CASE.md's expectations, including the TO VERIFY items in their stricter reading; the mentors may change them. Parity checks digits, not wording.
 - **Code**: `eval/runner.ts`, `eval/run.ts`, `eval/run.test.ts`, `pipeline/navkb/candidate.py` (`load_test_score`)
 
-### D22 — Front V3: one page, the form first, then the answer (Sat 15:50, tech lead with the front lane)
+### D22 — Front V3: one page, the form first, then the answer (Sat 15:50, tech lead)
 - **Question**: how does the pharmacist get the answer in under 30 s without learning five screens?
-- **Alternatives**: keep the five separate screens (home, consultation, result, booklet, explain); a chat as the entry point (rejected by the team: the pharmacist fills a form, no chatbot); one page `/` with two states (chosen): the form, or the booklet scan that fills it, always first; then the answer, with a box that recaps the patient above a contents list on the left. A round icon opens a chat panel for further questions.
+- **Alternatives**: keep the five separate screens (home, consultation, result, booklet, explain); a chat as the entry point (rejected by the team: the pharmacist fills a form, no chatbot); one page `/` with two states (chosen): two buttons side by side, "Scan the booklet" and "Fill in the form" (the form is shown only after the second one); then the answer, with a box that recaps the patient above a contents list on the left. A round icon opens a chat panel for further questions.
 - **Decision**:
   - Reference = the validated prototype: 8 captures at 1280 px and their sources in `docs/design/v3/`; each screen was compared with its capture in the browser.
   - `src/components/flow/NewPatientPage.tsx` is the only file of the flow that evaluates through the facade (`src/lib/engine.ts`); the 13 other components receive contract types as props. No contract, engine, rule or server file changed.
@@ -281,7 +281,7 @@
   - Questions keep their order of first appearance while the pharmacist answers (the engine sends them in batches of at most 3).
   - The patient sheet lists the vaccines asked about, plus those with a dose due or planned.
   - The old routes `/consultation`, `/result`, `/booklet` stay in the repository with their tests; no link leads to them. Removal = a later pull request.
-- **Measured**: `bun run test` 276/276 in 25 files (16 new flow tests, all through the real facade: every text on screen is compared with the facade output for the input the screen produced); `bunx tsc --noEmit` clean; `bun run build` OK, main chunk 387,884 bytes (113,141 gzip). Three mutation checks (calculation steps reversed, source version hidden, name leaking into the input) each make a test fail. Browser check at 1280 px: form, answer, booklet, conflict, chat, sheet; 0 console error after the hydration fix.
+- **Measured**: `bun run test` 279/279 in 25 files (19 new flow tests, all through the real facade: every text on screen is compared with the facade output for the input the screen produced); `bunx tsc --noEmit` clean; `bun run build` OK, main chunk 387,884 bytes (113,141 gzip). Three mutation checks (calculation steps reversed, source version hidden, name leaking into the input) each make a test fail. Browser check at 1280 px: form, answer, booklet, conflict, chat, sheet; 0 console error after the hydration fix.
 - **Watch out**:
   - The chat is an icon and an animated panel only: it sends nothing and answers nothing. What it may answer is a team decision (a model writing an answer breaks the rule "the LLM never explains").
   - Booklet reading is still the facade's simulated reader (2 demo booklets, no name returned): the recap shows "not read" for the name until the real reader is merged.
@@ -290,7 +290,7 @@
 - **Analogy**: one counter form, then one answer sheet; the patient's card stays pinned on the left.
 - **Code**: `src/components/flow/`, `src/routes/index.tsx`, `src/components/app/AppHeader.tsx`, `src/styles.css`, `src/test/flow.test.tsx`, `docs/design/v3/` · **Partner quote**: —
 
-### D23 — Patient sheet as a PDF with our theme, QR code to an anonymous sheet (Sat 15:50, tech lead with the front lane)
+### D23 — Patient sheet as a PDF with our theme, QR code to an anonymous sheet (Sat 15:50, tech lead)
 - **Question**: how does the patient leave with the explanation, in our visual identity, without any consultation data in a link?
 - **Alternatives**: browser print only (the result depends on the browser, no file to open on a phone); a PDF made on the server (the Cloudflare Worker runtime has no headless browser, and the consultation would leave the device); `@react-pdf/renderer` 4.9.2 in the browser, loaded on demand (chosen).
 - **Decision**:

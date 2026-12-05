@@ -247,7 +247,10 @@ export function NewPatientPage() {
     );
   }
 
-  const untouched = patientInput === null && identity.lastName === "" && identity.firstName === "" && identity.birthDate === "";
+  // The form is shown only once the pharmacist chose it ("Fill in the form"): from then on an input exists in memory.
+  const formOpen = patientInput !== null;
+  const untouched = draft.ageYears === null && draft.requestedVaccines.length === 0 && Object.keys(answers).length === 0
+    && identity.lastName === "" && identity.firstName === "" && identity.birthDate === "";
   const canSubmit = hasRequiredFacts(manualInput);
   const notice = failed ? t("consult.evaluateFailed")
     : pharmacyCanton === null ? t("home.noCanton")
@@ -272,24 +275,35 @@ export function NewPatientPage() {
         />
       ) : (
         <>
-          <ScanZone state={scan} demoBooklets={demoBooklets} onFiles={(files) => void readFiles(files)} onDemo={startBooklet} />
-          <div className="flex items-center gap-[14px] text-[13px] text-faint">
-            <span className="h-px flex-1 bg-border" />{t("v3.orForm")}<span className="h-px flex-1 bg-border" />
-          </div>
-          <PatientForm
-            identity={identity}
-            onIdentity={setIdentity}
-            input={draft}
-            onInput={(next) => { setPatientInput(next); setFailed(false); }}
-            questions={questions}
-            answers={answers}
-            onAnswer={answer}
-            canSubmit={canSubmit}
-            notice={notice}
-            failed={failed}
-            onSubmit={() => void submitForm()}
-            example={untouched ? { label: t("home.ex1"), onFill: () => void fillExample() } : null}
+          <ScanZone
+            state={scan}
+            demoBooklets={demoBooklets}
+            formOpen={formOpen}
+            onOpenForm={() => { setPatientInput({ ...blank }); setFailed(false); }}
+            onFiles={(files) => void readFiles(files)}
+            onDemo={startBooklet}
           />
+          {formOpen && (
+            <>
+              <div className="flex items-center gap-[14px] text-[13px] text-faint">
+                <span className="h-px flex-1 bg-border" />{t("v3.orForm")}<span className="h-px flex-1 bg-border" />
+              </div>
+              <PatientForm
+                identity={identity}
+                onIdentity={setIdentity}
+                input={draft}
+                onInput={(next) => { setPatientInput(next); setFailed(false); }}
+                questions={questions}
+                answers={answers}
+                onAnswer={answer}
+                canSubmit={canSubmit}
+                notice={notice}
+                failed={failed}
+                onSubmit={() => void submitForm()}
+                example={untouched ? { label: t("home.ex1"), onFill: () => void fillExample() } : null}
+              />
+            </>
+          )}
         </>
       )}
     </section>

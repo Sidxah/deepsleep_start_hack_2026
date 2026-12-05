@@ -137,9 +137,12 @@ export function BookletForm({ review, onReview, identity, onIdentity, questions,
                   )}
                 </span>
               </div>
-              {todo && entry.warnings.length > 0 && (
+              {/* the issues (mock booklets) already say the reason in full: no second line repeating it */}
+              {todo && entry.issues.length === 0 && (
                 <p className="ml-[116px] mt-[6px] text-[13.5px] text-destructive">
-                  {[...new Set(entry.warnings.map((w) => t(`warning.reason.${w.reason}`, { field: t(`warning.field.${w.field}`) })))].join(" · ")}
+                  {entry.warnings.length > 0
+                    ? [...new Set(entry.warnings.map((w) => t(`warning.reason.${w.reason}`, { field: t(`warning.field.${w.field}`) })))].join(" · ")
+                    : t("warning.incomplete")}
                 </p>
               )}
               {todo && entry.issues.map((issue, i) => (

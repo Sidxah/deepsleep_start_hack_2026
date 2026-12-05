@@ -457,7 +457,7 @@ describe("facade helpers", () => {
   it("returns the explainers that exist, in the requested order", () => {
     expect(
       getPatientExplainers(["zoster", "rsv", "influenza"]).map((item) => item.vaccine),
-    ).toEqual(["zoster", "influenza"]);
+    ).toEqual(["zoster", "rsv", "influenza"]); // all eight in knowledge.json since T20
   });
 
   it("is deterministic", () => {

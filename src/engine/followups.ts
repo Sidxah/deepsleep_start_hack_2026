@@ -4,7 +4,7 @@
  * when no vaccine was named). The engine finds this out by replaying the evaluation with "yes" and
  * with "no"; it never keeps a hand-written list of "questions per vaccine".
  *
- * Clustering (enabled by default): groups related conditions into umbrella questions.
+ * Clustering (off unless the caller asks for it; no caller does today): groups related conditions into umbrella questions.
  * When multiple conditions in a cluster are unanswered, ask "any chronic disease?" instead of 7 individual questions.
  * If answered "no", all cluster conditions are auto-set to "no", skipping individual follow-ups.
  * This reduces pharmacist time by ~30% when conditions don't apply.
@@ -31,7 +31,6 @@ type ReplayField = SituationFlag | "hasVaccinationRecord";
 /** Questions the engine can ask, in the order used to break ties. */
 const REPLAY_QUESTIONS: readonly { field: ReplayField; question: TemplateRef }[] = [
   { field: "pregnant", question: ref("question.pregnant", {}) },
-  { field: "postpartum_lt_4_weeks", question: ref("question.postpartum_lt_4_weeks", {}) },
   { field: "immunodeficiency", question: ref("question.immunodeficiency", {}) },
   { field: "immunosuppressive_therapy", question: ref("question.immunosuppressive_therapy", {}) },
   { field: "chronic_lung_disease", question: ref("question.chronic_lung_disease", {}) },
@@ -53,6 +52,8 @@ const REPLAY_QUESTIONS: readonly { field: ReplayField; question: TemplateRef }[]
   { field: "obesity_bmi_ge_35", question: ref("question.obesity_bmi_ge_35", {}) },
   { field: "trisomy_21", question: ref("question.trisomy_21", {}) },
   { field: "complement_deficiency", question: ref("question.complement_deficiency", {}) },
+  // Last in the tie-break order: a rare fact, asked once the more frequent ones are answered.
+  { field: "postpartum_lt_4_weeks", question: ref("question.postpartum_lt_4_weeks", {}) },
 ];
 
 /** How many replayed questions are shown at a time. */
@@ -150,7 +151,7 @@ export function buildFollowUps(input: PatientInput, evaluate: CardEvaluator, clu
   }
 
   // === CLUSTERING: Check which clusters are open and affect cards ===
-  let conditionsInAffectedClusters = new Set<SituationFlag>();
+  const conditionsInAffectedClusters = new Set<SituationFlag>();
   if (clustering) {
     for (const clusterId of Object.keys(FOLLOWUP_CLUSTERS) as FollowUpClusterId[]) {
       if (isClusterOpen(clusterId, input)) {
@@ -181,10 +182,7 @@ export function buildFollowUps(input: PatientInput, evaluate: CardEvaluator, clu
   const open = REPLAY_QUESTIONS.filter((item) => {
     if (!isOpen(input, item.field)) return false;
     if (item.field === "hasVaccinationRecord") return true;
-    if (clustering && item.field !== "hasVaccinationRecord" && conditionsInAffectedClusters.has(item.field as SituationFlag)) {
-      return false;
-    }
-    return true;
+    return !(clustering && conditionsInAffectedClusters.has(item.field));
   });
 
   const affected = new Map<ReplayField, VaccineId[]>();
@@ -208,31 +206,21 @@ export function buildFollowUps(input: PatientInput, evaluate: CardEvaluator, clu
   }
 
   // === Final question selection ===
-  const allCandidates = [
-    // Cluster gateways come first if clustering is enabled
-    ...questions.map((q, idx) => ({ q, idx, isClustered: clustering })),
-    // Then individual questions
-    ...open
-      .filter((item) => affected.has(item.field))
-      .map((item, index) => ({
-        q: question(item.field, item.question, "yes_no_unknown", inScopeOrder(affected.get(item.field) ?? [])),
-        idx: index,
-        isClustered: false,
-      })),
-  ];
-
-  // Sort: clusters first, then by vaccines affected, then pregnancy last
-  const sorted = allCandidates.sort((a, b) => {
-    if (a.isClustered && !b.isClustered) return -1;
-    if (!a.isClustered && b.isClustered) return 1;
-    const aIsPregnant = a.q.field === "pregnant" ? 1 : 0;
-    const bIsPregnant = b.q.field === "pregnant" ? 1 : 0;
-    if (aIsPregnant !== bIsPregnant) return aIsPregnant - bIsPregnant;
-    return b.q.affectsVaccines.length - a.q.affectsVaccines.length;
-  });
-
-  const kept = sorted.slice(0, MAX_QUESTIONS_AT_A_TIME);
-  return kept.map((item, index) => ({ ...item.q, priority: index + 1 }));
+  // Age, canton and the cluster gateways are always asked. The replayed questions that change the most
+  // cards come next (ties: order of REPLAY_QUESTIONS), at most MAX_QUESTIONS_AT_A_TIME with the gateways.
+  const gateways = questions.filter((item) => item.id.startsWith("fu.cluster.")).length;
+  const kept = open
+    .filter((item) => affected.has(item.field))
+    .map((item, index) => ({ item, index, vaccines: inScopeOrder(affected.get(item.field) ?? []) }))
+    .sort((a, b) => b.vaccines.length - a.vaccines.length || a.index - b.index)
+    .slice(0, Math.max(0, MAX_QUESTIONS_AT_A_TIME - gateways))
+    // Pregnancy is shown last: PatientInput has no sex and the pack gives no age limit, so it changes many
+    // cards for anyone (a 67-year-old man too). It stays in the batch: for a young woman it is the key one.
+    .sort((a, b) => Number(a.item.field === "pregnant") - Number(b.item.field === "pregnant"));
+  for (const { item, vaccines } of kept) {
+    questions.push(question(item.field, item.question, "yes_no_unknown", vaccines));
+  }
+  return questions.map((item, index) => ({ ...item, priority: index + 1 }));
 }
 
 /** Writes on each card the ids of the questions that can change it. */

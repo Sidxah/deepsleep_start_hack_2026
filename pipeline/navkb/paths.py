@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "docs" / "case" / "data"
 CANTONAL_TABLE = DATA_DIR / "02_Cantonal_table.xlsx"
 SOURCES_METADATA = DATA_DIR / "04_Sources_metadata.xlsx"
+# Outside the data pack, downloaded by hand once (#52, source S01).
+SWISSMEDIC_VACCINES = ROOT / "pipeline" / "sources" / "swissmedic_IBP_HAM_30112026.xlsx"
 
 # Working outputs (gitignored).
 BUILD_DIR = ROOT / "pipeline" / "build"

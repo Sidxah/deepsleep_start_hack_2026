@@ -146,6 +146,7 @@ export type DocId =
   | "L02"
   | "L03"
   | "L04"
+  | "S01" // Swissmedic list of authorised vaccines (brand -> ATC), downloaded by hand, outside the pack (#52)
   | `CANTON_${CantonCode}`;
 
 /** Where a fact was read: file + sheet/row for spreadsheets, page for PDFs. */
@@ -180,7 +181,7 @@ export interface Source {
   url: string | null;
   usedFor: string | null;
   retrievedOn: IsoDate | null;
-  origin: "metadata" | "synthesized_from_cantons_sheet";
+  origin: "metadata" | "synthesized_from_cantons_sheet" | "downloaded"; // downloaded: saved by hand under pipeline/sources/
   provenance: Provenance;
 }
 

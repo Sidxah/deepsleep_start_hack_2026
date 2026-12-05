@@ -1,5 +1,1718 @@
 {
-  "brandMappings": [],
+  "brandMappings": [
+    {
+      "antigens": [
+        "rsv"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 22,
+            "sheet": "IBP"
+          },
+          "quote": "AREXVY, Pulver und Suspension zur Herstellung einer Injektionssuspension",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 22,
+            "sheet": "IBP"
+          },
+          "quote": "J07BX05",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "arexvy",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Arexvy"
+      ],
+      "notes": "ATC J07BX05",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": [
+        "meningococcal_b"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 36,
+            "sheet": "IBP"
+          },
+          "quote": "Bexsero, Injektionssuspension",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 36,
+            "sheet": "IBP"
+          },
+          "quote": "J07AH09",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "bexsero",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Bexsero"
+      ],
+      "notes": "ATC J07AH09",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": [
+        "pertussis",
+        "diphtheria",
+        "tetanus"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 41,
+            "sheet": "IBP"
+          },
+          "quote": "Boostrix, Injektionssuspension",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 41,
+            "sheet": "IBP"
+          },
+          "quote": "J07AJ52",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "boostrix",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Boostrix"
+      ],
+      "notes": "ATC J07AJ52",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": [
+        "diphtheria",
+        "pertussis",
+        "polio",
+        "tetanus"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 40,
+            "sheet": "IBP"
+          },
+          "quote": "Boostrix Polio, Injektionssuspension",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 40,
+            "sheet": "IBP"
+          },
+          "quote": "J07CA02",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "boostrix_polio",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Boostrix Polio",
+        "Boostrix-Polio"
+      ],
+      "notes": "ATC J07CA02",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": [
+        "covid19"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 54,
+            "sheet": "IBP"
+          },
+          "quote": "Comirnaty LP.8.1 30 Mikrogramm, Injektionsdispersion in einer Fertigspritze",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 54,
+            "sheet": "IBP"
+          },
+          "quote": "J07BN01",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 55,
+            "sheet": "IBP"
+          },
+          "quote": "Comirnaty XFG (30 Mikrogramm)  Injektionsdispersion in einer Fertigspritze",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 55,
+            "sheet": "IBP"
+          },
+          "quote": "J07BN01",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "comirnaty",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Comirnaty",
+        "Comimaty"
+      ],
+      "notes": "ATC J07BN01",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": null,
+      "citations": [],
+      "isLiveVaccine": null,
+      "key": "dite_polio",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Dite Polio",
+        "DiTe Polio"
+      ],
+      "notes": "not in the Swissmedic list of 30.11.2026 (no longer authorised?)",
+      "productClass": null,
+      "status": "TO_BE_SOURCED"
+    },
+    {
+      "antigens": [
+        "influenza"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 63,
+            "sheet": "IBP"
+          },
+          "quote": "Efluelda Tetra 0.7 ml, suspension injectable en seringue préremplie",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 63,
+            "sheet": "IBP"
+          },
+          "quote": "J07BB02",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 64,
+            "sheet": "IBP"
+          },
+          "quote": "Efluelda TIV 0.5 mL, suspension injectable en seringue pré-remplie",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 64,
+            "sheet": "IBP"
+          },
+          "quote": "J07BB02",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "efluelda",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Efluelda"
+      ],
+      "notes": "ATC J07BB02",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": [
+        "tbe"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 65,
+            "sheet": "IBP"
+          },
+          "quote": "Encepur N Kinder, Injektionssuspension",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 65,
+            "sheet": "IBP"
+          },
+          "quote": "J07BA01",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 66,
+            "sheet": "IBP"
+          },
+          "quote": "Encepur N, Injektionssuspension",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 66,
+            "sheet": "IBP"
+          },
+          "quote": "J07BA01",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "encepur",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Encepur"
+      ],
+      "notes": "ATC J07BA01",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": [
+        "hepatitis_b"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 68,
+            "sheet": "IBP"
+          },
+          "quote": "Engerix-B 10, Injektionssuspension",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 68,
+            "sheet": "IBP"
+          },
+          "quote": "J07BC01",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 69,
+            "sheet": "IBP"
+          },
+          "quote": "Engerix-B 20, Injektionssuspension",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 69,
+            "sheet": "IBP"
+          },
+          "quote": "J07BC01",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "engerix",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Engerix"
+      ],
+      "notes": "ATC J07BC01",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": null,
+      "citations": [],
+      "isLiveVaccine": null,
+      "key": "fluad",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Fluad"
+      ],
+      "notes": "not in the Swissmedic list of 30.11.2026 (no longer authorised?)",
+      "productClass": null,
+      "status": "TO_BE_SOURCED"
+    },
+    {
+      "antigens": [
+        "tbe"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 84,
+            "sheet": "IBP"
+          },
+          "quote": "FSME-Immun 0.25 ml Junior, Injektionssuspension in einer Fertigspritze",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 84,
+            "sheet": "IBP"
+          },
+          "quote": "J07BA01",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 85,
+            "sheet": "IBP"
+          },
+          "quote": "FSME-Immun CC, Injektionssuspension in einer Fertigspritze",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 85,
+            "sheet": "IBP"
+          },
+          "quote": "J07BA01",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "fsme_immun",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "FSME-Immun",
+        "FSME Immun"
+      ],
+      "notes": "ATC J07BA01",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": [
+        "hpv"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 87,
+            "sheet": "IBP"
+          },
+          "quote": "Gardasil 9, Injektionssuspension in Fertigspritze",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 87,
+            "sheet": "IBP"
+          },
+          "quote": "J07BM03",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "gardasil",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Gardasil"
+      ],
+      "notes": "ATC J07BM03",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": [
+        "hepatitis_a"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 99,
+            "sheet": "IBP"
+          },
+          "quote": "Havrix 1440, Injektionssuspension",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 99,
+            "sheet": "IBP"
+          },
+          "quote": "J07BC02",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 100,
+            "sheet": "IBP"
+          },
+          "quote": "Havrix 720, Injektionssuspension",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 100,
+            "sheet": "IBP"
+          },
+          "quote": "J07BC02",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "havrix",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Havrix"
+      ],
+      "notes": "ATC J07BC02",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": [
+        "diphtheria",
+        "pertussis",
+        "polio",
+        "tetanus"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 117,
+            "sheet": "IBP"
+          },
+          "quote": "Infanrix DTPa-IPV, Injektionssuspension",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 117,
+            "sheet": "IBP"
+          },
+          "quote": "J07CA02",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "infanrix_dtpa_ipv",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Infanrix DTPa-IPV",
+        "Infanrix IPV"
+      ],
+      "notes": "ATC J07CA02",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": [
+        "diphtheria",
+        "hepatitis_b",
+        "hib",
+        "pertussis",
+        "polio",
+        "tetanus"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 119,
+            "sheet": "IBP"
+          },
+          "quote": "Infanrix hexa, Pulver und Suspension zur Herstellung einer Injektionssuspension",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 119,
+            "sheet": "IBP"
+          },
+          "quote": "J07CA09",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "infanrix_hexa",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Infanrix hexa"
+      ],
+      "notes": "ATC J07CA09",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": [
+        "influenza"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 120,
+            "sheet": "IBP"
+          },
+          "quote": "Influvac 0.5 ml, Injektionssuspension in einer Fertigspritze",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 120,
+            "sheet": "IBP"
+          },
+          "quote": "J07BB02",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 121,
+            "sheet": "IBP"
+          },
+          "quote": "Influvac Tetra 0.5 ml, Injektionssuspension",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 121,
+            "sheet": "IBP"
+          },
+          "quote": "J07BB02",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "influvac",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Influvac"
+      ],
+      "notes": "ATC J07BB02",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": null,
+      "citations": [],
+      "isLiveVaccine": null,
+      "key": "mencevax",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Mencevax"
+      ],
+      "notes": "not in the Swissmedic list of 30.11.2026 (no longer authorised?)",
+      "productClass": null,
+      "status": "TO_BE_SOURCED"
+    },
+    {
+      "antigens": null,
+      "citations": [],
+      "isLiveVaccine": null,
+      "key": "menjugate",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Menjugate"
+      ],
+      "notes": "not in the Swissmedic list of 30.11.2026 (no longer authorised?)",
+      "productClass": null,
+      "status": "TO_BE_SOURCED"
+    },
+    {
+      "antigens": [
+        "meningococcal_acwy"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 136,
+            "sheet": "IBP"
+          },
+          "quote": "Menveo, Pulver und Lösung (Durchstechflaschen)",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 136,
+            "sheet": "IBP"
+          },
+          "quote": "J07AH08",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "menveo",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Menveo"
+      ],
+      "notes": "ATC J07AH08",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": null,
+      "citations": [],
+      "isLiveVaccine": null,
+      "key": "nimenrix",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Nimenrix"
+      ],
+      "notes": "not in the Swissmedic list of 30.11.2026 (no longer authorised?)",
+      "productClass": null,
+      "status": "TO_BE_SOURCED"
+    },
+    {
+      "antigens": [
+        "pneumococcal_polysaccharide"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 150,
+            "sheet": "IBP"
+          },
+          "quote": "Pneumovax-23, Injektionslösung in einer Fertigspritze",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 150,
+            "sheet": "IBP"
+          },
+          "quote": "J07AL01",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "pneumovax",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Pneumovax"
+      ],
+      "notes": "ATC J07AL01",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": [
+        "pneumococcal_conjugate"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 152,
+            "sheet": "IBP"
+          },
+          "quote": "Prevenar 13, Injektionssuspension in einer Fertigspritze",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 152,
+            "sheet": "IBP"
+          },
+          "quote": "J07AL02",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 153,
+            "sheet": "IBP"
+          },
+          "quote": "Prevenar 20, Injektionssuspension in einer Fertigspritze",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 153,
+            "sheet": "IBP"
+          },
+          "quote": "J07AL02",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "prevenar",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Prevenar"
+      ],
+      "notes": "ATC J07AL02",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": [
+        "measles",
+        "mumps",
+        "rubella"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 154,
+            "sheet": "IBP"
+          },
+          "quote": "Priorix, Pulver und Lösungsmittel zur Herstellung einer Injektionslösung",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 154,
+            "sheet": "IBP"
+          },
+          "quote": "J07BD52",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "priorix",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Priorix"
+      ],
+      "notes": "ATC J07BD52",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": [
+        "measles",
+        "mumps",
+        "rubella",
+        "varicella"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 155,
+            "sheet": "IBP"
+          },
+          "quote": "Priorix-Tetra, Pulver und Lösungsmittel zur Herstellung einer Injektionslösung",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 155,
+            "sheet": "IBP"
+          },
+          "quote": "J07BD54",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "priorix_tetra",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Priorix-Tetra",
+        "Priorix Tetra"
+      ],
+      "notes": "ATC J07BD54",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": [
+        "measles",
+        "mumps",
+        "rubella",
+        "varicella"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 160,
+            "sheet": "IBP"
+          },
+          "quote": "ProQuad, Pulver und Lösungsmittel zur Herstellung einer Injektionssuspension",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 160,
+            "sheet": "IBP"
+          },
+          "quote": "J07BD54",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "proquad",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "ProQuad"
+      ],
+      "notes": "ATC J07BD54",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": [
+        "diphtheria",
+        "polio",
+        "tetanus"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 168,
+            "sheet": "IBP"
+          },
+          "quote": "Revaxis, suspension injectable",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 168,
+            "sheet": "IBP"
+          },
+          "quote": "J07CA01",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "revaxis",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Revaxis"
+      ],
+      "notes": "ATC J07CA01",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": [
+        "zoster"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 175,
+            "sheet": "IBP"
+          },
+          "quote": "Shingrix, Pulver und Suspension zur Herstellung einer Injektionssuspension",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 175,
+            "sheet": "IBP"
+          },
+          "quote": "J07BK03",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "shingrix",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Shingrix"
+      ],
+      "notes": "ATC J07BK03",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": [
+        "covid19"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 179,
+            "sheet": "IBP"
+          },
+          "quote": "Spikevax LP.8.1",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 179,
+            "sheet": "IBP"
+          },
+          "quote": "J07BN01",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 180,
+            "sheet": "IBP"
+          },
+          "quote": "Spikevax XFG (50 Microgramm) Injektionsdispersion in einer Fertigspritze",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 180,
+            "sheet": "IBP"
+          },
+          "quote": "J07BN01",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "spikevax",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Spikevax"
+      ],
+      "notes": "ATC J07BN01",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": null,
+      "citations": [],
+      "isLiveVaccine": null,
+      "key": "td_pur",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Td-pur",
+        "Td pur"
+      ],
+      "notes": "not in the Swissmedic list of 30.11.2026 (no longer authorised?)",
+      "productClass": null,
+      "status": "TO_BE_SOURCED"
+    },
+    {
+      "antigens": null,
+      "citations": [],
+      "isLiveVaccine": null,
+      "key": "teper_polio",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Teper Polio"
+      ],
+      "notes": "not in the Swissmedic list of 30.11.2026 (no longer authorised?)",
+      "productClass": null,
+      "status": "TO_BE_SOURCED"
+    },
+    {
+      "antigens": [
+        "hepatitis_a",
+        "hepatitis_b"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 197,
+            "sheet": "IBP"
+          },
+          "quote": "Twinrix 720/20, Injektionssuspension",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 197,
+            "sheet": "IBP"
+          },
+          "quote": "J07BC20",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "twinrix",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Twinrix"
+      ],
+      "notes": "ATC J07BC20",
+      "productClass": null,
+      "status": "sourced"
+    },
+    {
+      "antigens": [
+        "influenza"
+      ],
+      "citations": [
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 207,
+            "sheet": "IBP"
+          },
+          "quote": "Vaxigrip, suspension injectable",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 207,
+            "sheet": "IBP"
+          },
+          "quote": "J07BB02",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 208,
+            "sheet": "IBP"
+          },
+          "quote": "VaxigripTetra, Suspension pour injection dans une seringue pré-remplie",
+          "quoteLang": "de",
+          "section": "C",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        },
+        {
+          "date": "2026-11-30",
+          "docId": "S01",
+          "page": null,
+          "provenance": {
+            "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+            "page": null,
+            "row": 208,
+            "sheet": "IBP"
+          },
+          "quote": "J07BB02",
+          "quoteLang": "de",
+          "section": "I",
+          "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+          "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+          "version": "Stand / État au: 30.11.2026"
+        }
+      ],
+      "isLiveVaccine": null,
+      "key": "vaxigrip",
+      "labelDescriptorSeen": null,
+      "matchRaw": [
+        "Vaxigrip"
+      ],
+      "notes": "ATC J07BB02",
+      "productClass": null,
+      "status": "sourced"
+    }
+  ],
   "cantonPermissions": {
     "AG|covid19": {
       "canton": "AG",
@@ -21341,9 +23054,30 @@
       "url": "https://www.zh.ch/de/gesundheit/heilmittel-betriebe/arznei-betaeubungsmittel.html",
       "usedFor": null,
       "versionDate": "2026-09-22"
+    },
+    {
+      "dateVersionRaw": "Stand / État au: 30.11.2026",
+      "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+      "id": "S01",
+      "language": "DE/FR",
+      "origin": "downloaded",
+      "provenance": {
+        "file": "pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx",
+        "page": null,
+        "row": null,
+        "sheet": "IBP"
+      },
+      "publisher": "Swissmedic",
+      "retrievedOn": "2026-12-05",
+      "sha256": "8efa37afb7f4f38d4c06a5082c30f674be783c00e3a4f98d2b456ebeb630685a",
+      "title": "Swissmedic: Impfstoffe, Blutprodukte und andere immunologische Humanarzneimittel",
+      "type": "xlsx",
+      "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
+      "usedFor": "brand -> antigens of the booklet reader (#52)",
+      "versionDate": "2026-11-30"
     }
   ],
-  "sourcesSha256": "5eaf8d0f1332e7d21ec55c8163b5d93c6da3b03a21792af66351ceb82a81cb27",
+  "sourcesSha256": "0d7a4db90b98a5b93905570db09b677fda24c84431483f404069b6748187e20f",
   "testScore": {
     "deFrIdentical": 16,
     "passed": 16,

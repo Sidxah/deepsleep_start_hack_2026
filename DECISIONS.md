@@ -380,6 +380,14 @@
 - **Watch out**: every brand-only line now needs a click (e.g. "Encepur", "Boostrix") until #52; the number of extra confirmations per booklet is TO MEASURE.
 - **Code**: `src/engine/booklet-interpret.ts`, `src/components/flow/NewPatientPage.tsx`, `src/components/booklet/BookletWorkspace.tsx`
 
+### D28 — Brand → antigens from Swissmedic's list of authorised vaccines, by ATC code (Sat 18:24, WilenYaici, #52)
+- **Question**: how does the booklet reader know that "Spikevax" or "Encepur" is a COVID-19 or TBE dose, with a source, now that a brand-only product needs a correction (D27)?
+- **Alternatives**: one Swissmedicinfo notice per brand, saved by hand (what #52 asked; ~35 pages, slow, the site is hard to fetch); a brand list written in the code (unsourced, rejected); Swissmedic's public list of authorised vaccines and blood products (one xlsx: product name, holder, ATC code) (chosen).
+- **Decision**: source `S01` = `pipeline/sources/swissmedic_IBP_HAM_30112026.xlsx` ("Stand / État au: 30.11.2026", downloaded by hand on 05.12, sha256 in the source row, origin `downloaded`). `pipeline/navkb/brands.py` matches each booklet brand to its rows (longest name prefix wins: "Boostrix Polio" is not "Boostrix"; "Infanrix DTPa-IPV+Hib" is not "Infanrix DTPa-IPV"), cites the name cell and the ATC cell (the validator checks each quote equals its cell), and maps the ATC code to antigens with a 20-code table. `src/engine/booklet-interpret.ts` looks up `kb.brandMappings` first (whole words, accents and ® ignored), then the generic words. A brand-sourced product in another vaccine's section keeps `misplaced_section` and needs confirmation.
+- **Measured**: 32 booklet brands: 25 `sourced`, 7 `TO_BE_SOURCED` (not in the list: Dite Polio, Td-pur, Teper Polio, Fluad, Mencevax, Menjugate, Nimenrix → still `unknown_brand`). 70 brand citations, validator 0 issue (448 citations in all). Real B2 photos, double read, 9.5 s: "Spikevax LP.8.1" in the flu section → COVID-19 + `misplaced_section`; COVID card due, next 03.05.2026 (03.11.2025 + 6 months); other cards unchanged. `bun run test` 348/348, pytest build + brands OK, eval 16/16, 0 safety errors.
+- **Watch out**: the ATC → antigen table follows the WHO ATC names, which are not saved offline nor quoted (shortcut noted in `brands.py`); J07AJ52 is read as dTpa (pertussis with toxoids). Brands absent from the current list are mostly older products: a Swissmedicinfo or archive source would be needed for them. Brands still never appear on result cards.
+- **Code**: `pipeline/navkb/brands.py`, `pipeline/tests/test_brands.py`, `pipeline/navkb/validate.py`, `pipeline/navkb/candidate.py`, `src/engine/booklet-interpret.ts`, `src/lib/booklet-client.ts`, `src/lib/engine.ts`
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |

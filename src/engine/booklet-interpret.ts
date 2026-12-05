@@ -8,6 +8,7 @@
  */
 import type {
   Antigen,
+  BrandMapping,
   BookletFieldWarning,
   BookletHeaderWarning,
   BookletLine,
@@ -123,6 +124,39 @@ function antigensOf(vaccine: VaccineId, text: string): Antigen[] {
   }
 }
 
+/** Lower case, no accents, no ® or punctuation, single spaces, padded: whole words can be searched. */
+function words(text: string): string {
+  return ` ${text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
+}
+
+/** The sourced brand row (kb.brandMappings, #52) whose spelling appears in the product text; the longest spelling wins. */
+function brandOf(text: string, brands: BrandMapping[]): BrandMapping | null {
+  const haystack = words(text);
+  let best: { brand: BrandMapping; length: number } | null = null;
+  for (const brand of brands) {
+    if (brand.status !== "sourced" || !brand.antigens || brand.antigens.length === 0) continue;
+    for (const spelling of brand.matchRaw) {
+      const needle = words(spelling);
+      if (needle.trim() !== "" && haystack.includes(needle) && (!best || needle.length > best.length)) best = { brand, length: needle.length };
+    }
+  }
+  return best?.brand ?? null;
+}
+
+/** Which of the eight vaccines a set of antigens counts for (null: outside the eight, e.g. HPV or MMR). */
+function vaccineOfAntigens(antigens: Antigen[]): VaccineId | null {
+  const has = (...list: Antigen[]) => list.some((antigen) => antigens.includes(antigen));
+  if (has("covid19")) return "covid19";
+  if (has("influenza")) return "influenza";
+  if (has("tbe")) return "tbe";
+  if (has("zoster")) return "zoster";
+  if (has("rsv")) return "rsv";
+  if (has("pneumococcal_conjugate", "pneumococcal_polysaccharide")) return "pneumococcal";
+  if (has("meningococcal_acwy", "meningococcal_b", "meningococcal_c")) return "meningococcal";
+  if (has("tetanus", "diphtheria")) return "dtp_booster";
+  return null;
+}
+
 // ───────────────────────────── Lines ─────────────────────────────
 
 const COPIED = /recopi|lt\.? ?pat|\(pat/i;
@@ -137,15 +171,17 @@ function uniqueWarnings(list: BookletFieldWarning[]): BookletFieldWarning[] {
   });
 }
 
-export function interpretLine(line: BookletLine, todayYear: number): InterpretedBookletEntry {
+export function interpretLine(line: BookletLine, todayYear: number, brands: BrandMapping[] = []): InterpretedBookletEntry {
   const text = productText(line);
   const sectionVaccine = SECTION_VACCINE[line.sectionType] ?? null;
-  const fromProduct = vaccineFromProduct(text);
-  // A product named only by a brand ("Spikevax" in the flu section) is not recognised without kb.brandMappings (#52).
-  // It gets no vaccine at all (not the section's): Confirm cannot validate a guess, the pharmacist corrects it (D27).
   const named = [line.productRaw, line.label?.brandRaw, line.label?.descriptorRaw].filter(Boolean).join(" ").trim();
-  const unknownProduct = fromProduct === null && named !== "";
-  const vaccine = unknownProduct ? null : (fromProduct ?? sectionVaccine);
+  // The brand table first (Swissmedic list, #52), then generic words ("Grippe", "zona", "dTpa").
+  const brand = brandOf(named, brands);
+  const fromProduct = brand ? vaccineOfAntigens(brand.antigens ?? []) : vaccineFromProduct(text);
+  // A product neither in the table nor named by a generic word gets no vaccine at all (not the section's):
+  // Confirm cannot validate a guess, the pharmacist corrects it (D27).
+  const unknownProduct = !brand && fromProduct === null && named !== "";
+  const vaccine = brand ? fromProduct : unknownProduct ? null : (fromProduct ?? sectionVaccine);
   const warnings: BookletFieldWarning[] = [...line.fieldWarnings];
 
   if (fromProduct && sectionVaccine && fromProduct !== sectionVaccine) {
@@ -169,8 +205,8 @@ export function interpretLine(line: BookletLine, todayYear: number): Interpreted
   const dose = /(\d)/.exec(line.doseNoteRaw ?? "");
   const doseNumber = dose ? Number(dose[1]) : null;
   const documented = !copied;
-  const antigens = vaccine ? antigensOf(vaccine, text) : [];
-  const productClass = vaccine === "pneumococcal" ? (/ppv/i.test(text) ? "PPV" : /pcv/i.test(text) ? "PCV" : null) : null;
+  const antigens = brand ? [...(brand.antigens ?? [])] : vaccine ? antigensOf(vaccine, text) : [];
+  const productClass = brand ? brand.productClass : vaccine === "pneumococcal" ? (/ppv/i.test(text) ? "PPV" : /pcv/i.test(text) ? "PCV" : null) : null;
 
   const finalWarnings = uniqueWarnings(warnings);
   return {
@@ -193,11 +229,11 @@ export function interpretLine(line: BookletLine, todayYear: number): Interpreted
 
 // ───────────────────────────── Reading -> review ─────────────────────────────
 
-export function interpretReading(reading: BookletReading, today: IsoDate): BookletReview {
+export function interpretReading(reading: BookletReading, today: IsoDate, brands: BrandMapping[] = []): BookletReview {
   const todayYear = Number(today.slice(0, 4));
   return {
     reading,
-    entries: reading.lines.map((line) => interpretLine(line, todayYear)),
+    entries: reading.lines.map((line) => interpretLine(line, todayYear, brands)),
     birthDate: birthDateOf(reading.header.birthDateRaw, todayYear),
   };
 }

@@ -273,6 +273,29 @@ describe("facade in mock mode: 55 years, canton ZH (annex B.4)", () => {
     }
   });
 
+  it("parses the other two home examples (age, canton, vaccine)", async () => {
+    const tetanus = await parseQuestion(
+      "Un rappel contre le tétanos est-il dû ? Dernière dose en 2004, patient de 67 ans, canton NE.",
+      "fr",
+    );
+    expect([tetanus.ageYears, tetanus.canton, tetanus.vaccines]).toEqual([
+      67,
+      "NE",
+      ["dtp_booster"],
+    ]);
+    expect(tetanus.types.map((item) => item.name)).toContain("is_due");
+    const pneumococcal = await parseQuestion(
+      "Darf die Apotheke im Kanton NE gegen Pneumokokken impfen?",
+      "de",
+    );
+    expect([pneumococcal.ageYears, pneumococcal.canton, pneumococcal.vaccines]).toEqual([
+      null,
+      "NE",
+      ["pneumococcal"],
+    ]);
+    expect(pneumococcal.types.map((item) => item.name)).toEqual(["pharmacy_allowed_in_canton"]);
+  });
+
   it("refuses brand, diagnosis and out-of-scope questions", async () => {
     expect(
       (await parseQuestion("Welche Marke für die Gürtelrose-Impfung?", "de")).refusal?.reason,

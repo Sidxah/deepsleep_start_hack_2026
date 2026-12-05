@@ -312,7 +312,7 @@ describe("knowledge-base agent page", () => {
     );
   });
 
-  describe("the language model's reading of a changed PDF (D31)", () => {
+  describe("the language model's reading of a changed PDF (D36)", () => {
     const oldQuote =
       "Für Personen mit einer Immundefizienz sind dT-Auffrischimpfungen weiterhin alle 10 Jahre empfohlen.";
     const newQuote = oldQuote.replace("alle 10", "alle 5");

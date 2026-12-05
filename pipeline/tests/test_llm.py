@@ -1,4 +1,4 @@
-"""llm.py (D31): the Nebius call of the knowledge-base agent, with a fake opener (no network)."""
+"""llm.py (D36): the Nebius call of the knowledge-base agent, with a fake opener (no network)."""
 
 import io
 import json

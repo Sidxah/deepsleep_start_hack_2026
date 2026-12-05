@@ -12,7 +12,7 @@ import json
 import re
 
 from . import constants as C
-from . import excel
+from . import brands, excel
 from .errors import PipelineError
 from .metadata import sha256_of
 from .models import dump
@@ -56,7 +56,7 @@ def load_test_score(path: Path = TEST_SCORE) -> dict | None:
 
 def assemble() -> dict:
     data = excel.read_all()
-    sources = [dump(source) for source in data["sources"]]
+    sources = [dump(source) for source in data["sources"]] + [dump(brands.source())]
     permissions = {key: dump(row) for key, row in data["cantonPermissions"].items()}
     cantons = {code: dump(info) for code, info in data["cantons"].items()}
 
@@ -82,7 +82,7 @@ def assemble() -> dict:
         "cantons": cantons,
         "nationalRules": [dump(rule) for rule in data["nationalRules"]],
         "conflicts": conflicts,
-        "brandMappings": [],
+        "brandMappings": [dump(mapping) for mapping in brands.mappings()],  # #52, source S01
         "glossary": [],
         "patientExplainers": load_explainers(sources={source["id"]: source for source in sources}),  # T20
         "changeLog": release["changeLog"],

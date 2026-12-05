@@ -1,4 +1,4 @@
-"""Knowledge-base agent: a button in the app asks it whether the source files changed (decisions D30, D31).
+"""Knowledge-base agent: a button in the app asks it whether the source files changed (decisions D35, D36).
 
     python -m navkb agent --serve [--port 8766]    local service for the /kb-agent page (127.0.0.1 only)
     python -m navkb agent                          one check, printed as JSON
@@ -225,7 +225,7 @@ def _evidence(text_dir: Path, table: Path) -> Evidence:
     return Evidence(page_text=page_text, page_counts={doc: entry["pages"] for doc, entry in index.items()}, table_cell=table_cell, table_file=table.name)
 
 
-# ───────────────────────────── The model's reading (D31) ─────────────────────────────
+# ───────────────────────────── The model's reading (D36) ─────────────────────────────
 
 
 class _Reader:
@@ -590,7 +590,7 @@ def compose(current: dict, candidate: dict, items: list[dict], accepted: set[str
 def _markdown_changes(changes: list[dict]) -> str:
     if not changes:
         return ""
-    lines = ["", "## Rule rows read by the model (D31), checked by the validator", ""]
+    lines = ["", "## Rule rows read by the model (D36), checked by the validator", ""]
     for change in changes:
         state = "accepted" if change["accepted"] else "REJECTED: " + "; ".join(change.get("messages") or [])
         lines.append(f"- {change['action']} {change['ruleId']}: {(change.get('reason') or {}).get('de', '')} ({state})")
@@ -656,7 +656,7 @@ def apply(
     rejected = len(items) - len(taken)
     docs = ", ".join(sorted({source for item in taken for source in item["sourceIds"]})) or "-"
     shown = ", ".join([*rows, *rules][:6]) + (" ..." if len(rows) + len(rules) > 6 else "")
-    # a fixed DE/FR template written by the code (D31), never by the model
+    # a fixed DE/FR template written by the code (D36), never by the model
     summary = {
         "de": f"Quellenänderung übernommen ({docs}): {len(rows)} Tabellenzeile(n) und {len(rules)} Regel(n) ({shown})"
         + (f"; {rejected} Änderung(en) abgelehnt." if rejected else "."),

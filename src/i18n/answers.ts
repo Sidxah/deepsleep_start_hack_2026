@@ -88,6 +88,13 @@ const situationNames: Record<string, Record<MandatoryLang, string>> = {
     de: "Wohnsitz oder Aufenthalt in einem FSME-Risikogebiet",
     fr: "domicile ou séjour dans une zone à risque d'encéphalite à tiques",
   },
+  obesity_bmi_ge_35: { de: "BMI ≥ 35", fr: "IMC ≥ 35" },
+  trisomy_21: { de: "Downsyndrom (Trisomie 21)", fr: "syndrome de Down (trisomie 21)" },
+  transplant_sot: { de: "Organtransplantation", fr: "transplantation d'organe solide" },
+  transplant_hsct: { de: "Stammzelltransplantation", fr: "transplantation de cellules hématopoïétiques" },
+  asthma_severe: { de: "schweres oder unkontrolliertes Asthma", fr: "asthme sévère ou non contrôlé" },
+  copd: { de: "chronisch obstruktive Lungenerkrankung (COPD)", fr: "maladie pulmonaire obstructive chronique (MPOC)" },
+  complement_deficiency: { de: "Komplementdefizit", fr: "déficience en complément" },
 };
 
 function situationName(id: string, lang: MandatoryLang): string {
@@ -584,12 +591,12 @@ export const sentences = {
     fr: () => "Information manquante : aucune règle vérifiée n'est encore saisie pour ce vaccin.",
     en: () => "Information missing: no verified rule is recorded for this vaccine yet.",
   }),
-  "reason.undocumented_entries_ignored": s<{ count: number }>({
+  "reason.childhood_entries_ignored": s<{ count: number }>({
     de: (p) =>
-      `${p.count} ${plural("de", p.count, "Eintrag", "Einträge")} ohne Dokumentation (übertragen oder laut Patient) nicht mitgezählt.`,
+      `${p.count} ${plural("de", p.count, "Eintrag", "Einträge")} aus der Kindheit für die Empfehlung im Erwachsenenalter nicht mitgezählt.`,
     fr: (p) =>
-      `${p.count} ${plural("fr", p.count, "inscription non documentée (recopiée ou selon le patient) non comptée", "inscriptions non documentées (recopiées ou selon le patient) non comptées")}.`,
-    en: (p) => `${p.count} ${p.count === 1 ? "entry" : "entries"} without documentation (copied or reported by the patient) not counted.`,
+      `${p.count} ${plural("fr", p.count, "inscription de l'enfance non comptée", "inscriptions de l'enfance non comptées")} pour la recommandation à l'âge adulte.`,
+    en: (p) => `${p.count} childhood ${p.count === 1 ? "entry" : "entries"} not counted for the adult recommendation.`,
   }),
   "reason.entries_without_date_ignored": s<{ count: number }>({
     de: (p) =>
@@ -1150,6 +1157,79 @@ export const sentences = {
     fr: () => "Y a-t-il un carnet de vaccination ou un autre document de vaccination ?",
     en: () => "Is there a vaccination booklet or other vaccination record?",
   }),
+  "question.postpartum_lt_4_weeks": s({
+    de: () => "Ist die Entbindung weniger als 4 Wochen her?",
+    fr: () => "L'accouchement a-t-il eu lieu moins de 4 semaines avant ?",
+    en: () => "Has the birth been less than 4 weeks ago?",
+  }),
+  "question.obesity_bmi_ge_35": s({
+    de: () => "Ist der BMI ≥ 35?",
+    fr: () => "L'IMC est-il ≥ 35 ?",
+    en: () => "Is the BMI ≥ 35?",
+  }),
+  "question.trisomy_21": s({
+    de: () => "Hat die Person das Downsyndrom (Trisomie 21)?",
+    fr: () => "La personne a-t-elle le syndrome de Down (trisomie 21) ?",
+    en: () => "Does the person have Down syndrome (trisomy 21)?",
+  }),
+  "question.cancer_active_treatment": s({
+    de: () => "Hat die Person eine Krebserkrankung, die in Behandlung ist?",
+    fr: () => "La personne a-t-elle un cancer en cours de traitement ?",
+    en: () => "Does the person have cancer that is being treated?",
+  }),
+  "question.transplant_sot": s({
+    de: () => "Hat die Person eine Organtransplantation erhalten?",
+    fr: () => "La personne a-t-elle reçu une transplantation d'organe solide ?",
+    en: () => "Has the person received a solid organ transplant?",
+  }),
+  "question.transplant_hsct": s({
+    de: () => "Hat die Person eine Stammzelltransplantation erhalten?",
+    fr: () => "La personne a-t-elle reçu une transplantation de cellules hématopoïétiques ?",
+    en: () => "Has the person received a hematopoietic stem cell transplant?",
+  }),
+  "question.immunosuppressive_therapy": s({
+    de: () => "Nimmt die Person immunsuppressive Medikamente?",
+    fr: () => "La personne prend-elle des médicaments immunosuppresseurs ?",
+    en: () => "Is the person taking immunosuppressive medications?",
+  }),
+  "question.asthma_severe": s({
+    de: () => "Hat die Person schweres oder unkontrolliertes Asthma?",
+    fr: () => "La personne souffre-t-elle d'asthme sévère ou non contrôlé ?",
+    en: () => "Does the person have severe or uncontrolled asthma?",
+  }),
+  "question.copd": s({
+    de: () => "Hat die Person eine chronisch obstruktive Lungenerkrankung (COPD)?",
+    fr: () => "La personne souffre-t-elle d'une maladie pulmonaire obstructive chronique (MPOC) ?",
+    en: () => "Does the person have chronic obstructive pulmonary disease (COPD)?",
+  }),
+  "question.complement_deficiency": s({
+    de: () => "Hat die Person ein Komplementdefizit?",
+    fr: () => "La personne souffre-t-elle d'une déficience en complément ?",
+    en: () => "Does the person have a complement deficiency?",
+  }),
+
+  // ── Cluster gateway questions (grouped conditions) ──
+  "question.cluster.chronic_diseases": s({
+    de: () => "Hat die Person eine chronische Erkrankung (Herz, Lunge, Nieren, Leber, Diabetes)?",
+    fr: () => "La personne souffre-t-elle d'une maladie chronique (cœur, poumons, reins, foie, diabète) ?",
+    en: () => "Does the person have a chronic disease (heart, lung, kidney, liver, diabetes)?",
+  }),
+  "question.cluster.immunocompromise": s({
+    de: () => "Hat die Person ein geschwächtes Immunsystem (Immunmangel, Immunsuppression, Krebs, Transplantation)?",
+    fr: () => "La personne a-t-elle un système immunitaire affaibli (immunodéficience, immunosuppression, cancer, transplantation) ?",
+    en: () => "Does the person have a weakened immune system (immunodeficiency, immunosuppression, cancer, transplant)?",
+  }),
+  "question.cluster.genetic_rare": s({
+    de: () => "Hat die Person eine genetische oder seltene Erkrankung (Trisomie 21, Asplenie, Komplementdefizit)?",
+    fr: () => "La personne souffre-t-elle d'une maladie génétique ou rare (trisomie 21, asplénisme, déficience en complément) ?",
+    en: () => "Does the person have a genetic or rare disease (Down syndrome, asplenia, complement deficiency)?",
+  }),
+  "question.cluster.other_risk_factors": s({
+    de: () => "Hat die Person andere Risikofaktoren (hohes BMI, neurologische Erkrankung)?",
+    fr: () => "La personne a-t-elle d'autres facteurs de risque (IMC élevé, maladie neurologique) ?",
+    en: () => "Does the person have other risk factors (high BMI, neurological disease)?",
+  }),
+
   "question.why_changes_answer_for": s<{ vaccines: string }>({
     de: (p) => `Ändert die Antwort für: ${vaccineList(p.vaccines, "de")}.`,
     fr: (p) => `Change la réponse pour : ${vaccineList(p.vaccines, "fr")}.`,

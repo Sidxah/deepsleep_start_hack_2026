@@ -1,4 +1,4 @@
-"""What the knowledge-base agent asks the language model, and the code that checks every answer (D31).
+"""What the knowledge-base agent asks the language model, and the code that checks every answer (D36).
 
 The model reads the old and new text of the changed pages and the rule rows that cite them, and
 proposes, for each rule: keep, modify (the complete row), retire, or review (a human must read it);

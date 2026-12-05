@@ -48,7 +48,7 @@ from .models import (
     Source,
 )
 from .normalize import contains, normalize
-from .paths import CANTONAL_TABLE, VALIDATION_REPORT
+from .paths import ROOT, CANTONAL_TABLE, VALIDATION_REPORT
 
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
 _RULE = TypeAdapter(Rule)
@@ -73,11 +73,14 @@ class Evidence:
         page_counts: dict[str, int],
         table_cell: Callable[[str, int, str], str | None],
         table_file: str = CANTONAL_TABLE.name,
+        letter_cell: Callable[[str, str, int, str], str | None] | None = None,
     ) -> None:
         self.page_text = page_text
         self.page_counts = page_counts
         self.table_cell = table_cell
         self.table_file = table_file
+        # (file, sheet, row, column letter) -> cell text, for downloaded spreadsheets (S01)
+        self.letter_cell = letter_cell or (lambda file, sheet, row, column: None)
 
     @classmethod
     def from_pack(cls, extract: bool = True) -> "Evidence":
@@ -98,10 +101,22 @@ class Evidence:
                 return None
             return cell_text(worksheet.cell(row=row, column=headers[sheet][column]).value)
 
+        books: dict[str, Any] = {}
+
+        def letter_cell(file: str, sheet: str, row: int, column: str) -> str | None:
+            path = ROOT / file
+            if not path.exists():
+                return None
+            book = books.setdefault(file, openpyxl.load_workbook(path, data_only=True))
+            if sheet not in book.sheetnames:
+                return None
+            return cell_text(book[sheet][f"{column}{row}"].value)
+
         return cls(
             page_text=extract_pdf.read_page,
             page_counts={doc: entry["pages"] for doc, entry in index.items()},
             table_cell=table_cell,
+            letter_cell=letter_cell,
         )
 
 
@@ -221,11 +236,42 @@ def check_citation(citation: dict, owner: str, sources: dict[str, dict], evidenc
             issues.append(
                 Issue(owner, "quote", f"quote differs from cell {sheet}!{column!r} row {row}: {quote[:80]!r}")
             )
+    elif source.get("origin") == "downloaded" and source.get("file"):  # a saved spreadsheet: cell equality by letter
+        provenance = _get(citation, "provenance") or {}
+        sheet, row, column = _get(provenance, "sheet"), _get(provenance, "row"), _get(citation, "section")
+        if (
+            not isinstance(sheet, str)
+            or not isinstance(row, int)
+            or isinstance(row, bool)
+            or row < 1
+            or not isinstance(column, str)
+            or re.fullmatch(r"[A-Z]{1,3}", column) is None
+        ):
+            return issues + [Issue(owner, "quote", f"{doc_id}: needs provenance.sheet, provenance.row >= 1 and section = a column letter")]
+        cell = evidence.letter_cell(source["file"], sheet, row, column)
+        if cell is None:
+            issues.append(Issue(owner, "quote", f"{doc_id}: no cell {sheet}!{column}{row}"))
+        elif cell != quote:
+            issues.append(Issue(owner, "quote", f"quote differs from cell {sheet}!{column}{row}: {quote[:80]!r}"))
     else:
         issues.append(
             Issue(owner, "quote", f"{doc_id}: the text of this source is not in the pack, a quote cannot be verified")
         )
     return issues
+
+
+def check_brand_antigens(mapping: dict, owner: str) -> list[Issue]:
+    """A sourced brand states antigens, and they are those of every ATC code it cites (S01 column I)."""
+    from .brands import ATC_ANTIGENS  # local import: brands reads the Swissmedic file only when called
+
+    if _get(mapping, "status") != "sourced":
+        return []
+    antigens = _get(mapping, "antigens") or []
+    codes = {_get(c, "quote") for c in _get(mapping, "citations", []) or [] if _get(c, "docId") == "S01" and _get(c, "section") == "I"}
+    if not antigens or not codes:
+        return [Issue(owner, "brand", "a sourced brand needs antigens and at least one cited ATC code")]
+    wrong = sorted(code for code in codes if sorted(ATC_ANTIGENS.get(code, [])) != sorted(antigens))
+    return [Issue(owner, "brand", f"antigens {antigens} differ from ATC {code}") for code in wrong]
 
 
 # ───────────────────────────── Rows ─────────────────────────────
@@ -360,6 +406,7 @@ def validate_kb(kb: dict, evidence: Evidence) -> list[Issue]:
         issues.extend(_shape(BrandMapping, mapping, owner))
         for citation in _get(mapping, "citations", []) or []:
             issues.extend(check_citation(citation, owner, sources, evidence))
+        issues.extend(check_brand_antigens(mapping, owner))
     for entry in kb.get("glossary", []):
         owner = f"glossary.{_get(entry, 'id')}"
         issues.extend(_shape(GlossaryEntry, entry, owner))

@@ -131,6 +131,13 @@
 - **Why**: without them, "which vaccines for this person?" and a dose scheduled in 10 days have no honest status.
 - **Code**: `VerdictStatus`, `PermissionVerdict` in `src/lib/contracts.ts` · **Partner quote**: —
 
+### D10 — Locally served interface fonts (Sat 02:48, front end)
+- **Question**: how to provide IBM Plex typography without runtime third-party requests or changes to the protected dependency manifest?
+- **Alternatives**: remote font stylesheet (external request); new font dependency (manifest change); locally served licensed WOFF2 files.
+- **Decision**: serve IBM Plex Sans and IBM Plex Mono from the app, with their licences; use shared font tokens and an outlined favicon.
+- **Measured**: 10 Latin/Latin Extended WOFF2 files, 176,284 bytes in total. Browser verification loaded the font files only from the app origin; returned HTTP 200 or cached 304.
+- **Watch out**: these are interface fonts only; no medical rule, verdict, route or persistence change.
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |

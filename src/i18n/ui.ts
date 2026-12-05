@@ -40,9 +40,15 @@ const cantonKeys = Object.fromEntries(
 const base = {
   "app.name": { de: "Impf-Navigator", fr: "Navigateur vaccinal" },
   "app.demoNotice": {
-    de: "Demo mit fiktiven Daten – nichts wird gespeichert",
-    fr: "Démo avec données fictives – rien n'est enregistré",
+    de: "Demo mit fiktiven Daten, nicht für den klinischen Einsatz",
+    fr: "Démo avec données fictives, non destinée à un usage clinique",
   },
+  "brand.signature": { de: "by DeepSleep", fr: "by DeepSleep" },
+  "brand.teamName": { de: "DeepSleep", fr: "DeepSleep" },
+  "brand.by": { de: "by", fr: "by" },
+  "brand.event": { de: "START Hack Zurich 2026", fr: "START Hack Zurich 2026" },
+  "home.start": { de: "Start", fr: "Démarrer" },
+  "home.scan": { de: "Scannen", fr: "Scanner" },
   "app.newConsultation": { de: "Neue Beratung", fr: "Nouvelle consultation" },
   "header.canton": { de: "Kanton der Apotheke", fr: "Canton de la pharmacie" },
   "header.canton.none": { de: "Kanton wählen", fr: "Choisir le canton" },

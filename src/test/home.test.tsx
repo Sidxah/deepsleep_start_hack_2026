@@ -33,8 +33,8 @@ afterEach(cleanup);
 
 describe("Home navigation", () => {
   it.each([
-    ["home.scan.title", "/booklet"],
-    ["home.new.title", "/consultation"],
+    ["home.scan", "/booklet"],
+    ["home.start", "/consultation"],
   ] as const)("opens the requested destination for %s", async (key, path) => {
     const router = await openHome();
     fireEvent.click(screen.getByRole("link", { name: new RegExp(translate("de", key)) }));

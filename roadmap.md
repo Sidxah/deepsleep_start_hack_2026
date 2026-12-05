@@ -1,6 +1,8 @@
-# Prompt 2 — Accueil
+# Swiss pharmacy restyle
 
-- [x] Titres, cartes et exemples DE/FR.
-- [x] Rappel de canton et focus sur le sélecteur.
-- [x] Métadonnées des pages existantes.
-- [x] Tests et vérification tablette des parcours, de la confidentialité et des langues.
+- [x] Locally served IBM Plex fonts and shared control styling.
+- [x] Compact shell and Home, preserving navigation and state.
+- [x] DeepSleep wordmark and bilingual footer.
+- [x] Global tokens and DS favicon.
+- [x] Behaviour tests and browser verification.
+- [x] Four Home screenshots: DE/FR, landscape/portrait tablets.

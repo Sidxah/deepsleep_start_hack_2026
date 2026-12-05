@@ -15709,7 +15709,530 @@
       "topic": "Which indications are reimbursed"
     }
   ],
-  "patientExplainers": [],
+  "patientExplainers": [
+    {
+      "citations": [
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 15,
+          "provenance": null,
+          "quote": "Influenza, saisonal (ergänzende Impfung)",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 15,
+          "provenance": null,
+          "quote": "Die jährliche Impfung gegen saisonale Influenza wird Personen im Alter von ≥ 65 Jahre als ergänzende Impfung primär für den individuellen Schutz empfohlen",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 25,
+          "provenance": null,
+          "quote": "Personen mit einem erhöhten Komplikationsrisiko bei einer Grippeerkrankung:",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 25,
+          "provenance": null,
+          "quote": "Schwangere Frauen und Frauen, die in den letzten 4 Wochen entbunden haben",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 25,
+          "provenance": null,
+          "quote": "Impfung jährlich wiederholen, vorzugsweise zwischen Mitte Oktober und dem Beginn der Grippewelle.",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        }
+      ],
+      "nextStep": {
+        "de": "Eine Impfung jedes Jahr, am besten ab Mitte Oktober.",
+        "fr": "Une vaccination chaque année, idéalement dès la mi-octobre."
+      },
+      "protectsAgainst": {
+        "de": "Die Impfung schützt vor der saisonalen Grippe (Influenza).",
+        "fr": "Le vaccin protège contre la grippe saisonnière (influenza)."
+      },
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "sideEffects": null,
+      "status": "draft",
+      "vaccine": "influenza",
+      "whyRecommended": {
+        "de": "Die Grippe kann für ältere Menschen und für Menschen mit bestimmten Krankheiten gefährlich sein. Die Impfung wird darum ab 65 Jahren empfohlen, und für Menschen mit einem höheren Risiko für Komplikationen, zum Beispiel in der Schwangerschaft.",
+        "fr": "La grippe peut être dangereuse pour les personnes âgées et pour les personnes atteintes de certaines maladies. Le vaccin est donc recommandé dès 65 ans, et pour les personnes qui ont un risque plus élevé de complications, par exemple pendant la grossesse."
+      }
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 16,
+          "provenance": null,
+          "quote": "SARS-CoV-2 (Covid-19, ergänzende Impfung)",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 16,
+          "provenance": null,
+          "quote": "für alle Personen ab 65 Jahren als ergänzende Impfung empfohlen",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 29,
+          "provenance": null,
+          "quote": "Personen im Alter von ≥ 16 Jahren mit bestimmten Vorerkrankungen",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 30,
+          "provenance": null,
+          "quote": "Minimalabstand von 6 Monaten zur letzten Impfung oder bestätigten Covid-19-Infektion",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 30,
+          "provenance": null,
+          "quote": "Impfung jährlich wiederholen, idealerweise zwischen Mitte Oktober und Dezember",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        }
+      ],
+      "nextStep": {
+        "de": "Eine Dosis im Herbst oder Winter, frühestens 6 Monate nach der letzten Impfung oder einer bestätigten Infektion.",
+        "fr": "Une dose en automne ou en hiver, au plus tôt 6 mois après la dernière vaccination ou une infection confirmée."
+      },
+      "protectsAgainst": {
+        "de": "Die Impfung schützt vor einem schweren Verlauf von Covid-19.",
+        "fr": "Le vaccin protège contre une forme grave du COVID-19."
+      },
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "sideEffects": null,
+      "status": "draft",
+      "vaccine": "covid19",
+      "whyRecommended": {
+        "de": "Ab 65 Jahren ist das Risiko für einen schweren Verlauf höher. Die Impfung wird darum ab 65 Jahren empfohlen, und ab 16 Jahren bei bestimmten Krankheiten.",
+        "fr": "Dès 65 ans, le risque d'une forme grave est plus élevé. Le vaccin est donc recommandé dès 65 ans, et dès 16 ans en cas de certaines maladies."
+      }
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 22,
+          "provenance": null,
+          "quote": "FSME (Frühsommer-Meningoenzephalitis): Impfung für Personen mit einem erhöhten Expositionsrisiko",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 22,
+          "provenance": null,
+          "quote": "Die ganze Schweiz, mit Ausnahme des Kantons Tessin, gilt als FSME-Risikogebiet",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 22,
+          "provenance": null,
+          "quote": "Die Impfung wird allen Erwachsenen und Kindern im Allgemeinen neu bereits ab 3 Jahren empfohlen",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 22,
+          "provenance": null,
+          "quote": "3 Dosen zu den Zeitpunkten 0, 1 und 6 – 12 Monate",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 22,
+          "provenance": null,
+          "quote": "Wenn ein hohes Risiko einer Zeckenexposition besteht",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 22,
+          "provenance": null,
+          "quote": "Eine Auffrischimpfung wird alle 10 Jahre empfohlen.",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        }
+      ],
+      "nextStep": {
+        "de": "Drei Dosen für den Grundschutz, danach eine Auffrischimpfung alle 10 Jahre.",
+        "fr": "Trois doses pour la protection de base, puis un rappel tous les 10 ans."
+      },
+      "protectsAgainst": {
+        "de": "Die Impfung schützt vor der Frühsommer-Meningoenzephalitis (FSME), einer Entzündung des Gehirns, die Zecken übertragen.",
+        "fr": "Le vaccin protège contre l'encéphalite à tiques (FSME), une inflammation du cerveau transmise par les tiques."
+      },
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "sideEffects": null,
+      "status": "draft",
+      "vaccine": "tbe",
+      "whyRecommended": {
+        "de": "Die ganze Schweiz ausser dem Kanton Tessin ist ein FSME-Risikogebiet. Die Impfung wird allen ab 3 Jahren empfohlen, die dort wohnen oder sich dort zeitweise aufhalten.",
+        "fr": "Toute la Suisse sauf le canton du Tessin est une zone à risque. Le vaccin est recommandé dès 3 ans à toutes les personnes qui y habitent ou y séjournent temporairement."
+      }
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 15,
+          "provenance": null,
+          "quote": "Herpes Zoster (ergänzende Impfung)",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 15,
+          "provenance": null,
+          "quote": "Immunkompetente Personen ab dem Alter von 65 Jahren profitieren von der Impfung gegen Herpes Zoster, da in dieser Altersgruppe die Häufigkeit und der Schweregrad von Herpes-Zoster-Erkrankungen sowie deren Komplikationen erhöht ist",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 24,
+          "provenance": null,
+          "quote": "Personen im Alter von ≥ 50 Jahren mit einer aktuellen oder zukünftigen (insbesondere zellulären) Immunschwäche",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 15,
+          "provenance": null,
+          "quote": "zu den Zeitpunkten 0 und 2 Monate",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        }
+      ],
+      "nextStep": {
+        "de": "Zwei Dosen im Abstand von 2 Monaten.",
+        "fr": "Deux doses à 2 mois d'intervalle."
+      },
+      "protectsAgainst": {
+        "de": "Die Impfung schützt vor Herpes Zoster (Gürtelrose) und seinen Komplikationen.",
+        "fr": "Le vaccin protège contre le zona (herpès zoster) et ses complications."
+      },
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "sideEffects": null,
+      "status": "draft",
+      "vaccine": "zoster",
+      "whyRecommended": {
+        "de": "Ab 65 Jahren kommt Herpes Zoster häufiger vor und verläuft schwerer. Die Impfung wird darum ab 65 Jahren empfohlen. Bei einer geschwächten Abwehr kann sie früher empfohlen sein.",
+        "fr": "Dès 65 ans, le zona est plus fréquent et plus grave. Le vaccin est donc recommandé dès 65 ans. En cas de défenses immunitaires affaiblies, il peut être recommandé plus tôt."
+      }
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 15,
+          "provenance": null,
+          "quote": "Diphtherie und Tetanus (Basisimpfung)",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 7,
+          "provenance": null,
+          "quote": "Zwischen 25 – 64 Jahren werden dT-Auffrischimpfungen im Intervall von 20 Jahren empfohlen, ab 65 Jahren im Intervall von 10 Jahren.",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        }
+      ],
+      "nextStep": null,
+      "protectsAgainst": {
+        "de": "Die Auffrischimpfung schützt vor Diphtherie und Starrkrampf (Tetanus).",
+        "fr": "Le rappel protège contre la diphtérie et le tétanos."
+      },
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "sideEffects": null,
+      "status": "draft",
+      "vaccine": "dtp_booster",
+      "whyRecommended": {
+        "de": "Es braucht regelmässige Auffrischimpfungen: zwischen 25 und 64 Jahren alle 20 Jahre, ab 65 Jahren alle 10 Jahre.",
+        "fr": "Des rappels réguliers sont nécessaires : tous les 20 ans entre 25 et 64 ans, tous les 10 ans dès 65 ans."
+      }
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 15,
+          "provenance": null,
+          "quote": "Pneumokokken (ergänzende Impfung)",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 16,
+          "provenance": null,
+          "quote": "für die ergänzend empfohlene Impfung gegen Pneumokokken von Personen ≥ 65 Jahre",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 16,
+          "provenance": null,
+          "quote": "Bisher keine PCV-Impfdosis erhalten: 1 Dosis mit PCV20 oder PCV21 (gleichwertige Impfstoffoptionen)",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        }
+      ],
+      "nextStep": {
+        "de": "Wer noch nie einen Konjugatimpfstoff gegen Pneumokokken erhalten hat, braucht eine Dosis.",
+        "fr": "Une personne qui n'a jamais reçu de vaccin conjugué contre les pneumocoques a besoin d'une dose."
+      },
+      "protectsAgainst": {
+        "de": "Die Impfung schützt vor schweren Infektionen durch Pneumokokken.",
+        "fr": "Le vaccin protège contre les infections graves à pneumocoques."
+      },
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "sideEffects": null,
+      "status": "draft",
+      "vaccine": "pneumococcal",
+      "whyRecommended": {
+        "de": "Die Impfung wird ab 65 Jahren empfohlen.",
+        "fr": "Le vaccin est recommandé dès 65 ans."
+      }
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 14,
+          "provenance": null,
+          "quote": "Meningokokken der Serogruppen A,C,W,Y und B für Jugendliche (ergänzende Impfung)",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 14,
+          "provenance": null,
+          "quote": "Jugendliche zwischen 15 und 19 Jahren haben nach den Säuglingen die zweithöchste altersspezifische Inzidenz in der Schweiz",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        },
+        {
+          "date": "2026-02",
+          "docId": "D01",
+          "page": 19,
+          "provenance": null,
+          "quote": "Eine Nachholimpfung der im Alter von 11–15 Jahren empfohlenen Impfungen gegen Meningokokken der Serogruppe B und ACWY wird bis zum 20. Geburtstag empfohlen.",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Schweizerischer Impfplan 2026",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/Oj0BSN-w-Ggs/Schweizerischer%20Impfplan_2026_DE_Web_final%20(3).pdf",
+          "version": "Stand Februar 2026"
+        }
+      ],
+      "nextStep": null,
+      "protectsAgainst": {
+        "de": "Die Impfung schützt vor schweren Infektionen durch Meningokokken.",
+        "fr": "Le vaccin protège contre les infections graves à méningocoques."
+      },
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "sideEffects": null,
+      "status": "draft",
+      "vaccine": "meningococcal",
+      "whyRecommended": {
+        "de": "Jugendliche erkranken häufiger. Die Impfung wird Jugendlichen von 11 bis 15 Jahren empfohlen und kann bis zum 20. Geburtstag nachgeholt werden.",
+        "fr": "Les adolescents tombent plus souvent malades. Le vaccin est recommandé aux adolescents de 11 à 15 ans et peut être rattrapé jusqu'au 20e anniversaire."
+      }
+    },
+    {
+      "citations": [
+        {
+          "date": "2026-09-29",
+          "docId": "D05",
+          "page": 6,
+          "provenance": null,
+          "quote": "Empfehlungen zur Impfung gegen RSV für alle Erwachsenen ab 75 Jahren, für Personen mit hohem Komplikationsrisiko ab 65 Jahren, und für Personen mit sehr hohem Komplikationsrisiko ab 18 Jahren",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Empfehlungen zur Impfung und Immunisierung gegen das Respiratorische Synzytial-Virus (RSV), Update 2026 (BAG Bulletin 2026, 1, 36–88)",
+          "url": "https://www.bag.admin.ch/de/bag-bulletin-2026-1-36",
+          "version": "Published 29.09.2026"
+        },
+        {
+          "date": "2026-09-29",
+          "docId": "D05",
+          "page": 6,
+          "provenance": null,
+          "quote": "Eine einzelne Dosis mit einem zugelassenen Impfstoff gegen RSV, präferentiell vor oder zu Beginn einer RSV-Welle.",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Empfehlungen zur Impfung und Immunisierung gegen das Respiratorische Synzytial-Virus (RSV), Update 2026 (BAG Bulletin 2026, 1, 36–88)",
+          "url": "https://www.bag.admin.ch/de/bag-bulletin-2026-1-36",
+          "version": "Published 29.09.2026"
+        }
+      ],
+      "nextStep": {
+        "de": "Eine einzelne Dosis, am besten vor oder zu Beginn einer RSV-Welle.",
+        "fr": "Une seule dose, idéalement avant ou au début d'une vague de VRS."
+      },
+      "protectsAgainst": {
+        "de": "Die Impfung schützt vor einer schweren Erkrankung durch das Respiratorische Synzytial-Virus (RSV).",
+        "fr": "Le vaccin protège contre une maladie grave due au virus respiratoire syncytial (VRS)."
+      },
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "sideEffects": null,
+      "status": "draft",
+      "vaccine": "rsv",
+      "whyRecommended": {
+        "de": "Die Impfung wird allen ab 75 Jahren empfohlen, und früher bei einem hohen Risiko für eine schwere Erkrankung.",
+        "fr": "Le vaccin est recommandé à toutes les personnes dès 75 ans, et plus tôt en cas de risque élevé de forme grave."
+      }
+    }
+  ],
   "rules": [
     {
       "citations": [

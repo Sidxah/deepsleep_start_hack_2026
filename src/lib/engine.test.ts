@@ -45,13 +45,14 @@ const card = (input: PatientInput, vaccine: VaccineId) => {
 };
 
 describe("facade: knowledge", () => {
-  it("is loaded by the test setup and keeps the MOCK badge while six vaccines are mocked", () => {
+  it("is loaded by the test setup and drops the MOCK badge once all eight vaccines have rows (T19)", () => {
     expect(isKnowledgeLoaded()).toBe(true);
     const knowledge = getKnowledgeBase();
     // Since T13 knowledge.json carries the influenza + dT rows itself: the narrow fixture is not merged in.
     expect(officialKb.rules.length).toBeGreaterThan(0);
-    expect(knowledge.knowledgeVersion).toBe(`${officialKb.knowledgeVersion}+partial-mock`);
-    expect(knowledge.knowledgeVersion).toMatch(/-mock$/);
+    expect(REAL_VACCINES).toHaveLength(8);
+    expect(knowledge.knowledgeVersion).toBe(officialKb.knowledgeVersion);
+    expect(knowledge.knowledgeVersion).not.toMatch(/mock/);
     expect(Object.keys(knowledge.cantonPermissions)).toHaveLength(208);
     expect(knowledge.conflicts).toHaveLength(108);
     expect(knowledge.sources).toHaveLength(30);
@@ -96,12 +97,12 @@ describe("facade: knowledge", () => {
 });
 
 describe("facade: hybrid consultation", () => {
-  it("answers influenza and the dT booster with the engine, the other cards with the mock, in the same order", () => {
+  it("answers every card with the engine, in the mock's card order, without a mock badge (all eight real since T19)", () => {
     const input = patient({ ageYears: 67, pharmacyCanton: "NE" });
     const result = evaluateConsultation(input);
     const mock = mockBackend.evaluateConsultation(input);
     expect(result.verdicts.map((item) => item.vaccine)).toEqual(mock.verdicts.map((item) => item.vaccine));
-    expect(result.knowledgeVersion).toMatch(/-mock$/);
+    expect(result.knowledgeVersion).not.toMatch(/mock/);
     for (const verdict of result.verdicts) {
       const fromMock = mock.verdicts.find((item) => item.vaccine === verdict.vaccine);
       if (REAL_VACCINES.includes(verdict.vaccine)) {

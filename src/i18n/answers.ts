@@ -88,6 +88,13 @@ const situationNames: Record<string, Record<MandatoryLang, string>> = {
     de: "Wohnsitz oder Aufenthalt in einem FSME-Risikogebiet",
     fr: "domicile ou séjour dans une zone à risque d'encéphalite à tiques",
   },
+  obesity_bmi_ge_35: { de: "BMI ≥ 35", fr: "IMC ≥ 35" },
+  trisomy_21: { de: "Downsyndrom (Trisomie 21)", fr: "syndrome de Down (trisomie 21)" },
+  transplant_sot: { de: "Organtransplantation", fr: "transplantation d'organe solide" },
+  transplant_hsct: { de: "Stammzelltransplantation", fr: "transplantation de cellules hématopoïétiques" },
+  asthma_severe: { de: "schweres oder unkontrolliertes Asthma", fr: "asthme sévère ou non contrôlé" },
+  copd: { de: "chronisch obstruktive Lungenerkrankung (COPD)", fr: "maladie pulmonaire obstructive chronique (MPOC)" },
+  complement_deficiency: { de: "Komplementdefizit", fr: "déficience en complément" },
 };
 
 function situationName(id: string, lang: MandatoryLang): string {
@@ -1149,6 +1156,56 @@ export const sentences = {
     de: () => "Liegt ein Impfausweis oder eine andere Impfdokumentation vor?",
     fr: () => "Y a-t-il un carnet de vaccination ou un autre document de vaccination ?",
     en: () => "Is there a vaccination booklet or other vaccination record?",
+  }),
+  "question.postpartum_lt_4_weeks": s({
+    de: () => "Ist die Entbindung weniger als 4 Wochen her?",
+    fr: () => "L'accouchement a-t-il eu lieu moins de 4 semaines avant ?",
+    en: () => "Has the birth been less than 4 weeks ago?",
+  }),
+  "question.obesity_bmi_ge_35": s({
+    de: () => "Ist der BMI ≥ 35?",
+    fr: () => "L'IMC est-il ≥ 35 ?",
+    en: () => "Is the BMI ≥ 35?",
+  }),
+  "question.trisomy_21": s({
+    de: () => "Hat die Person das Downsyndrom (Trisomie 21)?",
+    fr: () => "La personne a-t-elle le syndrome de Down (trisomie 21) ?",
+    en: () => "Does the person have Down syndrome (trisomy 21)?",
+  }),
+  "question.cancer_active_treatment": s({
+    de: () => "Hat die Person eine Krebserkrankung, die in Behandlung ist?",
+    fr: () => "La personne a-t-elle un cancer en cours de traitement ?",
+    en: () => "Does the person have cancer that is being treated?",
+  }),
+  "question.transplant_sot": s({
+    de: () => "Hat die Person eine Organtransplantation erhalten?",
+    fr: () => "La personne a-t-elle reçu une transplantation d'organe solide ?",
+    en: () => "Has the person received a solid organ transplant?",
+  }),
+  "question.transplant_hsct": s({
+    de: () => "Hat die Person eine Stammzelltransplantation erhalten?",
+    fr: () => "La personne a-t-elle reçu une transplantation de cellules hématopoïétiques ?",
+    en: () => "Has the person received a hematopoietic stem cell transplant?",
+  }),
+  "question.immunosuppressive_therapy": s({
+    de: () => "Nimmt die Person immunsuppressive Medikamente?",
+    fr: () => "La personne prend-elle des médicaments immunosuppresseurs ?",
+    en: () => "Is the person taking immunosuppressive medications?",
+  }),
+  "question.asthma_severe": s({
+    de: () => "Hat die Person schweres oder unkontrolliertes Asthma?",
+    fr: () => "La personne souffre-t-elle d'asthme sévère ou non contrôlé ?",
+    en: () => "Does the person have severe or uncontrolled asthma?",
+  }),
+  "question.copd": s({
+    de: () => "Hat die Person eine chronisch obstruktive Lungenerkrankung (COPD)?",
+    fr: () => "La personne souffre-t-elle d'une maladie pulmonaire obstructive chronique (MPOC) ?",
+    en: () => "Does the person have chronic obstructive pulmonary disease (COPD)?",
+  }),
+  "question.complement_deficiency": s({
+    de: () => "Hat die Person ein Komplementdefizit?",
+    fr: () => "La personne souffre-t-elle d'une déficience en complément ?",
+    en: () => "Does the person have a complement deficiency?",
   }),
   "question.why_changes_answer_for": s<{ vaccines: string }>({
     de: (p) => `Ändert die Antwort für: ${vaccineList(p.vaccines, "de")}.`,

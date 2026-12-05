@@ -14,7 +14,8 @@ export function changedVaccines(previous: ConsultationResult, next: Consultation
 }
 
 export function groupVerdicts(verdicts: VaccineVerdict[]) {
-  return { requested: verdicts.filter((v) => v.requested), other: verdicts.filter((v) => !v.requested) };
+  const hasRequested = verdicts.some((v) => v.requested);
+  return { requested: hasRequested ? verdicts.filter((v) => v.requested) : verdicts, other: hasRequested ? verdicts.filter((v) => !v.requested) : [] };
 }
 
 /** Reads a stored answer without deriving any clinical value. */

@@ -8,6 +8,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { VerdictCard } from "@/components/verdict/VerdictCard";
 import { CitationChip } from "@/components/verdict/CitationChip";
 import { ChangeFactsSheet } from "@/components/verdict/ChangeFactsSheet";
+import { ResultFollowUps } from "@/components/verdict/ResultFollowUps";
 import { changedVaccines, groupVerdicts } from "@/components/verdict/presentation";
 import { useT } from "@/i18n/ui";
 import { formatDateCH } from "@/i18n/display";
@@ -52,10 +53,11 @@ export function ResultPage() {
   return <section className="mx-auto w-full max-w-[1200px] px-4 pt-6 lg:px-6">
     <h1 className="mb-4 text-[26px] font-semibold">{t("page.result")}</h1>
     <div className="sticky top-0 z-10 mb-4 border-y bg-background py-3">
-      <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex flex-wrap items-center gap-3">{result.input.ageYears !== null && <span className="font-mono">{t("consult.ageShort", { age: result.input.ageYears })}</span>}{result.input.pharmacyCanton && <span>{result.input.pharmacyCanton} · {t(`canton.${result.input.pharmacyCanton}`)}</span>}{result.input.fromBookletId && <Badge variant="outline">{t("result.fromBooklet")}</Badge>}{result.knowledgeVersion.endsWith("-mock") && <Badge variant="outline">{t("result.mock")}</Badge>}</div><Button variant="outline" onClick={() => setEditing(true)}>{t("result.changeFact")}</Button></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex flex-wrap items-center gap-3">{result.input.ageYears !== null ? <span className="font-mono">{t("consult.ageShort", { age: result.input.ageYears })}</span> : result.input.birthDate && <span className="font-mono">{t("result.birthDate", { date: formatDateCH(result.input.birthDate) })}</span>}{result.input.pharmacyCanton && <span>{result.input.pharmacyCanton} · {t(`canton.${result.input.pharmacyCanton}`)}</span>}{result.input.fromBookletId && <Badge variant="outline">{t("result.fromBooklet")}</Badge>}{result.knowledgeVersion.endsWith("-mock") && <Badge variant="outline">{t("result.mock")}</Badge>}</div><Button variant="outline" onClick={() => setEditing(true)}>{t("result.changeFact")}</Button></div>
       <p className="mt-2 text-sm text-muted-foreground">{t("result.calculatedOn", { date: formatDateCH(result.referenceDate) })} · {t("result.coverageOn", { date: formatDateCH(result.coverageEvaluationDate) })} · {t("result.version")} <span className="font-mono">{result.knowledgeVersion}</span></p>
     </div>
     {result.generalWarnings.length > 0 && <ul className="mb-4 space-y-2">{result.generalWarnings.map((ref, i) => <li key={i} className="border-l-2 border-primary pl-3 text-sm text-muted-foreground">{render(ref, lang)}</li>)}</ul>}
+    <ResultFollowUps result={result} onApply={apply} />
     {result.refusal ? <div role="alert" className="border-l-2 border-primary pl-3"><p>{render(result.refusal.message, lang)}</p>{result.refusal.whereToCheck && <p className="mt-2 text-muted-foreground">{render(result.refusal.whereToCheck, lang)}</p>}</div> : <>
       {result.coadministration && <section className="mb-4 border-y py-3"><h2 className="mb-2 text-base font-semibold">{t("result.together")} <span>{t(result.coadministration.allowed === null ? "answer.unknown" : result.coadministration.allowed ? "answer.yes" : "answer.no")}</span></h2><p>{render(result.coadministration.reason, lang)}</p><div className="mt-3 flex flex-wrap gap-2">{result.coadministration.citations.map((citation, i) => <CitationChip key={i} citation={citation} />)}</div></section>}
       <div className="grid grid-cols-1 items-start gap-4 min-[900px]:grid-cols-2">{requested.map((verdict) => <VerdictCard key={verdict.vaccine} verdict={verdict} changed={changed.includes(verdict.vaccine)} />)}</div>

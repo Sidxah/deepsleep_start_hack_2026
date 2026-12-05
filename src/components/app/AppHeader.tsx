@@ -36,12 +36,12 @@ export function AppHeader() {
             value={pharmacyCanton ?? ""}
             onValueChange={(v) => setPharmacyCanton(v as CantonCode)}
           >
-            <SelectTrigger id="pharmacy-canton" aria-label={t("header.canton")} className="header-canton h-11 w-[216px] text-base">
+            <SelectTrigger id="pharmacy-canton" aria-label={t("header.canton")} className="header-canton h-(--control-size) w-[216px] text-base">
               <SelectValue placeholder={t("header.canton.none")} />
             </SelectTrigger>
             <SelectContent>
               {CANTON_CODES.map((c) => (
-                <SelectItem key={c} value={c} className="min-h-11 text-base">
+                <SelectItem key={c} value={c} className="min-h-(--control-size) text-base">
                   <span className="font-mono">{c}</span> – {t(`canton.${c}`)}
                 </SelectItem>
               ))}
@@ -55,7 +55,7 @@ export function AppHeader() {
                 aria-pressed={lang === l}
                 onClick={() => setLang(l)}
                 variant="ghost"
-                className={`h-11 min-w-11 rounded-none px-3 text-sm font-medium uppercase first:rounded-l-sm last:rounded-r-sm ${
+                className={`h-(--control-size) min-w-(--control-size) rounded-none px-3 text-sm font-medium uppercase first:rounded-l-sm last:rounded-r-sm ${
                   lang === l ? "bg-primary text-primary-foreground" : "bg-background text-foreground"
                 }`}
               >
@@ -65,24 +65,24 @@ export function AppHeader() {
           </div>
           <Link
             to="/how-it-works"
-            className="header-how inline-flex h-11 shrink-0 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
+            className="header-how inline-flex h-(--control-size) shrink-0 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
           >
             {t("nav.howItWorks")}
           </Link>
         </div>
       </div>
       {!hideAsk && (
-        <form onSubmit={submit} className="mx-auto flex h-11 w-full max-w-[1200px] gap-2 px-4 lg:px-6">
+        <form onSubmit={submit} className="mx-auto flex h-(--control-size) w-full max-w-[1200px] gap-2 px-4 lg:px-6">
           <div className="min-w-0 flex-1">
             <Input
               value={text}
               onChange={(e) => setText(e.target.value)}
               placeholder={t("header.ask.placeholder")}
               aria-label={t("header.ask.submit")}
-              className="h-11 w-full text-base"
+              className="h-(--control-size) w-full text-base"
             />
           </div>
-          <Button type="submit" className="h-11 shrink-0 px-4 text-base">
+          <Button type="submit" className="h-(--control-size) shrink-0 px-4 text-base">
             {t("header.ask.submit")}
           </Button>
         </form>

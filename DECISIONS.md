@@ -167,6 +167,11 @@
 - **Measured**: 89/89 tests passed, including 15 booklet tests and one all-route title regression test. B1 ambiguous dates 19.01.2016 and 19.11.2016 both return the facade's TBE booster-due status; the correction → FR result card flow was exercised in the rendered test UI. Seven content URLs and five fictional SVG paths returned HTTP 200; preview build OK.
 - **Watch out**: reading is currently mock-backed, not actual photo recognition. The facade has no cancellation signal, so Cancel discards the response rather than aborting underlying work. Live tablet layout and physical rear-camera behavior remain unverified because the preset browser executable is missing.
 
+### D15 — Preserve booklet provenance when answering result questions
+- **Alternatives**: use consultation evaluation for every edit (rejected); select the facade operation using fromBookletId and require its matching memory-only review (chosen).
+- **Decision**: open questions reuse FollowUpRow and applyAnswer; both result questions and fact-sheet edits preserve booklet evaluation and corrections. Missing reviews produce a neutral failure rather than a silent fallback. When no card is requested, all cards remain visible in engine order.
+- **Measured**: 95/95 full-suite tests passed, including B1 correction to 19.11.2016 → eight visible cards → follow-up answer → booklet reevaluation preserving the correction and TBE booster-due status. Consultation answers retain changed-card feedback; missing/mismatched reviews cannot fall back. Preview build OK. Live crop dimensions and tablet layouts remain unverified because the preset Chromium executable is missing.
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |

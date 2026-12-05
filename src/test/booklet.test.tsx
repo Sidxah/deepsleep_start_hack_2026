@@ -83,10 +83,10 @@ describe("Booklet interactions", () => {
     const row = screen.getByRole("row", { name: "B1-12" });
     fireEvent.click(within(row).getByRole("button", { name: translate("de", "booklet.correct") }));
     const dialog = await screen.findByRole("dialog");
-    fireEvent.click(within(dialog).getByRole("button", { name: "19.01.2016" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "19.11.2016" }));
     fireEvent.click(within(dialog).getByRole("button", { name: translate("de", "common.apply") }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(stored().review?.entries.find((entry) => entry.line.id === "B1-12")?.correction).toEqual({ dateIso: "2016-01-19", vaccine: "tbe", antigens: ["tbe"] });
+    expect(stored().review?.entries.find((entry) => entry.line.id === "B1-12")?.correction).toEqual({ dateIso: "2016-11-19", vaccine: "tbe", antigens: ["tbe"] });
     for (const entry of stored().review?.entries ?? []) if (entry.needsPharmacistConfirmation && entry.confirmation === "pending") {
       const entryRow = screen.getByRole("row", { name: entry.line.id });
       fireEvent.click(within(entryRow).getByRole("button", { name: translate("de", "booklet.confirm") }));
@@ -98,12 +98,29 @@ describe("Booklet interactions", () => {
     expect(evaluateBooklet.mock.calls[0]?.[1]).toEqual({ ...facade.newPatientInput(), birthDate: "1992-03-14", pharmacyCanton: "ZH", fromBookletId: "B1" });
     expect(stored().result?.verdicts.find((verdict) => verdict.vaccine === "tbe")?.status).toBe("booster_due");
     expect(stored().input?.fromBookletId).toBe("B1");
-    fireEvent.click(screen.getByRole("button", { name: /Autres vaccins \(/ }));
+    expect(screen.getAllByRole("article")).toHaveLength(8);
+    expect(stored().input?.ageYears).toBeNull();
+    expect(stored().input?.birthDate).toBe("1992-03-14");
     const tbeCard = screen.getByRole("article", { name: translate("fr", "vaccine.tbe") });
     expect(tbeCard).toBeVisible();
     expect(within(tbeCard).getByText(translate("fr", "status.booster_due"))).toBeVisible();
+    const question = stored().result?.followUps[0];
+    if (!question) throw new Error("Missing B1 follow-up");
+    const applyAnswer = vi.spyOn(facade, "applyAnswer");
+    const reevaluate = vi.spyOn(facade, "evaluateBooklet");
+    const previousInput = stored().input;
+    if (!previousInput) throw new Error("Missing B1 input");
+    const block = screen.getByRole("region", { name: translate("fr", "result.openQuestions") });
+    const no = within(block).getAllByRole("button", { name: translate("fr", "answer.no") })[0];
+    if (!no) throw new Error("Missing answer");
+    fireEvent.click(no);
+    expect(applyAnswer).toHaveBeenCalledWith(expect.anything(), question, "no");
+    expect(reevaluate).toHaveBeenCalledTimes(1);
+    expect(reevaluate.mock.calls[0]?.[0].entries.find((entry) => entry.line.id === "B1-12")?.correction?.dateIso).toBe("2016-11-19");
+    expect(stored().input).toEqual(facade.evaluateBooklet(reevaluate.mock.calls[0]?.[0] ?? demo(), facade.applyAnswer(previousInput, question, "no")).input);
+    expect(stored().result?.verdicts.find((verdict) => verdict.vaccine === "tbe")?.status).toBe("booster_due");
     expect(router.state.location.searchStr).toBe("");
-    expect(Object.keys(localStorage)).toEqual(["vn.lang"]);
+    expect(Object.keys(localStorage)).toEqual(["vn.lang", "vn.pharmacyCanton"]);
     expect(sessionStorage.length).toBe(0);
   });
   it("uses the pharmacy canton in preference to the inferred canton", async () => {

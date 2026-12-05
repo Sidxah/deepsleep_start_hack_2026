@@ -37,10 +37,11 @@
 - [ ] Verify tablet layouts at 1024×768 and 768×1024, live console and physical rear-camera behavior — blocked: preset Chromium executable missing; camera capture requires a physical tablet.
 # Post-Prompt 5 fixes and Prompt 6
 
-- [ ] Fix nonzero, bbox-positioned booklet crop thumbnails.
-- [ ] Show all verdict cards in engine order when none is requested.
-- [ ] Show result follow-ups and reevaluate through the correct facade operation.
-- [ ] Show formatted birth date when age is absent.
-- [ ] Apply updated 18px base and 48px touch targets.
-- [ ] Verify B1 correction flow, follow-up answers, privacy and tablet layouts.
+- [x] Fix nonzero, bbox-positioned booklet crop thumbnails.
+- [x] Show all verdict cards in engine order when none is requested.
+- [x] Show result follow-ups and reevaluate through the correct facade operation.
+- [x] Show formatted birth date when age is absent.
+- [x] Apply updated 18px base and 48px touch targets.
+- [x] Verify B1 correction to 19.11.2016, all eight cards, follow-up reevaluation, change feedback and privacy in the rendered test UI (95/95 full-suite tests pass).
+- [ ] Verify live tablet crops and layouts — blocked: preset Chromium executable is missing; physical rear-camera behavior requires a tablet.
 - [ ] Build Prompt 6 — waiting for the missing prompt text.

@@ -97,7 +97,7 @@
 @theme inline {
   --font-sans: "IBM Plex Sans", sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
-  --text-base: 15px;
+  --text-base: 18px;
   --text-sm: 13px;
   --text-xs: 12px;
   --shadow-sm: none;
@@ -163,6 +163,7 @@
 :root, .dark {
   color-scheme: light;
   --radius: 4px;
+  --control-size: 48px;
   --background: oklch(0.999999993 0.000000037 89.875563096);
   --foreground: oklch(0.217786501 0.000000008 89.875562574);
   --card: oklch(0.999999993 0.000000037 89.875563096);
@@ -218,7 +219,7 @@
     background-color: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
-    font-size: 15px;
+    font-size: var(--text-base);
     line-height: 1.5;
     letter-spacing: 0;
   }
@@ -245,6 +246,11 @@
 * { box-shadow: none !important; }
 :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 button, a, input, [role="combobox"] { transition: none; }
+button, input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), [role="combobox"], [role="option"], a[role="button"], .header-how {
+  min-height: var(--control-size);
+}
+button, [role="combobox"] { min-width: var(--control-size); }
+.app-header-bar a { display: inline-flex; min-height: var(--control-size); align-items: center; }
 
 @media (max-width: 699px) {
   .app-header-bar { gap: 8px; padding-inline: 12px; }

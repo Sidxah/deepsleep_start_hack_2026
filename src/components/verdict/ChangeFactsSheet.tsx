@@ -7,23 +7,29 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useT } from "@/i18n/ui";
-import { applyAnswer, evaluateConsultation, getFollowUpQuestions, render } from "@/lib/engine";
+import { applyAnswer, getFollowUpQuestions, render } from "@/lib/engine";
 import type { ConsultationResult, FollowUpQuestion } from "@/lib/contracts";
 import { storedAnswer } from "./presentation";
+import { reevaluateInput } from "./reevaluate";
 
 export function ChangeFactsSheet({ result, onApply, onClose }: { result: ConsultationResult; onApply: (next: ConsultationResult) => void; onClose: () => void }) {
   const t = useT();
-  const { lang, followUpQuestions, setFollowUpQuestions } = useAppState();
+  const { lang, bookletReview, followUpQuestions, setFollowUpQuestions } = useAppState();
   const [draft, setDraft] = useState(result.input);
   const [ageText, setAgeText] = useState(String(result.input.ageYears ?? ""));
   const [error, setError] = useState(false);
   const [retained, setRetained] = useState<FollowUpQuestion[]>([...result.followUps, ...followUpQuestions]);
-  const active = useMemo(() => getFollowUpQuestions(draft), [draft]);
+  const active = useMemo(() => {
+    if (!draft.fromBookletId) return getFollowUpQuestions(draft);
+    if (!bookletReview || bookletReview.reading.bookletId !== draft.fromBookletId) return result.followUps;
+    try { return reevaluateInput(draft, bookletReview).followUps; }
+    catch { return result.followUps; }
+  }, [draft, bookletReview, result.followUps]);
   const questions = [...active, ...retained].filter((q, i, all) => all.findIndex((item) => item.id === q.id) === i && q.field !== "ageYears" && q.field !== "pharmacyCanton");
   function apply() {
     if (!hasRequiredFacts(draft)) return;
     try {
-      const next = evaluateConsultation(draft);
+      const next = reevaluateInput(draft, bookletReview);
       setFollowUpQuestions([...retained, ...active].filter((q, i, all) => all.findIndex((item) => item.id === q.id) === i));
       onApply(next);
     } catch { setError(true); }

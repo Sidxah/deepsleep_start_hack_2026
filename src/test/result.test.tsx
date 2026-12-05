@@ -10,15 +10,16 @@ import { ResultPage } from "@/routes/result";
 import { defaultSelectedVaccines, changedVaccines, groupVerdicts } from "@/components/verdict/presentation";
 import { translate } from "@/i18n/ui";
 import * as facade from "@/lib/engine";
-import type { ConsultationResult, PatientInput, VaccineId, VerdictStatus } from "@/lib/contracts";
+import type { BookletReview, ConsultationResult, PatientInput, VaccineId, VerdictStatus } from "@/lib/contracts";
+import { reevaluateInput } from "@/components/verdict/reevaluate";
 
 const seniorInput = (): PatientInput => ({ ...facade.newPatientInput(), ageYears: 67, pharmacyCanton: "NE", requestedVaccines: ["pneumococcal", "zoster"] });
 const seniorResult = () => facade.evaluateConsultation(seniorInput());
 
-async function openResult(initial: ConsultationResult | null = seniorResult()) {
+async function openResult(initial: ConsultationResult | null = seniorResult(), review: BookletReview | null = null) {
   function Shell() {
     const state = useAppState();
-    useEffect(() => { state.setResult(initial); state.setPatientInput(initial?.input ?? null); }, []);
+    useEffect(() => { state.setResult(initial); state.setPatientInput(initial?.input ?? null); state.setBookletReview(review); }, []);
     return <><LanguagePageTitle /><Button onClick={() => state.setLang("fr")}>FR</Button><Button onClick={() => state.setLang("de")}>DE</Button><output aria-label="result-state">{JSON.stringify({ result: state.result, selected: state.selectedVaccines, input: state.patientInput })}</output><Outlet /></>;
   }
   const root = createRootRoute({ component: Shell });
@@ -64,6 +65,16 @@ describe("Patient-sheet display rules", () => {
     expect(next.verdicts.find((v) => v.vaccine === "pneumococcal")?.permission).toBe("pharmacy_may_vaccinate");
     expect(changedVaccines(previous, next)).toContain("pneumococcal");
   });
+  it("keeps all eight cards in the engine order when none was requested", async () => {
+    const result = facade.evaluateConsultation({ ...seniorInput(), requestedVaccines: [] });
+    expect(result.verdicts.every((v) => !v.requested)).toBe(true);
+    const grouped = groupVerdicts(result.verdicts);
+    expect(grouped.requested.map((v) => v.vaccine)).toEqual(result.verdicts.map((v) => v.vaccine));
+    expect(grouped.other).toEqual([]);
+    await openResult(result);
+    expect(screen.getAllByRole("article")).toHaveLength(8);
+    for (const verdict of result.verdicts) expect(screen.getByRole("article", { name: translate("de", `vaccine.${verdict.vaccine}`) })).toBeVisible();
+  });
   it("flags status changes but ignores changes to reasons and dates alone", () => {
     const previous = resultWithStatus("due");
     expect(changedVaccines(previous, resultWithStatus("booster_due"))).toEqual(["pneumococcal"]);
@@ -72,6 +83,82 @@ describe("Patient-sheet display rules", () => {
 });
 
 describe("Result interactions", () => {
+  it("answers a result question through the consultation facade and replaces the stored result", async () => {
+    const input = { ...facade.newPatientInput(), ageYears: 55, pharmacyCanton: "ZH" as const, requestedVaccines: ["influenza", "zoster"] as VaccineId[] };
+    const result = facade.evaluateConsultation(input);
+    const question = result.followUps[0];
+    if (!question) throw new Error("Missing follow-up");
+    await openResult(result);
+    const apply = vi.spyOn(facade, "applyAnswer");
+    const evaluate = vi.spyOn(facade, "evaluateConsultation");
+    const booklet = vi.spyOn(facade, "evaluateBooklet");
+    const block = screen.getByRole("region", { name: translate("de", "result.openQuestions") });
+    const yes = within(block).getAllByRole("button", { name: translate("de", "answer.yes") })[0];
+    if (!yes) throw new Error("Missing yes answer");
+    fireEvent.click(yes);
+    expect(apply).toHaveBeenCalledWith(result.input, question, "yes");
+    expect(evaluate).toHaveBeenCalledTimes(1);
+    expect(booklet).not.toHaveBeenCalled();
+    const expected = facade.applyAnswer(result.input, question, "yes");
+    expect(state().input).toEqual(expected);
+    expect(state().result).toEqual(facade.evaluateConsultation(expected));
+    const changed = changedVaccines(result, facade.evaluateConsultation(expected));
+    expect(changed).toContain("zoster");
+    expect(within(screen.getByRole("article", { name: translate("de", "vaccine.zoster") })).getByRole("status")).toHaveTextContent(translate("de", "result.changed"));
+    expect(Object.keys(localStorage)).toEqual(["vn.pharmacyCanton"]);
+    expect(sessionStorage.length).toBe(0);
+  });
+  it("hides open questions when the engine returns none", async () => {
+    await openResult({ ...seniorResult(), followUps: [] });
+    expect(screen.queryByRole("region", { name: translate("de", "result.openQuestions") })).toBeNull();
+  });
+  it("keeps the previous booklet result when answering without its stored review", async () => {
+    const review = facade.getDemoBooklets().find((item) => item.reading.bookletId === "B1");
+    if (!review) throw new Error("Missing B1 review");
+    const initial = facade.evaluateBooklet(review, { ...facade.newPatientInput(), birthDate: "1992-03-14", pharmacyCanton: "ZH", fromBookletId: "B1" });
+    await openResult(initial);
+    const apply = vi.spyOn(facade, "applyAnswer");
+    const consultation = vi.spyOn(facade, "evaluateConsultation");
+    const booklet = vi.spyOn(facade, "evaluateBooklet");
+    const block = screen.getByRole("region", { name: translate("de", "result.openQuestions") });
+    const no = within(block).getAllByRole("button", { name: translate("de", "answer.no") })[0];
+    if (!no) throw new Error("Missing follow-up answer");
+    fireEvent.click(no);
+    expect(apply).toHaveBeenCalledTimes(1);
+    expect(consultation).not.toHaveBeenCalled();
+    expect(booklet).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toBeVisible();
+    expect(state().result).toEqual(initial);
+    expect(state().input).toEqual(initial.input);
+  });
+  it("never evaluates booklet input as consultation when its review is missing or mismatched", () => {
+    const input = { ...facade.newPatientInput(), fromBookletId: "B1" };
+    const consultation = vi.spyOn(facade, "evaluateConsultation");
+    const booklet = vi.spyOn(facade, "evaluateBooklet");
+    expect(() => reevaluateInput(input, null)).toThrow("Matching booklet review unavailable");
+    const mismatch = facade.getDemoBooklets().find((review) => review.reading.bookletId === "B2");
+    if (!mismatch) throw new Error("Missing B2 review");
+    expect(() => reevaluateInput(input, mismatch)).toThrow("Matching booklet review unavailable");
+    expect(consultation).not.toHaveBeenCalled();
+    expect(booklet).not.toHaveBeenCalled();
+  });
+  it("preserves the booklet review and birth date when applying fact-sheet changes", async () => {
+    const review = facade.getDemoBooklets().find((item) => item.reading.bookletId === "B1");
+    if (!review) throw new Error("Missing B1 review");
+    const initial = facade.evaluateBooklet(review, { ...facade.newPatientInput(), birthDate: "1992-03-14", pharmacyCanton: "NE", fromBookletId: "B1" });
+    await openResult(initial, review);
+    fireEvent.click(screen.getByRole("button", { name: translate("de", "result.changeFact") }));
+    const sheet = await screen.findByRole("dialog");
+    fireEvent.click(within(sheet).getByRole("combobox", { name: translate("de", "header.canton") }));
+    fireEvent.click(await screen.findByRole("option", { name: /ZH.*Zürich/ }));
+    const booklet = vi.spyOn(facade, "evaluateBooklet");
+    const consultation = vi.spyOn(facade, "evaluateConsultation");
+    fireEvent.click(within(sheet).getByRole("button", { name: translate("de", "common.apply") }));
+    expect(booklet).toHaveBeenCalledWith(review, expect.objectContaining({ birthDate: "1992-03-14", ageYears: null, pharmacyCanton: "ZH", fromBookletId: "B1" }));
+    expect(consultation).not.toHaveBeenCalled();
+    expect(state().input?.birthDate).toBe("1992-03-14");
+    expect(state().input?.ageYears).toBeNull();
+  });
   it("reevaluates sheet edits via the facade, preserves a deselection and keeps patient facts private", async () => {
     const evaluate = vi.spyOn(facade, "evaluateConsultation");
     const parsed = await facade.parseQuestion("67 Jahre, Kanton NE, Pneumokokken und Gürtelrose", "de");

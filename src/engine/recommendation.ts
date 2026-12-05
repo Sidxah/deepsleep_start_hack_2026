@@ -146,7 +146,7 @@ function seasonalStatus(vaccine: VaccineId, context: EngineContext, indication: 
       ...base,
       steps: [
         ...indication.steps,
-        step("read_input", ref("calc.no_documented_dose", {})),
+        step("read_input", ref("calc.no_documented_dose", {}), { result: 0 }),
         ruleStep,
         seasonStep,
         step("conclude", ref("calc.no_dose_recorded_this_season", {}), { isResult: true }),
@@ -169,10 +169,10 @@ function seasonalStatus(vaccine: VaccineId, context: EngineContext, indication: 
       whereToCheck: ref("check.confirm_booklet_date", {}),
       steps: [
         ...indication.steps,
-        step("read_input", ref("calc.ambiguous_date", { a: first.reading, b: last.reading })),
+        step("read_input", ref("calc.ambiguous_date", { a: first.reading, b: last.reading }), { result: -1 }),
         ruleStep,
         seasonStep,
-        step("conclude", ref("calc.readings_disagree", { today: context.today }), { isResult: true }),
+        step("conclude", ref("calc.readings_disagree", { today: context.today }), { isResult: true, result: -1 }),
       ],
     });
   }
@@ -339,7 +339,7 @@ function boosterStatus(vaccine: VaccineId, context: EngineContext, indication: I
 
   // Several readings of the date: compute each, keep the answer only if they agree.
   const branchSteps: StepDraft[] = [
-    step("read_input", ref("calc.ambiguous_date", { a: firstBranch.reading, b: lastBranch.reading })),
+    step("read_input", ref("calc.ambiguous_date", { a: firstBranch.reading, b: lastBranch.reading }), { result: -1 }),
     ...all.flatMap(({ branch, outcome }) =>
       outcome.value.years === null || outcome.value.next === null
         ? []
@@ -377,7 +377,7 @@ function boosterStatus(vaccine: VaccineId, context: EngineContext, indication: I
             reached
               ? ref("calc.both_readings_reached", { today: context.today })
               : ref("calc.both_readings_not_reached", { today: context.today }),
-            { isResult: true },
+            { isResult: true, result: reached ? 1 : 0 },
           ),
         ],
       },
@@ -391,7 +391,7 @@ function boosterStatus(vaccine: VaccineId, context: EngineContext, indication: I
       nextDoseDateAlternatives: nextDates,
       whereToCheck:
         branches.length > 1 ? ref("check.confirm_booklet_date", {}) : ref("check.answer_follow_ups", {}),
-      steps: [...branchSteps, step("conclude", ref("calc.readings_disagree", { today: context.today }), { isResult: true })],
+      steps: [...branchSteps, step("conclude", ref("calc.readings_disagree", { today: context.today }), { isResult: true, result: -1 })],
     },
   );
 }
@@ -405,7 +405,7 @@ function noDocumentedDose(vaccine: VaccineId, context: EngineContext, extraReaso
       rule.type === "catchup_matrix" && rule.vaccine === vaccine && isActive(rule, context.today),
   );
   const catchup = catchupRule ? evaluateCatchupMatrix(catchupRule, statusUnknown) : null;
-  const readStep = step("read_input", ref("calc.no_documented_dose", {}));
+  const readStep = step("read_input", ref("calc.no_documented_dose", {}), { result: 0 });
   if (catchup && catchup.applies === 1 && catchup.value.referByDefault) {
     const citation = catchup.citations[0] ?? null;
     // The referral sentence is shown once, in the doctor block (with its passage), not as a status reason too.

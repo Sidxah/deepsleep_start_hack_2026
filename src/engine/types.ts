@@ -44,10 +44,11 @@ export interface EngineContext {
 /** A calculation step before numbering. */
 export type StepDraft = Omit<CalculationStep, "step">;
 
-type StepExtra = Partial<Pick<CalculationStep, "ruleId" | "inputDate" | "outputDate" | "citation" | "isResult">>;
+type StepExtra = Partial<Pick<CalculationStep, "ruleId" | "inputDate" | "outputDate" | "citation" | "isResult" | "result">>;
 
+/** A step found what it states (result 1) unless `extra.result` says 0 (no) or -1 (unknown). */
 export function step(operation: CalculationStep["operation"], text: TemplateRef, extra: StepExtra = {}): StepDraft {
-  return { operation, text, ruleId: null, inputDate: null, outputDate: null, citation: null, isResult: false, ...extra };
+  return { operation, text, ruleId: null, inputDate: null, outputDate: null, citation: null, isResult: false, result: 1, ...extra };
 }
 
 export function numbered(steps: StepDraft[]): CalculationStep[] {

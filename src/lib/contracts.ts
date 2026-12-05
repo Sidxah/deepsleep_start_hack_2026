@@ -811,6 +811,7 @@ export interface CalculationStep {
   outputDate: IsoDate | null;
   citation: Citation | null;
   isResult: boolean; // highlighted step (e.g. the next-dose date)
+  result?: Tri; // what the step found: 1 yes, 0 no, -1 unknown (rendered by the template "calc.tri")
 }
 
 /** Follow-up question, asked only when its answer can change at least one verdict. */

@@ -89,6 +89,7 @@ export function evaluateBooster(
       step(
         "compare",
         sentence(reached ? "calc.date_reached" : "calc.date_not_reached", { date: next, today: context.today }),
+        { result: reached ? 1 : 0 },
       ),
     );
   }

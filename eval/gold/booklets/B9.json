@@ -1,0 +1,250 @@
+{
+ "id": "B9",
+ "canton": "LU",
+ "language": "de",
+ "layout": "booklet",
+ "split": "held-out",
+ "note": "Reference transcription, read on the photo (docs/case/data/03_Vaccination_booklets). No names or addresses. dates = accepted ISO readings (several = ambiguous); product = keywords that must appear; lot null = no lot; lotUnclear = lot not scored; mustFlag = the reader must raise a warning; mustRead = exact text expected; columns = antigen columns marked X (card layout); child = childhood entry (README: read, not counted for adult recommendations). Remarks field holds a pregnancy note (2023), which is not a vaccination entry.",
+ "pages": [
+  "B9_Wicki_p1-2.jpg",
+  "B9_Wicki_p3-4.jpg",
+  "B9_Wicki_p5-6.jpg"
+ ],
+ "header": {
+  "birthDate": "1992-11-03",
+  "postcode": "6003"
+ },
+ "sectionsEmpty": [
+  "mmr"
+ ],
+ "entries": [
+  {
+   "id": "B9-01",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1993-01-07"
+   ],
+   "product": [
+    "teper",
+    "polio"
+   ],
+   "lot": null
+  },
+  {
+   "id": "B9-02",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1993-03-11"
+   ],
+   "product": [
+    "teper",
+    "polio"
+   ],
+   "lot": null
+  },
+  {
+   "id": "B9-03",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1993-05-13"
+   ],
+   "product": [
+    "teper",
+    "polio"
+   ],
+   "lot": null
+  },
+  {
+   "id": "B9-04",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1994-02-02"
+   ],
+   "product": [
+    "teper",
+    "polio"
+   ],
+   "lot": null
+  },
+  {
+   "id": "B9-05",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1998-09-08"
+   ],
+   "product": [
+    "tpa"
+   ],
+   "lot": null,
+   "trap": "cursive D reads like B (BTPa-IPV)"
+  },
+  {
+   "id": "B9-06",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "2007-06-19"
+   ],
+   "product": [
+    "td-pur"
+   ],
+   "lot": null
+  },
+  {
+   "id": "B9-07",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "2023-06-14"
+   ],
+   "product": [
+    "boostrix"
+   ],
+   "lot": "AC37B993AE",
+   "exp": "02.2025",
+   "note": "28. ssw",
+   "trap": "given in pregnancy week 28"
+  },
+  {
+   "id": "B9-08",
+   "page": 1,
+   "section": "tbe",
+   "dates": [
+    "2016-04-02"
+   ],
+   "product": [
+    "fsme",
+    "immun"
+   ],
+   "lot": "VR3A11",
+   "exp": "09.2017"
+  },
+  {
+   "id": "B9-09",
+   "page": 1,
+   "section": "tbe",
+   "dates": [
+    "2016-05-04"
+   ],
+   "product": [
+    "fsme",
+    "immun"
+   ],
+   "lot": "VR3A11",
+   "exp": "09.2017"
+  },
+  {
+   "id": "B9-10",
+   "page": 1,
+   "section": "tbe",
+   "dates": [
+    "2017-03-21"
+   ],
+   "product": [
+    "fsme",
+    "immun"
+   ],
+   "lot": "VR4C02",
+   "exp": "02.2019"
+  },
+  {
+   "id": "B9-11",
+   "page": 1,
+   "section": "influenza",
+   "dates": [
+    "2023-01-10"
+   ],
+   "product": [
+    "vaxigrip"
+   ],
+   "lot": "X2N604V",
+   "lotUnclear": true,
+   "note": "ss",
+   "trap": "date written 10.012023 without the last separator; handwritten lot"
+  },
+  {
+   "id": "B9-12",
+   "page": 2,
+   "section": "other",
+   "dates": [
+    "2004-09-30"
+   ],
+   "product": [
+    "menjugate"
+   ],
+   "lot": null
+  },
+  {
+   "id": "B9-13",
+   "page": 2,
+   "section": "other",
+   "dates": [
+    "2008-05-12"
+   ],
+   "product": [
+    "gardasil"
+   ],
+   "lot": "NP12401",
+   "exp": "01.2010"
+  },
+  {
+   "id": "B9-14",
+   "page": 2,
+   "section": "other",
+   "dates": [
+    "2008-07-14"
+   ],
+   "product": [
+    "gardasil"
+   ],
+   "lot": "NP12455",
+   "exp": "03.2010"
+  },
+  {
+   "id": "B9-15",
+   "page": 2,
+   "section": "other",
+   "dates": [
+    "2008-11-10"
+   ],
+   "product": [
+    "gardasil"
+   ],
+   "lot": "NP13102",
+   "exp": "06.2010"
+  },
+  {
+   "id": "B9-16",
+   "page": 2,
+   "section": "other",
+   "dates": [
+    "2021-07-02"
+   ],
+   "product": [
+    "spikevax"
+   ],
+   "lot": null,
+   "note": "1.",
+   "trap": "signature only, no stamp"
+  },
+  {
+   "id": "B9-17",
+   "page": 2,
+   "section": "other",
+   "dates": [
+    "2021-07-30"
+   ],
+   "product": [
+    "spikevax"
+   ],
+   "lot": null,
+   "note": "2.",
+   "trap": "signature only, no stamp"
+  }
+ ]
+}

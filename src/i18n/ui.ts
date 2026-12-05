@@ -124,6 +124,7 @@ const base = {
   "section.mmr": { de: "Masern, Mumps, Röteln", fr: "Rougeole, oreillons, rubéole" },
   "section.tbe": { de: "FSME", fr: "Encéphalite à tiques" },
   "section.influenza": { de: "Influenza", fr: "Grippe" },
+  "section.basic": { de: "Basisimpfungen", fr: "Vaccinations de base" },
   "section.other": { de: "Andere Impfungen", fr: "Autres vaccins" },
   "section.unknown": { de: "Unbekannte Rubrik", fr: "Rubrique inconnue" },
   "app.name": { de: "Impf-Navigator", fr: "Navigateur vaccinal" },

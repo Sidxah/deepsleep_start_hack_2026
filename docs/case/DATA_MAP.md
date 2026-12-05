@@ -120,8 +120,15 @@ Les 20 textes cantonaux n'ont pas d'id : le pipeline crée `CANTON_xx`. Liaison 
 | B3 | B3_Zbinden_p1-2, p3-4, p5-6 | Zbinden-Gerber, Margrit | 11.06.1948 | 78 | BE (3014) | DE | p2 DTP+Polio, p3 FSME, p4 Grippe, p5 Andere, p6 MMR **vide** ; allergie « Penicillin? » |
 | B4 | B4_Furrer_p1-2, p3-4 | Furrer, Daniel | 23.01.1981 | 45 | VS (3900) | DE | p2 DTP+Polio, p3 FSME, p4 Andere ; **pas de page Grippe ni MMR** |
 | B5 | B5_Morand_p1-2, p3-4 | Morand, Léa | 30.09.2007 | 19 | VD (1007) | FR | p2 DTP-Polio, p3 ROR, p4 Autres |
+| B7 | B7_Bernasconi_p1-2, p3-4 | — | 14.09.1948 | 78 | TI (6900) | IT | p2 DTP-Polio, p3 Influenza, p4 Altre ; **pas de page MMR ni FSME** |
+| B8 | B8_Dufour_p1, p2 | — | 22.07.1958 | 68 | GE (1205) | FR | **carte** : p1 grille de base (colonnes cochées X), p2 Autres (colonnes « Grippe » et « Covid » manuscrites) |
+| B9 | B9_Wicki_p1-2, p3-4, p5-6 | — | 03.11.1992 | 34 | LU (6003) | DE | p2 DTP+Polio, p3 FSME, p4 Grippe, p5 Andere, p6 MMR **vide** ; remarque « Schwangerschaft » 2023 |
+| B10 | B10_Rueegg_p1, p2 | — | 08.08.1959 | 67 | SG (9006) | DE | **carte**, photos floues : p1 Basisimpfungen, p2 Andere (colonnes « Grippe » et « Covid » manuscrites) |
+| B11 | B11_Gysin_p1-2, p3-4, p5-6 | — | 25.01.1944 | 82 | BS (4055) | DE | p2 DTP+Polio, p3 Grippe, p4-p5 Andere, p6 FSME **vide** ; **pas de page MMR** |
+| R1 | R1_Bruegger_p1, p2 | — | 01.02.1996 | 30 | BE (3007) | DE | **vraie carte anonymisée** : p1 Basisimpfungen, p2 Andere |
+| R2 | R2_Aebischer_p1, p2 | — | 30.03.1975 | 51 | ZH (8004) | DE | **vraie carte anonymisée** : p1 Basisimpfungen, p2 Andere + en-tête |
 
-**68 entrées** (B1 16, B2 7, B3 17, B4 15, B5 13). Conf. H/M/L. « étiq. » = étiquette imprimée. Les noms de produit sont des **entrées lues**, jamais des recommandations.
+**184 entrées** : B1-B5 68 (B1 16, B2 7, B3 17, B4 15, B5 13), B7-B11 71 (B7 12, B8 11, B9 17, B10 10, B11 21), R1 22, R2 23. Les noms des carnets ajoutés le 05.12 ne sont pas recopiés ici (« — »). Conf. H/M/L. « étiq. » = étiquette imprimée. Les noms de produit sont des **entrées lues**, jamais des recommandations.
 
 **B1 (ZH)** : 01-03 DTP 16.6.92 · 20.8.92 · 22.10.92 (« 2210.92 ») DiTePer + Polio, H · 04 DTP 5.11.93 (« 5ll.93 ») DTP-Polio, M · 05 DTP 12.9.97 DTPa-[?]PV, M (IPV probable) ·
 06 DTP 03.10.2006 dT, H · 07 DTP 22.05.2017 Boostrix® / dTpa, étiq. EXP 11.2018, H · 08 MMR 28.5.93 MMR-[??], M · 09 MMR 12.9.97 MMR, H ·
@@ -134,7 +141,7 @@ Les 20 textes cantonaux n'ont pas d'id : le pipeline crée `CANTON_xx`. Liaison 
 
 **B3 (BE)** : 01 DTP 1968 Tetanus « lt. Pat. », ni tampon ni signature, preuve L · 02 DTP 2.7.1990 Td, H · 03 DTP 16.03.2010 Revaxis® / dT-IPV, étiq. ·
 04-05 FSME 12.4.99 · 17.5.99 Encepur® N, étiq. · 06 FSME 6.3.2000 Encepur, manuscrit sans lot · 07 FSME 20.05.2008 FSME-Immun® / Auffrischung, étiq. ·
-08-10 Grippe 24.10.23 · 29.10.24 · 21.10.25 Efluelda® / Grippe Hochdosis, étiq. · **11 Grippe 20.10.25 Comirnaty LP.81 / COVID : COVID dans la section grippe** ·
+08-10 Grippe 24.10.23 · 29.10.24 · 21.10.25 Efluelda® / Grippe Hochdosis, étiq. · **11 Grippe 20.10.25 Comirnaty LP.8.1 (second point bas, entre 8 et 1) / COVID : COVID dans la section grippe** ·
 12 Andere 09.10.2013 Pneumovax® 23 / PPV23, étiq. · 13-14 Andere 04.03.2022 · 13.05.2022 Shingrix®, étiq. (série complète) ·
 15-17 Andere 28.4.21 · 26.5.21 · 15.12.21 Covid Comirnaty « 1. », « 2. », Booster, **ni tampon ni signature**.
 
@@ -147,9 +154,41 @@ Les 20 textes cantonaux n'ont pas d'id : le pipeline crée `CANTON_xx`. Liaison 
 06 DTP 04.06.19 Boostrix® / dTpa, étiq. · 07-08 ROR 02.10.08 · 08.01.09 Priorix® / ROR, étiq. · 09 Autres 04.06.19 Menveo® / Méningocoques ACWY, étiq. ·
 10-11 Autres 04.06.19 · 10.12.19 Gardasil® 9 / HPV · 12 Autres 10.12.19 Engerix®-B 20 / Hépatite B · 13 Autres 12.09.2026 « 1/2 » Bexsero® / Méningocoques B, étiq. (dose 1 sur 2).
 
+Référence complète, champ par champ (dates acceptées, lots, EXP, notes de dose, colonnes cochées, pièges), sans nom ni adresse : `eval/gold/booklets/<id>.json`.
+Découpage figé : **réglage** = B1, B2, B3, B7, B8, R1 ; **réservés** = B4, B5, B9, B10, B11, R2 (mesurés une seule fois, jamais utilisés pour régler le lecteur).
+
+**B7 (TI, IT)** : 01 DTP 1966 Tetano « dichiarato », sans tampon, année seule · 02 DTP 03.05.1995 Td · 03 DTP 14.04.2014 Revaxis®, étiq. ·
+04-07 Influenza 19.10.2022 · 24.10.2023 · 22.10.2024 · 28.10.2025 Fluad (Tetra), étiq. · 08-09 Altre 10.02.2023 · 14.04.2023 Shingrix® « 1a dose », « 2a dose », étiq. ·
+10 Altre 08.11.2025 Comirnaty LP.8.1 · 11-12 Altre 16.05.2021 · 13.06.2021 Comirnaty « 1 », « 2 ».
+
+**B8 (GE, FR, carte)** : 01 base 12.05.1988 Td-pur (lot 3381) · **02 base « 03.09.2008 » Boostrix, 9 ouvert : 09 ou 07** · 03 base 21.10.2024 Prevenar · 04-05 Autres 14.04.2015 et 16.05.2015 Encepur (**deux dates sur une ligne**) ·
+06 Autres 21.03.2016 Encepur · 07-08 Autres 10.03.2025 · 12.05.2025 Shingrix®, étiq. · 09-10 Autres 18.10.2024 · 20.10.2025 Efluelda (colonne « Grippe » manuscrite) · 11 Autres 05.11.2024 KP.2 (colonne « Covid » manuscrite).
+
+**B9 (LU)** : 01-04 DTP 7.1.93 · 11.3.93 · 13.5.93 · 2.2.94 DiTePer + Polio · 05 DTP 8.9.98 DTPa-IPV · 06 DTP 19.06.07 dT (Td-pur) · 07 DTP 14.06.2023 « 28. SSW » Boostrix® / dTpa, étiq. (grossesse) ·
+08-10 FSME 02.04.16 · 04.05.16 · 21.03.17 FSME-Immun® 0,5 ml, étiq. · **11 Grippe « 10.012023 » (séparateur manquant) Vaxigrip Tetra « SS », lot manuscrit** ·
+12 Andere 30.9.04 Menjugate (Men C) · 13-15 Andere 12.5.08 · 14.7.08 · 10.11.08 Gardasil®, étiq. · 16-17 Andere 02.07.21 · 30.07.21 Spikevax « 1. », « 2. », signature seule.
+
+**B10 (SG, carte floue)** : 01 base 1975 DiTe Polio, année seule · 02 base 14.6.99 Td (lot manuscrit) · 03 base « 12. MRZ. 2024 » Boostrix (tampon dateur) ·
+04-05 Andere 08.04.10 et 10.05.10 FSME-Immun (**deux dates sur une ligne**) · 06 Andere 15.03.11 FSME-Immun · 07 Andere « 22. APR. 2021 » Encepur N · 08 Andere 03.02.14 Twinrix, étiq. illisible ·
+09 Andere 27.10.25 Influvac Tetra (colonne « Grippe » manuscrite) · 10 Andere 27.10.25 Comirnaty « LP.8.1 » ou « LP.81 », trop flou pour trancher (colonne « Covid » manuscrite).
+
+**B11 (BS)** : 01 DTP 1975 Tetanus « Spital », sans tampon, année seule · **02 DTP « 9.11.2002 » Td-pur, premier chiffre 9 ou 4** · 03 DTP 11.03.2019 Revaxis®, étiq. ·
+04-05 Grippe 22.10.19 Fluad · 27.10.20 Fluad Tetra · 06-10 Grippe 26.10.21 → 21.10.25 Efluelda® / Grippe Hochdosis, étiq. · 11 Andere 18.11.2010 Pneumovax® 23 · 12 Andere 15.10.2016 Prevenar 13® ·
+13-14 Andere 04.10.2021 · 06.12.2021 Shingrix® · 15 Andere 12.10.2024 Arexvy® / RSV · 16 Andere 07.10.24 Comirnaty JN1, **écrit après une entrée plus récente** ·
+17-21 Andere 19.1.21 · 9.2.21 · 28.10.21 Comirnaty « 1. », « 2. », Booster, 14.10.22 BA.4/5, 24.10.23 XBB.1.5.
+
+**R1 (BE, vraie carte)** : 01-10 enfance 04.04.1996 → 22.09.2009 (Infanrix hexa, Prevenar, Proquad, Boostrix Polio) · 11 base 14.05.2021 Boostrix · 12-19 Andere, enfance (Bexsero, Proquad, Menveo, Encepur) ·
+20 Andere 18.03.2018 Havrix · 21-22 Andere 12.06.2021 et 10.07.2021 Spikevax (**deux dates sur une ligne**).
+
+**R2 (ZH, vraie carte)** : 01-10 enfance 28.5.75 → 14.03.91 (Infanrix hexa, Prevenar13, Priorix-Tetra, Infanrix DTPa-IPV, Td-pur) · 11 base 22.08.2000 Boostrix ·
+12-20 Andere, enfance (Bexsero, deux dates sur une ligne, « 7.Mai76 » ; Priorix-Tetra ; Menveo ; Encepur N Kinder, deux dates sur une ligne) · 21 Andere 15.04.1994 FSME-Immun · 22 Andere 12.2.08 Twinrix 720/20 · 23 Andere 03.05.17 Encepur N.
+README du pack : sur R1 et R2, les entrées d'enfance sont **lues et affichées, mais pas comptées** pour les recommandations adultes (règle appliquée par T07).
+
 **Difficultés à tester** : formats de date mélangés et siècles croisés ; séparateurs manquants ; date ambiguë B1-12 ; entrées déclarées ou recopiées (B2-01, B3-01) ;
 sans tampon/signature (B3-15..17, B4-01..04, B4-14/15) ; COVID dans la section grippe (B2-06, B3-11) ; flou (B4-13) ; cursive ancienne ; tampons qui masquent du texte ;
-FR/DE mélangés ; notations de dose (« 1re dose », « 1/2 », « 1. », « Booster », « 2x ») ; O vs 0 dans les lots.
+FR/DE mélangés ; notations de dose (« 1re dose », « 1/2 », « 1. », « Booster », « 2x », « 1a dose ») ; O vs 0 dans les lots ;
+italien (B7) ; format carte avec colonnes cochées X et en-têtes manuscrits (B8, B10, R1, R2) ; deux dates sur une ligne ; tampons dateurs (« 12. MRZ. 2024 ») ; mois en lettres (« 7.Mai76 ») ;
+séparateur manquant (« 10.012023 ») ; entrées hors ordre chronologique (B11-16) ; photos floues (B10) ; entrées d'enfance sur les vraies cartes (R1, R2).
 
 **Marques → antigènes** : l'étiquette donne souvent l'antigène (« dTpa », « dT-IPV », « Hepatitis A+B », « Grippe Hochdosis », « PPV23 »). Mais Boostrix, Revaxis, Td-pur, Infanrix,
 Engerix, FSME-Immun, Encepur, Vaxigrip, Efluelda, Pneumovax, Priorix, Mencevax et l'entrée illisible « Dukor[?] » n'apparaissent dans aucun texte du pack :

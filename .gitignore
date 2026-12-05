@@ -48,3 +48,6 @@ pipeline/.venv/
 pipeline/build/
 __pycache__/
 .pytest_cache/
+
+# booklet bench raw readings (never committed)
+eval/out/

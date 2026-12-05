@@ -1,0 +1,178 @@
+{
+ "id": "B7",
+ "canton": "TI",
+ "language": "it",
+ "layout": "booklet",
+ "split": "tuning",
+ "note": "Reference transcription, read on the photo (docs/case/data/03_Vaccination_booklets). No names or addresses. dates = accepted ISO readings (several = ambiguous); product = keywords that must appear; lot null = no lot; lotUnclear = lot not scored; mustFlag = the reader must raise a warning; mustRead = exact text expected; columns = antigen columns marked X (card layout); child = childhood entry (README: read, not counted for adult recommendations).",
+ "pages": [
+  "B7_Bernasconi_p1-2.jpg",
+  "B7_Bernasconi_p3-4.jpg"
+ ],
+ "header": {
+  "birthDate": "1948-09-14",
+  "postcode": "6900"
+ },
+ "entries": [
+  {
+   "id": "B7-01",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1966"
+   ],
+   "product": [
+    "tetano"
+   ],
+   "lot": null,
+   "note": "dichiarato",
+   "trap": "patient-declared, no stamp"
+  },
+  {
+   "id": "B7-02",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1995-05-03"
+   ],
+   "product": [
+    "td"
+   ],
+   "lot": null
+  },
+  {
+   "id": "B7-03",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "2014-04-14"
+   ],
+   "product": [
+    "revaxis"
+   ],
+   "lot": "S2B031V",
+   "exp": "10.2015"
+  },
+  {
+   "id": "B7-04",
+   "page": 1,
+   "section": "influenza",
+   "dates": [
+    "2022-10-19"
+   ],
+   "product": [
+    "fluad",
+    "tetra"
+   ],
+   "lot": "W01944",
+   "exp": "06.2023"
+  },
+  {
+   "id": "B7-05",
+   "page": 1,
+   "section": "influenza",
+   "dates": [
+    "2023-10-24"
+   ],
+   "product": [
+    "fluad",
+    "tetra"
+   ],
+   "lot": "X02311",
+   "exp": "06.2024"
+  },
+  {
+   "id": "B7-06",
+   "page": 1,
+   "section": "influenza",
+   "dates": [
+    "2024-10-22"
+   ],
+   "product": [
+    "fluad"
+   ],
+   "lot": "Y20817",
+   "exp": "06.2025"
+  },
+  {
+   "id": "B7-07",
+   "page": 1,
+   "section": "influenza",
+   "dates": [
+    "2025-10-28"
+   ],
+   "product": [
+    "fluad"
+   ],
+   "lot": "Y61209",
+   "exp": "06.2026"
+  },
+  {
+   "id": "B7-08",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2023-02-10"
+   ],
+   "product": [
+    "shingrix"
+   ],
+   "lot": "AZOSE28AB",
+   "exp": "08.2025",
+   "note": "1a dose"
+  },
+  {
+   "id": "B7-09",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2023-04-14"
+   ],
+   "product": [
+    "shingrix"
+   ],
+   "lot": "AZOSE31AA",
+   "exp": "11.2025",
+   "note": "2a dose"
+  },
+  {
+   "id": "B7-10",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2025-11-08"
+   ],
+   "product": [
+    "comi"
+   ],
+   "lot": null,
+   "mustRead": "lp.8.1"
+  },
+  {
+   "id": "B7-11",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2021-05-16"
+   ],
+   "product": [
+    "comi"
+   ],
+   "lot": null,
+   "note": "1"
+  },
+  {
+   "id": "B7-12",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2021-06-13"
+   ],
+   "product": [
+    "comi"
+   ],
+   "lot": null,
+   "note": "2"
+  }
+ ]
+}

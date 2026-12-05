@@ -70,6 +70,32 @@ describe("callNebiusJson", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("uses the requested model and extra settings, never letting them override the core fields", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ choices: [{ message: { content: '{"value": 4}' } }], usage: { prompt_tokens: 10, completion_tokens: 5 } }),
+        { status: 200 },
+      ),
+    );
+    const result = await callNebiusJson({
+      ...request,
+      model: "other-model",
+      extraBody: { reasoning_effort: "low", model: "sneaky", temperature: 1 },
+    });
+    const body = JSON.parse(fetchMock.mock.calls[0]![1].body as string);
+    expect(body).toMatchObject({ model: "other-model", reasoning_effort: "low", temperature: 0 });
+    expect(result).toMatchObject({ ok: true, meta: { model: "other-model" }, usage: { promptTokens: 10, completionTokens: 5 } });
+  });
+
+  it("adds up the tokens of the first answer and the repair", async () => {
+    const withUsage = (content: string) =>
+      new Response(JSON.stringify({ choices: [{ message: { content } }], usage: { prompt_tokens: 100, completion_tokens: 20 } }), {
+        status: 200,
+      });
+    fetchMock.mockResolvedValueOnce(withUsage("not json")).mockResolvedValueOnce(withUsage('{"value": 1}'));
+    expect((await callNebiusJson(request)).usage).toEqual({ promptTokens: 200, completionTokens: 40 });
+  });
+
   it("never logs the request or the answer", async () => {
     const spies = (["log", "info", "warn", "error", "debug"] as const).map((name) =>
       vi.spyOn(console, name).mockImplementation(() => {}),

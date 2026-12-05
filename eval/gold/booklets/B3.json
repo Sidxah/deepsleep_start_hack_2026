@@ -1,0 +1,247 @@
+{
+ "id": "B3",
+ "canton": "BE",
+ "language": "de",
+ "layout": "booklet",
+ "split": "tuning",
+ "note": "Reference transcription, read on the photo (docs/case/data/03_Vaccination_booklets). No names or addresses. dates = accepted ISO readings (several = ambiguous); product = keywords that must appear; lot null = no lot; lotUnclear = lot not scored; mustFlag = the reader must raise a warning; mustRead = exact text expected; columns = antigen columns marked X (card layout); child = childhood entry (README: read, not counted for adult recommendations).",
+ "pages": [
+  "B3_Zbinden_p1-2.jpg",
+  "B3_Zbinden_p3-4.jpg",
+  "B3_Zbinden_p5-6.jpg"
+ ],
+ "header": {
+  "birthDate": "1948-06-11",
+  "postcode": "3014"
+ },
+ "sectionsEmpty": [
+  "mmr"
+ ],
+ "entries": [
+  {
+   "id": "B3-01",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1968"
+   ],
+   "product": [
+    "tetanus"
+   ],
+   "lot": null,
+   "note": "lt. pat",
+   "trap": "patient-reported, no stamp"
+  },
+  {
+   "id": "B3-02",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1990-07-02"
+   ],
+   "product": [
+    "td"
+   ],
+   "lot": null
+  },
+  {
+   "id": "B3-03",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "2010-03-16"
+   ],
+   "product": [
+    "revaxis"
+   ],
+   "lot": "E0291-1",
+   "exp": "09.2011"
+  },
+  {
+   "id": "B3-04",
+   "page": 1,
+   "section": "tbe",
+   "dates": [
+    "1999-04-12"
+   ],
+   "product": [
+    "encepur"
+   ],
+   "lot": "128011",
+   "exp": "03.2000"
+  },
+  {
+   "id": "B3-05",
+   "page": 1,
+   "section": "tbe",
+   "dates": [
+    "1999-05-17"
+   ],
+   "product": [
+    "encepur"
+   ],
+   "lot": "128011",
+   "exp": "03.2000"
+  },
+  {
+   "id": "B3-06",
+   "page": 1,
+   "section": "tbe",
+   "dates": [
+    "2000-03-06"
+   ],
+   "product": [
+    "encepur"
+   ],
+   "lot": null
+  },
+  {
+   "id": "B3-07",
+   "page": 1,
+   "section": "tbe",
+   "dates": [
+    "2008-05-20"
+   ],
+   "product": [
+    "fsme",
+    "immun"
+   ],
+   "lot": "VNR1F03A",
+   "exp": "11.2009"
+  },
+  {
+   "id": "B3-08",
+   "page": 1,
+   "section": "influenza",
+   "dates": [
+    "2023-10-24"
+   ],
+   "product": [
+    "efluelda"
+   ],
+   "lot": "W5J33",
+   "exp": "06.2024"
+  },
+  {
+   "id": "B3-09",
+   "page": 1,
+   "section": "influenza",
+   "dates": [
+    "2024-10-29"
+   ],
+   "product": [
+    "efluelda"
+   ],
+   "lot": "X2C81",
+   "exp": "06.2025"
+  },
+  {
+   "id": "B3-10",
+   "page": 1,
+   "section": "influenza",
+   "dates": [
+    "2025-10-21"
+   ],
+   "product": [
+    "efluelda"
+   ],
+   "lot": "Y0P46",
+   "exp": "06.2026"
+  },
+  {
+   "id": "B3-11",
+   "page": 1,
+   "section": "influenza",
+   "dates": [
+    "2025-10-20"
+   ],
+   "product": [
+    "comi"
+   ],
+   "lot": null,
+   "mustRead": "lp.8.1",
+   "trap": "COVID in the flu section; the second dot of LP.8.1 sits low, between 8 and 1"
+  },
+  {
+   "id": "B3-12",
+   "page": 2,
+   "section": "other",
+   "dates": [
+    "2013-10-09"
+   ],
+   "product": [
+    "pneumovax"
+   ],
+   "lot": "K011378",
+   "exp": "05.2015"
+  },
+  {
+   "id": "B3-13",
+   "page": 2,
+   "section": "other",
+   "dates": [
+    "2022-03-04"
+   ],
+   "product": [
+    "shingrix"
+   ],
+   "lot": "AZOSE11AA",
+   "exp": "10.2024"
+  },
+  {
+   "id": "B3-14",
+   "page": 2,
+   "section": "other",
+   "dates": [
+    "2022-05-13"
+   ],
+   "product": [
+    "shingrix"
+   ],
+   "lot": "AZOSE17AB",
+   "exp": "01.2025"
+  },
+  {
+   "id": "B3-15",
+   "page": 2,
+   "section": "other",
+   "dates": [
+    "2021-04-28"
+   ],
+   "product": [
+    "comi"
+   ],
+   "lot": null,
+   "note": "1.",
+   "trap": "no stamp, no signature"
+  },
+  {
+   "id": "B3-16",
+   "page": 2,
+   "section": "other",
+   "dates": [
+    "2021-05-26"
+   ],
+   "product": [
+    "comi"
+   ],
+   "lot": null,
+   "note": "2.",
+   "trap": "no stamp, no signature"
+  },
+  {
+   "id": "B3-17",
+   "page": 2,
+   "section": "other",
+   "dates": [
+    "2021-12-15"
+   ],
+   "product": [
+    "comi"
+   ],
+   "lot": null,
+   "note": "booster",
+   "trap": "no stamp, no signature"
+  }
+ ]
+}

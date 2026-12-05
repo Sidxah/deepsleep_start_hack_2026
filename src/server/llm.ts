@@ -18,13 +18,23 @@ export interface NebiusJsonRequest<T> {
   schema: z.ZodType<T>; // the gate: an answer that does not parse is never returned
   jsonSchema?: Record<string, unknown>; // sent as response_format json_schema when given
   maxTokens?: number;
+  model?: string | undefined; // default: NEBIUS_MODEL
+  extraBody?: Record<string, unknown> | undefined; // model-specific settings, e.g. { reasoning_effort: "low" }; never overrides the fields below
 }
 
-export type NebiusJsonResult<T> = { ok: true; data: T; meta: LlmCallMeta } | { ok: false; meta: LlmCallMeta };
+export interface TokenUsage {
+  promptTokens: number;
+  completionTokens: number;
+}
+
+// usage: tokens of every answered attempt (cost measurement); null when no attempt was answered.
+export type NebiusJsonResult<T> =
+  | { ok: true; data: T; meta: LlmCallMeta; usage: TokenUsage | null }
+  | { ok: false; meta: LlmCallMeta; usage: TokenUsage | null };
 
 type Message = { role: "system" | "user" | "assistant"; content: string | NebiusContent[] };
 type Attempt =
-  | { kind: "answer"; text: string }
+  | { kind: "answer"; text: string; usage: TokenUsage | null }
   | { kind: "retryable"; error: "timeout" | "http_error" }
   | { kind: "fatal"; error: "http_error" };
 
@@ -38,9 +48,15 @@ async function post(key: string, body: unknown): Promise<Attempt> {
     });
     if (response.status >= 500 || response.status === 429) return { kind: "retryable", error: "http_error" };
     if (!response.ok) return { kind: "fatal", error: "http_error" };
-    const payload = (await response.json()) as { choices?: { message?: { content?: unknown } }[] };
+    const payload = (await response.json()) as {
+      choices?: { message?: { content?: unknown } }[];
+      usage?: { prompt_tokens?: number; completion_tokens?: number };
+    };
     const text = payload.choices?.[0]?.message?.content;
-    return { kind: "answer", text: typeof text === "string" ? text : "" };
+    const usage = payload.usage
+      ? { promptTokens: payload.usage.prompt_tokens ?? 0, completionTokens: payload.usage.completion_tokens ?? 0 }
+      : null;
+    return { kind: "answer", text: typeof text === "string" ? text : "", usage };
   } catch (error) {
     const timedOut = error instanceof DOMException && (error.name === "TimeoutError" || error.name === "AbortError");
     return { kind: "retryable", error: timedOut ? "timeout" : "http_error" };
@@ -63,9 +79,10 @@ function parse<T>(text: string, schema: z.ZodType<T>): { ok: true; data: T } | {
 
 export async function callNebiusJson<T>(req: NebiusJsonRequest<T>): Promise<NebiusJsonResult<T>> {
   const key = process.env["NEBIUS_API_KEY"];
-  const model = process.env["NEBIUS_MODEL"];
+  const model = req.model || process.env["NEBIUS_MODEL"];
   const meta: LlmCallMeta = { provider: "nebius", model: model || null, latencyMs: null, retries: 0, fallbackUsed: false, error: null };
-  if (!key || !model) return { ok: false, meta: { ...meta, model: null, fallbackUsed: true, error: "http_error" } };
+  if (!key || !model)
+    return { ok: false, meta: { ...meta, model: null, fallbackUsed: true, error: "http_error" }, usage: null };
 
   const started = Date.now();
   const messages: Message[] = [
@@ -75,11 +92,27 @@ export async function callNebiusJson<T>(req: NebiusJsonRequest<T>): Promise<Nebi
   const responseFormat = req.jsonSchema
     ? { type: "json_schema", json_schema: { name: "answer", schema: req.jsonSchema, strict: true } }
     : { type: "json_object" };
-  const send = () =>
-    post(key, { model, messages, temperature: 0, max_tokens: req.maxTokens ?? 4096, response_format: responseFormat });
+  let usage: TokenUsage | null = null;
+  const send = async () => {
+    const result = await post(key, {
+      ...req.extraBody,
+      model,
+      messages,
+      temperature: 0,
+      max_tokens: req.maxTokens ?? 4096,
+      response_format: responseFormat,
+    });
+    if (result.kind === "answer" && result.usage)
+      usage = {
+        promptTokens: (usage?.promptTokens ?? 0) + result.usage.promptTokens,
+        completionTokens: (usage?.completionTokens ?? 0) + result.usage.completionTokens,
+      };
+    return result;
+  };
   const fail = (error: LlmCallMeta["error"]): NebiusJsonResult<T> => ({
     ok: false,
     meta: { ...meta, latencyMs: Date.now() - started, fallbackUsed: true, error },
+    usage,
   });
 
   let attempt = await send();
@@ -102,5 +135,5 @@ export async function callNebiusJson<T>(req: NebiusJsonRequest<T>): Promise<Nebi
     parsed = parse(repair.text, req.schema);
   }
   if (!parsed.ok) return fail("invalid_json");
-  return { ok: true, data: parsed.data, meta: { ...meta, latencyMs: Date.now() - started } };
+  return { ok: true, data: parsed.data, meta: { ...meta, latencyMs: Date.now() - started }, usage };
 }

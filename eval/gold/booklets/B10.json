@@ -1,0 +1,184 @@
+{
+ "id": "B10",
+ "canton": "SG",
+ "language": "de",
+ "layout": "card",
+ "split": "held-out",
+ "note": "Reference transcription, read on the photo (docs/case/data/03_Vaccination_booklets). No names or addresses. dates = accepted ISO readings (several = ambiguous); product = keywords that must appear; lot null = no lot; lotUnclear = lot not scored; mustFlag = the reader must raise a warning; mustRead = exact text expected; columns = antigen columns marked X (card layout); child = childhood entry (README: read, not counted for adult recommendations).",
+ "pages": [
+  "B10_Rueegg_p1.jpg",
+  "B10_Rueegg_p2.jpg"
+ ],
+ "header": {
+  "birthDate": "1959-08-08",
+  "postcode": "9006"
+ },
+ "entries": [
+  {
+   "id": "B10-01",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "1975"
+   ],
+   "product": [
+    "dite",
+    "polio"
+   ],
+   "lot": null,
+   "columns": [
+    "diphtherie",
+    "starrkrampf",
+    "kinderlähmung"
+   ],
+   "trap": "year only"
+  },
+  {
+   "id": "B10-02",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "1999-06-14"
+   ],
+   "product": [
+    "td"
+   ],
+   "lot": "22014",
+   "lotUnclear": true,
+   "columns": [
+    "diphtherie",
+    "starrkrampf"
+   ]
+  },
+  {
+   "id": "B10-03",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "2024-03-12"
+   ],
+   "product": [
+    "boostrix"
+   ],
+   "lot": null,
+   "columns": [
+    "diphtherie",
+    "starrkrampf",
+    "keuchhusten"
+   ],
+   "trap": "date stamp 12. MRZ. 2024"
+  },
+  {
+   "id": "B10-04",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2010-04-08"
+   ],
+   "product": [
+    "fsme",
+    "immun"
+   ],
+   "lot": null,
+   "lotUnclear": true,
+   "columns": [
+    "zecken"
+   ],
+   "trap": "two dates in one row"
+  },
+  {
+   "id": "B10-05",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2010-05-10"
+   ],
+   "product": [
+    "fsme",
+    "immun"
+   ],
+   "lot": null,
+   "lotUnclear": true,
+   "columns": [
+    "zecken"
+   ],
+   "trap": "two dates in one row"
+  },
+  {
+   "id": "B10-06",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2011-03-15"
+   ],
+   "product": [
+    "fsme",
+    "immun"
+   ],
+   "lot": null,
+   "lotUnclear": true,
+   "columns": [
+    "zecken"
+   ]
+  },
+  {
+   "id": "B10-07",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2021-04-22"
+   ],
+   "product": [
+    "encepur"
+   ],
+   "lot": null,
+   "columns": [
+    "zecken"
+   ],
+   "trap": "date stamp 22. APR. 2021"
+  },
+  {
+   "id": "B10-08",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2014-02-03"
+   ],
+   "product": [
+    "twinrix"
+   ],
+   "lot": null,
+   "lotUnclear": true,
+   "columns": [
+    "hepatitis a"
+   ],
+   "trap": "label text too small to read"
+  },
+  {
+   "id": "B10-09",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2025-10-27"
+   ],
+   "product": [
+    "influvac"
+   ],
+   "lot": null,
+   "trap": "X one column left of the handwritten Grippe header; columns not scored"
+  },
+  {
+   "id": "B10-10",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2025-10-27"
+   ],
+   "product": [
+    "comi"
+   ],
+   "lot": null,
+   "trap": "X one column left of the handwritten Covid header; variant LP.8.1 or LP.81, too blurry; columns not scored"
+  }
+ ]
+}

@@ -1,0 +1,193 @@
+{
+ "id": "B5",
+ "canton": "VD",
+ "language": "fr",
+ "layout": "booklet",
+ "split": "held-out",
+ "note": "Reference transcription, read on the photo (docs/case/data/03_Vaccination_booklets). No names or addresses. dates = accepted ISO readings (several = ambiguous); product = keywords that must appear; lot null = no lot; lotUnclear = lot not scored; mustFlag = the reader must raise a warning; mustRead = exact text expected; columns = antigen columns marked X (card layout); child = childhood entry (README: read, not counted for adult recommendations).",
+ "pages": [
+  "B5_Morand_p1-2.jpg",
+  "B5_Morand_p3-4.jpg"
+ ],
+ "header": {
+  "birthDate": "2007-09-30",
+  "postcode": "1007"
+ },
+ "entries": [
+  {
+   "id": "B5-01",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "2007-11-30"
+   ],
+   "product": [
+    "infanrix",
+    "hexa"
+   ],
+   "lot": "A21CA376A",
+   "exp": "05.2009"
+  },
+  {
+   "id": "B5-02",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "2008-01-31"
+   ],
+   "product": [
+    "infanrix",
+    "hexa"
+   ],
+   "lot": "A21CA376A",
+   "exp": "05.2009"
+  },
+  {
+   "id": "B5-03",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "2008-03-28"
+   ],
+   "product": [
+    "infanrix",
+    "hexa"
+   ],
+   "lot": "A21CA412B",
+   "exp": "08.2009"
+  },
+  {
+   "id": "B5-04",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "2008-10-15"
+   ],
+   "product": [
+    "infanrix",
+    "hexa"
+   ],
+   "lot": "A21CA458A",
+   "exp": "12.2009"
+  },
+  {
+   "id": "B5-05",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "2011-10-12"
+   ],
+   "product": [
+    "infanrix",
+    "ipv"
+   ],
+   "lot": "AC14B102AA",
+   "exp": "03.2013"
+  },
+  {
+   "id": "B5-06",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "2019-06-04"
+   ],
+   "product": [
+    "boostrix"
+   ],
+   "lot": "AC37B781AD",
+   "exp": "02.2021"
+  },
+  {
+   "id": "B5-07",
+   "page": 1,
+   "section": "mmr",
+   "dates": [
+    "2008-10-02"
+   ],
+   "product": [
+    "priorix"
+   ],
+   "lot": "A69CB540A",
+   "exp": "06.2010"
+  },
+  {
+   "id": "B5-08",
+   "page": 1,
+   "section": "mmr",
+   "dates": [
+    "2009-01-08"
+   ],
+   "product": [
+    "priorix"
+   ],
+   "lot": "A69CB566C",
+   "exp": "09.2010"
+  },
+  {
+   "id": "B5-09",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2019-06-04"
+   ],
+   "product": [
+    "menveo"
+   ],
+   "lot": "M18036",
+   "exp": "01.2021"
+  },
+  {
+   "id": "B5-10",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2019-06-04"
+   ],
+   "product": [
+    "gardasil"
+   ],
+   "lot": "S014597",
+   "exp": "07.2021"
+  },
+  {
+   "id": "B5-11",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2019-12-10"
+   ],
+   "product": [
+    "gardasil"
+   ],
+   "lot": "S016022",
+   "exp": "11.2021"
+  },
+  {
+   "id": "B5-12",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2019-12-10"
+   ],
+   "product": [
+    "engerix"
+   ],
+   "lot": "AHBVC421AF",
+   "exp": "09.2021"
+  },
+  {
+   "id": "B5-13",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2026-09-12"
+   ],
+   "product": [
+    "bexsero"
+   ],
+   "lot": "AB4K29",
+   "exp": "07.2028",
+   "note": "1/2"
+  }
+ ]
+}

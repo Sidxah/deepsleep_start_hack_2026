@@ -35,7 +35,9 @@ describe("facade: knowledge", () => {
   it("is loaded by the test setup and keeps the MOCK badge while six vaccines are mocked", () => {
     expect(isKnowledgeLoaded()).toBe(true);
     const knowledge = getKnowledgeBase();
-    expect(knowledge.knowledgeVersion).toBe(`${officialKb.knowledgeVersion}+${narrowKb.knowledgeVersion}+partial-mock`);
+    // Since T13 knowledge.json carries the influenza + dT rows itself: the narrow fixture is not merged in.
+    expect(officialKb.rules.length).toBeGreaterThan(0);
+    expect(knowledge.knowledgeVersion).toBe(`${officialKb.knowledgeVersion}+partial-mock`);
     expect(knowledge.knowledgeVersion).toMatch(/-mock$/);
     expect(Object.keys(knowledge.cantonPermissions)).toHaveLength(208);
     expect(knowledge.conflicts).toHaveLength(108);

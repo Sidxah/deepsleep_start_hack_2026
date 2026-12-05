@@ -15,6 +15,7 @@ from . import excel
 from .metadata import sha256_of
 from .models import dump
 from .paths import SEED_RELEASE, SOURCES_METADATA
+from .proposals import rules_for_build
 
 
 def sources_fingerprint(sources: list[dict]) -> str:
@@ -51,7 +52,7 @@ def assemble() -> dict:
         "dataFreezeDate": C.DATA_FREEZE_DATE,
         "defaultReferenceDate": C.DEFAULT_REFERENCE_DATE,
         "sources": sources,
-        "rules": [],  # proposed and reviewed in block B2
+        "rules": rules_for_build(),  # pipeline/proposals/*.jsonl + pipeline/review/decisions.csv (T13)
         "cantonPermissions": permissions,
         "cantons": cantons,
         "nationalRules": [dump(rule) for rule in data["nationalRules"]],

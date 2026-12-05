@@ -230,6 +230,42 @@ describe("V3 form, then the answer (questions of case 1)", () => {
     expect(router.state.location.searchStr).toBe("");
   });
 
+  it("asks about pregnancy while the sex is not entered or is 'female', and stops asking for a man", async () => {
+    const router = await openHome("fr", "NE");
+    fireEvent.change(screen.getByLabelText(translate("fr", "v3.age")), { target: { value: "67" } });
+    fireEvent.click(screen.getByRole("button", { name: translate("fr", "v3.short.influenza") }));
+    await waitFor(() => one('[data-question="fu.pregnant"]'));
+    fireEvent.click(screen.getByRole("button", { name: translate("fr", "v3.sexFemale") }));
+    expect(all('[data-question="fu.pregnant"]')).toHaveLength(1);
+
+    fireEvent.click(screen.getByRole("button", { name: translate("fr", "v3.sexMale") }));
+    await waitFor(() => expect(all('[data-question="fu.pregnant"]')).toEqual([]));
+    expect(text(one("[data-profile]"))).toContain(translate("fr", "v3.sexMale"));
+
+    await fillForm("fr", 67, []);
+    const { input, result, identity } = memory();
+    expect(identity.sex).toBe("male");
+    // Same data entry as answering "no" to the two questions; the sex itself is not in the engine input.
+    expect(input?.situations).toMatchObject({ pregnant: "no", postpartum_lt_4_weeks: "no" });
+    expect(input).not.toHaveProperty("sex");
+    expect(result?.followUps.map((question) => question.field)).not.toContain("pregnant");
+    expect(JSON.stringify(result)).not.toContain('"sex"');
+    expect(Object.keys(localStorage).sort()).toEqual(["vn.lang", "vn.pharmacyCanton"]);
+    expect(sessionStorage.length).toBe(0);
+    expect(router.state.location.searchStr).toBe("");
+  });
+
+  it("keeps an answer the pharmacist gave to the pregnancy question when 'male' is pressed afterwards", async () => {
+    await openHome("de", "NE");
+    fireEvent.change(screen.getByLabelText(translate("de", "v3.age")), { target: { value: "30" } });
+    fireEvent.click(screen.getByRole("button", { name: translate("de", "v3.short.influenza") }));
+    const row = await waitFor(() => one('[data-question="fu.pregnant"]'));
+    fireEvent.click(within(row).getByRole("button", { name: translate("de", "answer.yes") }));
+    fireEvent.click(screen.getByRole("button", { name: translate("de", "v3.sexMale") }));
+    await fillForm("de", 30, []);
+    expect(memory().input?.situations).toMatchObject({ pregnant: "yes", postpartum_lt_4_weeks: "no" });
+  });
+
   it("uses a typed birth date only when no age is typed, and never computes the age itself", async () => {
     await openHome("fr", "NE");
     fireEvent.change(screen.getByLabelText(translate("fr", "v3.birthDate")), { target: { value: "02.08.1959" } });

@@ -423,6 +423,15 @@
 - **Watch out**: a failed photo costs a full rescan. Pregnancy is still asked at 67 (last of its batch): a sourced age limit is still to find. The pharmacist cannot add a line the model missed.
 - **Code**: `src/lib/booklet-client.ts`, `src/engine/booklet-interpret.ts`, `src/engine/booklet.ts`, `src/engine/followups.ts`, `src/components/booklet/review.ts`, `src/components/flow/NewPatientPage.tsx`, `BookletForm.tsx`, `src/i18n/ui.ts`
 
+### D32 — Sex entered in the form: a man is no longer asked about pregnancy (Sat 22:30, tech lead)
+- **Numbering**: written while pull request #76 carried a D31; that entry is D34 on main.
+- **Question**: the engine asks "is the person pregnant?" whenever the answer changes a card, also for a man of 78: `PatientInput` has no sex and the sources give no age limit for pregnancy. How do we stop the question without inventing a rule?
+- **Alternatives**: a `sex` field in the contract and in the engine (a contract change across the lanes, the night before submission); an age limit for the question (no source gives one: an invented number); the sex as an optional entry of the form that answers the two pregnancy facts for a man (chosen).
+- **Decision**: two optional buttons "female / male" in the patient block of the form and of the booklet review, kept in memory with the identity, never in the engine input, a URL or storage. "Male" writes `pregnant: "no"` and `postpartum_lt_4_weeks: "no"` where the pharmacist gave no answer (an answer already given is kept); the engine then has no reason to ask. "Female" or nothing entered changes nothing.
+- **Measured**: `bun run test` 374/374 (372 on main + 2 screen tests through the real facade), `bunx tsc --noEmit` clean, `bun run build` OK. Browser, dev server, form in French, 67 years, NE, flu: 3 questions without the sex, 2 with "male" (the pregnancy question is gone); answer shown; switch to German: patient box reads "Geschlecht: Mann", "2 von 2 beantwortet"; 0 console error.
+- **Watch out**: a woman of 88 is still asked (no sourced age limit). The booklet review has the same two buttons but was not checked in the browser (it needs a photo and a model key); its input goes through the same line of code. The buttons are optional: a pharmacist who skips them gets the questions as before.
+- **Code**: `src/components/flow/sex.ts`, `SexChoice.tsx`, `NewPatientPage.tsx`, `PatientForm.tsx`, `BookletForm.tsx`, `ProfileBox.tsx`, `src/components/app/AppState.tsx`, `src/i18n/ui.ts`, `src/test/flow.test.tsx` · **Partner quote**: —
+
 ### D33 — Cited passages shown in the language of the screen (Sat 22:55, tech lead)
 - **Numbering**: main holds D31; the open pull requests 76 and 78 carry a D31 and a D32. Written as D33; renumber at merge time if needed.
 - **Question**: the pharmacist reads the answer in French and the proof in German (official PDFs) or in English (cantonal table). How does the proof follow the language of the screen without touching a rule or a verdict?

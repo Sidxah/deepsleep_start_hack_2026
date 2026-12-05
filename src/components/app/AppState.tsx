@@ -13,13 +13,15 @@ import {
 import { defaultSelectedVaccines } from "@/components/verdict/presentation";
 
 /** Optional identity typed by the pharmacist or read from the booklet. Memory only: never stored,
- * never in a URL, never given to the engine or the server. */
+ * never in a URL, never given to the engine or the server. The sex only answers the two pregnancy
+ * facts for a man (`src/components/flow/sex.ts`). */
 export interface PatientIdentity {
   lastName: string;
   firstName: string;
   birthDate: string; // as typed (dd.mm.yyyy)
+  sex: "" | "female" | "male"; // "" = not entered
 }
-export const EMPTY_IDENTITY: PatientIdentity = { lastName: "", firstName: "", birthDate: "" };
+export const EMPTY_IDENTITY: PatientIdentity = { lastName: "", firstName: "", birthDate: "", sex: "" };
 
 /** Answers given to follow-up questions, by question id (memory only). */
 export type RecordedAnswers = Record<string, string | number | null>;

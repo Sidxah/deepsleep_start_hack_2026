@@ -263,6 +263,20 @@ export const sentences = {
         ? "Vaccination contre le zona recommandée (vaccination complémentaire)."
         : `Vaccination contre le zona recommandée dès ${yearsFr(p.minAge)} (vaccination complémentaire, personnes immunocompétentes).`,
   }),
+  "reason.covid_recommended_from_age": s<{ minAge: number | null; maxAge: number | null }>({
+    de: (p) =>
+      p.minAge === null
+        ? "Impfung gegen Covid-19 im Herbst / Winter empfohlen (ergänzende Impfung)."
+        : `Impfung gegen Covid-19 im Herbst / Winter ab ${yearsDeDative(p.minAge)} empfohlen (ergänzende Impfung).`,
+    fr: (p) =>
+      p.minAge === null
+        ? "Vaccination contre le COVID-19 recommandée en automne / hiver (vaccination complémentaire)."
+        : `Vaccination contre le COVID-19 recommandée en automne / hiver dès ${yearsFr(p.minAge)} (vaccination complémentaire).`,
+  }),
+  "reason.covid_recommended_risk_group": s<{ situations: string }>({
+    de: (p) => `Impfung gegen Covid-19 empfohlen wegen erhöhtem Komplikationsrisiko: ${situationList(p.situations, "de")}.`,
+    fr: (p) => `Vaccination contre le COVID-19 recommandée en raison d'un risque accru de complications : ${situationList(p.situations, "fr")}.`,
+  }),
   "reason.zoster_recommended_risk_group": s<{ situations: string }>({
     de: (p) => `Impfung gegen Herpes Zoster empfohlen wegen erhöhtem Risiko: ${situationList(p.situations, "de")}.`,
     fr: (p) => `Vaccination contre le zona recommandée en raison d'un risque accru : ${situationList(p.situations, "fr")}.`,

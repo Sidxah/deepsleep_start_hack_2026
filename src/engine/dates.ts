@@ -150,13 +150,29 @@ export function lastYearlyMark(monthDay: string, on: IsoDate): IsoDate | null {
 /** Earliest year a booklet date can be read in (two-digit years are placed inside [FIRST, today]). */
 export const BOOKLET_FIRST_YEAR = 1950;
 
+/** What fixes the century of a two-digit year: the label's expiry year first, then the birth year (#7 amendment b). */
+export interface CenturyHints {
+  expYear?: number | null;
+  birthYear?: number | null;
+}
+
 /**
- * A two-digit year ("16") placed in the window [BOOKLET_FIRST_YEAR, today]. Inside such a window each
- * two-digit year has at most one century, so this never has to choose; null when none or both fit.
+ * The year of "yy" in [first, today], first = birth year or BOOKLET_FIRST_YEAR. When the label shows an
+ * expiry year, the dose was given on or before it: the latest candidate not after it. `conflict` when
+ * the expiry and the birth year point to different centuries (no year is chosen then).
  */
-export function centuryOfTwoDigitYear(yy: number, todayYear: number): number | null {
-  const years = [1900 + yy, 2000 + yy].filter((year) => year >= BOOKLET_FIRST_YEAR && year <= todayYear);
-  return years.length === 1 ? (years[0] ?? null) : null;
+export function centuryOf(yy: number, todayYear: number, hints: CenturyHints = {}): { year: number | null; conflict: boolean } {
+  const all = [1900 + yy, 2000 + yy].filter((year) => year <= todayYear);
+  const first = hints.birthYear ?? BOOKLET_FIRST_YEAR;
+  const fromBirth = all.filter((year) => year >= first);
+  const byBirth = fromBirth.length === 1 ? (fromBirth[0] ?? null) : null;
+  const expYear = hints.expYear ?? null;
+  if (expYear === null) return { year: byBirth, conflict: false };
+  const beforeExp = all.filter((year) => year <= expYear);
+  const byExp = beforeExp.length > 0 ? Math.max(...beforeExp) : null;
+  if (byExp === null) return { year: byBirth, conflict: false };
+  if (hints.birthYear != null && byExp < hints.birthYear) return { year: null, conflict: true };
+  return { year: byExp, conflict: byBirth !== null && byBirth !== byExp };
 }
 
 export const MONTHS_PER_YEAR = 12;

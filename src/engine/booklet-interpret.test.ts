@@ -135,6 +135,34 @@ describe("parseBookletDate", () => {
   });
 });
 
+describe("century of a two-digit year (#7 amendment b)", () => {
+  const label = (expRaw: string) => ({ brandRaw: null, descriptorRaw: null, lotRaw: null, expRaw });
+
+  it("the birth year places the year: a dose cannot predate birth", () => {
+    expect(parseBookletDate("16.6.92", 2026, { birthYear: 1959 }).iso).toBe("1992-06-16");
+    expect(parseBookletDate("16.6.30", 2026, { birthYear: 1925 }).iso).toBe("1930-06-16");
+    expect(parseBookletDate("16.6.30", 2026).iso).toBeNull(); // no birth year: 1930 is before the window, 2030 after today
+  });
+
+  it("the label's expiry year decides when the birth year leaves two centuries open", () => {
+    expect(parseBookletDate("16.6.20", 2026, { birthYear: 1915, expYear: 1922 }).iso).toBe("1920-06-16");
+    expect(parseBookletDate("16.6.20", 2026, { birthYear: 1915 }).iso).toBeNull();
+  });
+
+  it("expiry and birth year pointing to different centuries: no date, century_conflict", () => {
+    const entry = interpretLine(line({ dateRaw: "16.6.92", label: label("EXP 06/1994") }), 2026, [], 1995);
+    expect(entry.dateIso).toBeNull();
+    expect(entry.warnings).toContainEqual({ field: "date", reason: "century_conflict" });
+    expect(entry.needsPharmacistConfirmation).toBe(true);
+  });
+
+  it("interpretReading passes the booklet's birth year to every line", () => {
+    const reading = { ...unavailableReading([], null), status: "ok" as const, lines: [line({ dateRaw: "3.5.22" })] };
+    reading.header = { ...reading.header, birthDateRaw: "01.02.1915" };
+    expect(interpretReading(reading, TODAY).entries[0]?.dateIso).toBeNull(); // 1922 and 2022 both after 1915
+  });
+});
+
 describe("interpretLine", () => {
   it("a clear influenza line needs no confirmation", () => {
     const entry = interpretLine(line(), 2026);
@@ -160,10 +188,11 @@ describe("interpretLine", () => {
     expect(entry.needsPharmacistConfirmation).toBe(true);
   });
 
-  it("a copied entry is not a documented dose", () => {
+  it("a copied entry counts as a dose, with a warning (#7 amendment c)", () => {
     const entry = interpretLine(line({ productRaw: "rappel Tétanos (recopié)", sectionType: "dtp_polio", doseNoteRaw: "(recopié)" }), 2026);
     expect(entry.vaccine).toBe("dtp_booster");
-    expect(entry.documented).toBe(false);
+    expect(entry.documented).toBe(true);
+    expect(entry.needsPharmacistConfirmation).toBe(true);
     expect(entry.warnings).toContainEqual({ field: "section", reason: "copied_or_no_stamp" });
   });
 

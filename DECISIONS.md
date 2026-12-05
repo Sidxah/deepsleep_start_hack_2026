@@ -238,11 +238,28 @@
 - **Watch out**: the "Show calculation" panel (`src/components/verdict/VerdictCard.tsx`, front lane) does not display `result` yet. `result` is optional in the contract so the mocks still type-check; the engine always sets it.
 - **Code**: `src/lib/contracts.ts` (`Tri`, `triOf`, `CalculationStep.result`), `src/engine/conditions.ts` (`triAnd`, `triOr`), `src/engine/rules/*.ts`, `src/i18n/answers.ts` (`calc.tri`)
 
+### D20 — Eval runner: gold cases scored through the real engine, safety errors fail the run (Sat 11:30, tech lead, T26)
+- **Numbering**: next free number on this branch; renumber at merge time if another entry took D20.
+- **Question**: how do we measure accuracy and safety on the 12 acceptance tests, and stop a change that makes the tool unsafe?
+- **Alternatives**: vitest assertions per case (a wrong rule fails the whole suite, no accuracy number); score the hybrid backend the app shows (would score the mock cards); run every gold case through `createRealBackend` on the merged knowledge base, score each expected field, and fail only on safety errors (chosen).
+- **Decision**:
+  - `bun run eval` reads `eval/cases/*.json` (T25), evaluates each case once with the real engine for all eight vaccines (a vaccine without rows answers "information missing", never a mock card), and the refusal cases through the question parser.
+  - Safety error = the gold says doctor, medical order, unknown or "information missing" and the engine lets the pharmacy act alone or gives a firm status; or a question that must be refused is answered; or a restrictive card is missing. Exit 1 on any safety error. A wrong non-safety field lowers accuracy only.
+  - DE/FR parity: every `TemplateRef` of every result is rendered in DE and FR, and the two must carry the same digits (dates, ages, intervals).
+  - Output: `eval/out/report.md|json` (gitignored, laptop latency) and `eval/out/test-score.json` (committed), read by the next `kb:build` as `testScore`.
+- **Measured** (`bun run eval`, N = 16 cases, 38 expected fields, today 05.12.2026, knowledge 2026-12-05.1 with 37 rules):
+  - Cases passed 10/16; fields correct 29/38; **safety errors 0**; DE/FR identical 16/16 cases (645 sentences).
+  - Per vaccine: influenza 4/4, zoster 10/10, dT 9/9, pneumococcal 2/2; TBE 0/3, RSV 0/3, COVID-19 0/1, meningococcal 1/2 (no rule rows yet: T16-T19). All 9 wrong fields are "information missing" or "unknown" where the gold has a firm answer: the safe direction.
+  - Engine latency over 100 runs: p50 1.19 ms, p95 10.08 ms (laptop, cold first run included).
+- **Watch out**: the gold encodes CASE.md's expectations, including the TO VERIFY items in their stricter reading; the mentors may change them. Parity checks digits, not wording.
+- **Code**: `eval/runner.ts`, `eval/run.ts`, `eval/run.test.ts`, `pipeline/navkb/candidate.py` (`load_test_score`)
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |
 |---|---|---|---|
-|  | Accuracy on the N case questions |  | `bun run eval`, N = |
+| Sat 11:30 | Accuracy on the gold cases | 10/16 cases, 29/38 fields, 0 safety errors, DE/FR 16/16 | `bun run eval`, N = 16 (D20) |
+| Sat 11:30 | Engine latency, 100 runs over the gold cases | p50 1.19 ms, p95 10.08 ms | `bun run eval` (D20) |
 | Sat 04:35 | Engine time, first cold evaluation (booklet B2, 8 cards) | 16.84 ms | `bun run eval/demo-b2.ts`, 1 run, laptop (D18) |
 | Sat 04:35 | Client chunks after the engine | main 651.89 kB (204.71 gzip); knowledge 343.27 kB (23.11 gzip), lazy | `bun run build` (D18) |
 |  | p50 LLM latency |  |  |

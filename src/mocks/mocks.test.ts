@@ -3,19 +3,14 @@ import { afterEach, describe, expect, it } from "vitest";
 import { hasTemplate, render, setStrictTemplates } from "@/i18n/answers";
 import { citationSchema, knowledgeBaseSchema } from "@/knowledge/schema";
 import type { ConsultationResult, PatientInput, TemplateRef, VaccineId } from "@/lib/contracts";
-import {
-  applyAnswer,
-  describeRule,
-  evaluateBooklet,
-  evaluateConsultation,
-  getDemoBooklets,
-  getFollowUpQuestions,
-  getKnowledgeBase,
-  getPatientExplainers,
-  newPatientInput,
-  parseQuestion,
-  readBooklet,
-} from "@/lib/engine";
+import { applyAnswer, describeRule, getPatientExplainers, newPatientInput } from "@/lib/engine";
+import { mockBackend } from "@/mocks";
+
+// These tests check the MOCK backend (fixed demo scenarios, src/mocks/). Since B3 the facade answers
+// influenza and the dT booster with the real engine: that mix is tested in src/lib/engine.test.ts.
+const { evaluateConsultation, evaluateBooklet, getDemoBooklets, parseQuestion, readBooklet } = mockBackend;
+const getKnowledgeBase = () => mockBackend.knowledgeBase;
+const getFollowUpQuestions = (input: PatientInput) => evaluateConsultation(input).followUps;
 
 const EXAMPLE_1_DE =
   "Patientin, 55 Jahre, möchte heute Grippe- und Gürtelrose-Impfung. Zusammen möglich? Bezahlt? Darf ich im Kanton ZH?";
@@ -191,7 +186,7 @@ describe("answer templates", () => {
   });
 });
 
-describe("facade in mock mode: 67 years, canton NE (annex B.3)", () => {
+describe("mock backend: 67 years, canton NE (annex B.3)", () => {
   it("returns the eight cards in the expected order with the expected statuses", () => {
     const result = senior("NE");
     expect(result.verdicts.map((verdict) => verdict.vaccine)).toEqual(ANNEX_B3_ORDER);
@@ -256,7 +251,7 @@ describe("facade in mock mode: 67 years, canton NE (annex B.3)", () => {
   });
 });
 
-describe("facade in mock mode: 55 years, canton ZH (annex B.4)", () => {
+describe("mock backend: 55 years, canton ZH (annex B.4)", () => {
   it("parses the first sample question in German and in French", async () => {
     for (const [text, lang] of [
       [EXAMPLE_1_DE, "de"],
@@ -362,7 +357,7 @@ describe("facade in mock mode: 55 years, canton ZH (annex B.4)", () => {
   });
 });
 
-describe("facade in mock mode: demo booklets (annex B.5)", () => {
+describe("mock backend: demo booklets (annex B.5)", () => {
   it("offers two demo booklets without personal data", () => {
     const [german, french] = getDemoBooklets();
     expect(german?.reading.bookletId).toBe("B1");

@@ -2,10 +2,16 @@
  * engine.ts: the ONLY entry point the UI imports to get knowledge, verdicts and sentences.
  *
  * - The UI never imports src/engine/, src/mocks/ or src/server/ directly.
- * - Today the backend is the mock (src/mocks/): `getKnowledgeBase().knowledgeVersion` ends with
- *   "-mock" and the UI shows a MOCK badge. In B5 the real engine (src/engine/, pure TS in the browser)
- *   and the server functions replace `backend` below. The exported signatures do not change.
- * - There is never a silent fallback from a real verdict to a mock: one backend is active at a time.
+ * - Three backends behind the same signatures:
+ *     mockBackend   (src/mocks/)   fixed demo scenarios, used until the knowledge base is loaded;
+ *     realBackend   (src/engine/)  the pure TS engine on the knowledge base, all eight vaccines;
+ *     hybridBackend (active, B3)   the real engine for `REAL_VACCINES`, the mock cards for the others.
+ *   The hybrid's `knowledgeVersion` ends with "-mock", so the UI keeps the MOCK badge until every
+ *   vaccine is answered by the engine. B5: set `ACTIVE` to "real".
+ * - There is never a silent fallback from a real verdict to a mock: a card of `REAL_VACCINES` always
+ *   comes from the engine, and `evaluateConsultation` throws while the knowledge base is loading.
+ * - The knowledge base (500 kB of JSON) is loaded with a dynamic import on first use of the facade,
+ *   so it stays out of the home page bundle. `loadKnowledge()` resolves when it is ready.
  * - Every sentence is a `TemplateRef` rendered by `render(ref, lang)`. No model writes an answer.
  */
 import {
@@ -26,12 +32,25 @@ import {
   type TriState,
   type VaccineId,
 } from "@/lib/contracts";
+import {
+  buildFollowUps,
+  CARD_ORDER,
+  coverageEvaluationDate,
+  evaluate,
+  evaluateCards,
+  evaluateCoadministrationAnswer,
+  generalWarnings,
+  inputFromBooklet,
+  linkFollowUps,
+  orderCards,
+  type CardEvaluator,
+} from "@/engine";
 import { ref } from "@/i18n/answers";
 import { mockBackend } from "@/mocks";
 
 export { render } from "@/i18n/answers";
 
-/** What a backend must provide. The mock implements it today, the real engine in B5. */
+/** What a backend must provide. */
 export interface EngineBackend {
   knowledgeBase: KnowledgeBase;
   parseQuestion(text: string, lang: Lang): Promise<ParsedQuestion>;
@@ -41,14 +60,171 @@ export interface EngineBackend {
   evaluateBooklet(review: BookletReview, input: PatientInput): ConsultationResult;
 }
 
-/** The active backend. B5: replace `mockBackend` with the real one, nothing else changes. */
-const backend: EngineBackend = mockBackend;
+// ───────────────────────────── Backends ─────────────────────────────
+
+/** Vaccines answered by the real engine today (B3, narrow). The others keep the mock cards. */
+export const REAL_VACCINES: readonly VaccineId[] = ["influenza", "dtp_booster"];
+
+/** Which backend answers once the knowledge base is loaded. B5: "real". */
+const ACTIVE: "hybrid" | "real" = "hybrid";
+
+const isReal = (vaccine: VaccineId) => REAL_VACCINES.includes(vaccine);
+
+function now(): number {
+  return typeof performance === "undefined" ? 0 : performance.now();
+}
+
+function timed(compute: () => ConsultationResult): ConsultationResult {
+  const start = now();
+  const result = compute();
+  return { ...result, computedInMs: Math.round((now() - start) * 10) / 10 };
+}
+
+/**
+ * The knowledge base the engine reads: the official one (cantonal table, conflicts, sources), plus
+ * the narrow rule rows of the B3 fixture as long as pipeline 1 has not delivered rule rows.
+ * As soon as `knowledge.json` contains rules, the fixture rules are ignored.
+ */
+export function mergeKnowledge(official: KnowledgeBase, narrow: KnowledgeBase): KnowledgeBase {
+  const useNarrowRules = official.rules.length === 0;
+  const knownTerms = new Set(official.glossary.map((entry) => entry.id));
+  return {
+    ...official,
+    knowledgeVersion: useNarrowRules
+      ? `${official.knowledgeVersion}+${narrow.knowledgeVersion}`
+      : official.knowledgeVersion,
+    rules: useNarrowRules ? narrow.rules : official.rules,
+    glossary: [...official.glossary, ...narrow.glossary.filter((entry) => !knownTerms.has(entry.id))],
+  };
+}
+
+/**
+ * The real engine for all eight vaccines. The question parser and the booklet reader are not
+ * verdicts: they stay on the local implementations of src/mocks/ until B4 and B6 replace them.
+ */
+export function createRealBackend(knowledge: KnowledgeBase): EngineBackend {
+  return {
+    knowledgeBase: knowledge,
+    parseQuestion: mockBackend.parseQuestion,
+    evaluateConsultation: (input) => evaluate(input, knowledge, input.referenceDate),
+    getDemoBooklets: mockBackend.getDemoBooklets,
+    readBooklet: mockBackend.readBooklet,
+    evaluateBooklet: (review, input) => {
+      const filled = inputFromBooklet(review, input);
+      return evaluate(filled, knowledge, filled.referenceDate);
+    },
+  };
+}
+
+/**
+ * B3: the engine answers `REAL_VACCINES`; the other cards are the mock cards, in the same order.
+ * Follow-up questions are found by replaying this same mix, so a question never cites a card
+ * that it does not change.
+ */
+export function createHybridBackend(knowledge: KnowledgeBase): EngineBackend {
+  const knowledgeBase: KnowledgeBase = {
+    ...knowledge,
+    knowledgeVersion: `${knowledge.knowledgeVersion}+partial-mock`,
+    patientExplainers:
+      knowledge.patientExplainers.length > 0
+        ? knowledge.patientExplainers
+        : mockBackend.knowledgeBase.patientExplainers,
+  };
+
+  const evaluateHybrid = (input: PatientInput): ConsultationResult => {
+    const today = input.referenceDate;
+    const cardsFor: CardEvaluator = (replayed, vaccines) => {
+      const fromEngine = evaluateCards(replayed, knowledge, today, vaccines.filter(isReal));
+      const fromMock = vaccines.every(isReal) ? [] : mockBackend.evaluateConsultation(replayed).verdicts;
+      return vaccines.flatMap((vaccine) =>
+        (isReal(vaccine) ? fromEngine : fromMock).filter((item) => item.vaccine === vaccine),
+      );
+    };
+    const requested = input.requestedVaccines;
+    const followUps = buildFollowUps(input, cardsFor);
+    return {
+      referenceDate: today,
+      coverageEvaluationDate: coverageEvaluationDate(knowledge, today),
+      knowledgeVersion: knowledgeBase.knowledgeVersion,
+      input,
+      verdicts: linkFollowUps(orderCards(cardsFor(input, CARD_ORDER), requested), followUps),
+      followUps,
+      coadministration: requested.every(isReal)
+        ? evaluateCoadministrationAnswer(requested, knowledge, today)
+        : mockBackend.evaluateConsultation(input).coadministration,
+      refusal: null,
+      generalWarnings: generalWarnings(knowledge, today),
+      computedInMs: 0,
+    };
+  };
+
+  return {
+    knowledgeBase,
+    parseQuestion: mockBackend.parseQuestion,
+    evaluateConsultation: evaluateHybrid,
+    getDemoBooklets: mockBackend.getDemoBooklets,
+    readBooklet: mockBackend.readBooklet,
+    evaluateBooklet: (review, input) => evaluateHybrid(inputFromBooklet(review, input)),
+  };
+}
+
+let loaded: { real: EngineBackend; hybrid: EngineBackend } | null = null;
+let loading: Promise<void> | null = null;
+
+/**
+ * Loads the knowledge base (dynamic import: a separate chunk, fetched on first use of the facade).
+ * Safe to call many times. The UI does not have to call it: `parseQuestion` and `readBooklet`
+ * wait for it, and every other facade function starts it.
+ */
+export function loadKnowledge(): Promise<void> {
+  loading ??= Promise.all([
+    import("@/knowledge/knowledge.json"),
+    import("@/engine/__fixtures__/kb.min.json"),
+  ])
+    .then(([official, narrow]) => {
+      const knowledge = mergeKnowledge(official.default as KnowledgeBase, narrow.default as KnowledgeBase);
+      loaded = { real: createRealBackend(knowledge), hybrid: createHybridBackend(knowledge) };
+    })
+    .catch((error: unknown) => {
+      loading = null;
+      throw error;
+    });
+  return loading;
+}
+
+/** True once verdicts can be computed. */
+export function isKnowledgeLoaded(): boolean {
+  return loaded !== null;
+}
+
+/** Starts loading in the background (errors surface on the next awaited call). */
+function warmUp(): void {
+  if (loaded === null) loadKnowledge().catch(() => undefined);
+}
+
+/** The backend that answers, or null while the knowledge base is loading. */
+function active(): EngineBackend | null {
+  if (loaded === null) {
+    warmUp();
+    return null;
+  }
+  return ACTIVE === "real" ? loaded.real : loaded.hybrid;
+}
+
+function activeOrThrow(): EngineBackend {
+  const backend = active();
+  if (backend === null) throw new Error("The knowledge base is still loading. Try again in a moment.");
+  return backend;
+}
 
 // ───────────────────────────── Knowledge ─────────────────────────────
 
-/** The knowledge base in use (rules, cantonal rows, conflicts, sources, change log). */
+/**
+ * The knowledge base in use (rules, cantonal rows, conflicts, sources, change log).
+ * While the real one is loading, this is the mock knowledge base (its version ends with "-mock").
+ */
 export function getKnowledgeBase(): KnowledgeBase {
-  return backend.knowledgeBase;
+  return (active() ?? mockBackend).knowledgeBase;
 }
 
 /** One sentence that describes a rule row in plain language ("How it works" page). */
@@ -86,7 +262,7 @@ export function describeRule(rule: Rule): TemplateRef {
 
 /** Part A texts for the given vaccines, in the given order (vaccines without a text are skipped). */
 export function getPatientExplainers(vaccines: VaccineId[]): PatientExplainer[] {
-  const explainers = backend.knowledgeBase.patientExplainers;
+  const explainers = getKnowledgeBase().patientExplainers;
   return vaccines.flatMap((vaccine) => explainers.filter((item) => item.vaccine === vaccine));
 }
 
@@ -95,7 +271,7 @@ export function getPatientExplainers(vaccines: VaccineId[]): PatientExplainer[] 
 /** An empty input: "today" is the reference date of the knowledge base, everything else unknown. */
 export function newPatientInput(): PatientInput {
   return {
-    referenceDate: backend.knowledgeBase.defaultReferenceDate,
+    referenceDate: getKnowledgeBase().defaultReferenceDate,
     ageYears: null,
     birthDate: null,
     pharmacyCanton: null,
@@ -214,33 +390,44 @@ export function applyAnswer(
  * Free-text question -> structured fields shown as editable chips. The parser never answers:
  * the pharmacist confirms the fields, then `evaluateConsultation` computes the answer.
  */
-export function parseQuestion(text: string, lang: Lang): Promise<ParsedQuestion> {
-  return backend.parseQuestion(text, lang);
+export async function parseQuestion(text: string, lang: Lang): Promise<ParsedQuestion> {
+  await loadKnowledge();
+  return activeOrThrow().parseQuestion(text, lang);
 }
 
-/** Computes every card for this person. Same input, same result. */
+/**
+ * Computes every card for this person. Same input, same result (except `computedInMs`).
+ * Throws while the knowledge base is loading: a verdict is never replaced by a mock.
+ */
 export function evaluateConsultation(input: PatientInput): ConsultationResult {
-  return backend.evaluateConsultation(input);
+  const backend = activeOrThrow();
+  return timed(() => backend.evaluateConsultation(input));
 }
 
-/** Only the questions whose answer can change a card, sorted by priority. */
+/**
+ * Only the questions whose answer can change a requested card, sorted by priority.
+ * Empty while the knowledge base is loading.
+ */
 export function getFollowUpQuestions(input: PatientInput): FollowUpQuestion[] {
-  return evaluateConsultation(input).followUps;
+  const backend = active();
+  return backend === null ? [] : backend.evaluateConsultation(input).followUps;
 }
 
 // ───────────────────────────── Booklet ─────────────────────────────
 
 /** Ready-made booklet reviews for the demo (placeholder images, no personal data). */
 export function getDemoBooklets(): BookletReview[] {
-  return backend.getDemoBooklets();
+  return (active() ?? mockBackend).getDemoBooklets();
 }
 
 /** Booklet photos -> transcription + interpretation, to be confirmed by the pharmacist. */
-export function readBooklet(files: File[]): Promise<BookletReview> {
-  return backend.readBooklet(files);
+export async function readBooklet(files: File[]): Promise<BookletReview> {
+  await loadKnowledge();
+  return activeOrThrow().readBooklet(files);
 }
 
 /** Status per vaccine from a reviewed booklet (the pharmacist's corrections win over the reading). */
 export function evaluateBooklet(review: BookletReview, input: PatientInput): ConsultationResult {
-  return backend.evaluateBooklet(review, input);
+  const backend = activeOrThrow();
+  return timed(() => backend.evaluateBooklet(review, input));
 }

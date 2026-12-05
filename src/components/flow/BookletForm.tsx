@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { PatientIdentity, RecordedAnswers } from "@/components/app/AppState";
 import { useAppState } from "@/components/app/AppState";
 import { CorrectionDialog } from "@/components/booklet/CorrectionDialog";
-import { pendingEntries, updateEntry } from "@/components/booklet/review";
+import { confirmAllPending, pendingEntries, updateEntry } from "@/components/booklet/review";
 import { validBirthDate } from "@/components/consultation/facts";
 import { formatDateCH } from "@/i18n/display";
 import { useT } from "@/i18n/ui";
@@ -101,6 +101,11 @@ export function BookletForm({ review, onReview, identity, onIdentity, questions,
         <div className="mb-[14px] flex flex-wrap items-baseline gap-3">
           <h2 className="m-0 font-heading text-[18px] font-medium">{t("v3.entriesTitle")}</h2>
           <span className="text-[14px] text-muted-foreground">{t("v3.entries", { n: review.entries.length })}</span>
+          {pending > 1 && (
+            <button type="button" className={`${smallLight} ml-auto`} onClick={() => onReview(confirmAllPending(review))}>
+              {t("v3.confirmAll", { n: pending })}
+            </button>
+          )}
         </div>
         <div className={`${COLUMNS} pb-2 text-[13px] text-faint`}>
           <span>{t("v3.col.date")}</span><span>{t("v3.col.vaccine")}</span><span>{t("v3.col.written")}</span><span />

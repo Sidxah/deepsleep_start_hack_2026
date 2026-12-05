@@ -128,7 +128,7 @@ export function dateMatches(raw: string | null, gold: string): boolean {
 // ─── field matching ───
 
 const squash = (text: string) =>
-  text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[\s\-®™]/g, "");
+  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[\s\-®™]/g, "");
 const lotKey = (lot: string) => lot.toUpperCase().replace(/^(LOT|CH\.?-?B?\.?)[:\s]*/i, "").replace(/[\s:]/g, "").replace(/O/g, "0");
 const expKey = (exp: string) => {
   const g = exp.match(/(\d{1,2})\D+(\d{2,4})/);

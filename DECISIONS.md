@@ -138,6 +138,14 @@
 - **Measured**: 10 Latin/Latin Extended WOFF2 files, 176,284 bytes in total. Browser verification loaded the font files only from the app origin; returned HTTP 200 or cached 304.
 - **Watch out**: these are interface fonts only; no medical rule, verdict, route or persistence change.
 
+### D11 — Contracts first: zod mirror checked both ways, mock facade behind fixed signatures (Sat 02:55, tech lead)
+- **Question**: how do the front end, the pipeline and the engine build in parallel without drifting apart, and how do we stop a wrong `knowledge.json` at the door?
+- **Alternatives**: zod schemas as the source of truth and types inferred from them (the front end would depend on zod); TS types only (nothing checks the JSON at run time); TS types as the source (`src/lib/contracts.ts`) + a zod mirror annotated `z.ZodType<KnowledgeBase>` → chosen, with one addition: the annotation alone accepts a schema with a missing optional key, so a compile-time check compares the schema output and the type in both directions.
+- **Decision**: `src/knowledge/schema.ts` (strict objects, discriminated union on `type` for the 15 rule types) is the gate for `knowledge.json`. The UI imports only `src/lib/engine.ts`; today it returns typed mocks (`knowledgeVersion` "0.1.0-mock", MOCK badge), in B5 the real engine replaces the backend object without changing a signature. An unknown template key throws in tests and renders "information missing" in production.
+- **Measured**: 35/35 PDF quotes used by the mocks found verbatim on the cited page (text extraction; pages also read). 43/43 vitest tests pass (`bun run test`), including: every `TemplateRef` of the mocks renders in DE and FR with the same dates. A throwaway probe confirmed the two-way check rejects `.optional()` vs `x?:`, a missing enum member and a missing key.
+- **Watch out**: mocks are not validated answers; they react only to canton (NE, ZH), cantonal minimum age, immunodeficiency and the confirmed booklet date.
+- **Code**: `src/knowledge/schema.ts`, `src/lib/engine.ts`, `src/mocks/`, `src/i18n/answers.ts`
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |

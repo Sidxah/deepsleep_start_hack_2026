@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import json
 
-from . import validate
+from . import review_queue, validate
 from .paths import KNOWLEDGE_JSON, VALIDATION_REPORT, display
 
 
@@ -30,6 +30,7 @@ def main(argv: list[str]) -> int:
     previous = KNOWLEDGE_JSON.read_text(encoding="utf-8") if KNOWLEDGE_JSON.exists() else None
     KNOWLEDGE_JSON.write_text(text, encoding="utf-8")
     state = "unchanged" if previous == text else "written"
+    queues = review_queue.write_queues(kb)
     codes = [row["code"] for row in kb["cantonPermissions"].values()]
     print(
         f"build: {display(KNOWLEDGE_JSON)} {state} "
@@ -37,4 +38,5 @@ def main(argv: list[str]) -> int:
         f"{len(codes)} permissions Y{codes.count('Y')}/N{codes.count('N')}/F{codes.count('F')}, "
         f"{len(kb['conflicts'])} conflicts, {len(kb['rules'])} rules)"
     )
+    print(f"build: {len(queues)} review queues in {display(review_queue.REVIEW_DIR)}")
     return 0

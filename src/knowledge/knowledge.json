@@ -23198,6 +23198,1458 @@
       },
       "official": true,
       "quote": "Les vaccins injectables qui ne sont pas combinés dans la même préparation seront administrés en des sites différents et ne doivent en aucun cas être mélangés."
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 2,
+        "provenance": null,
+        "quote": "L’AOS ne prend pas en charge les vaccinations réalisées en cas d’indication professionnelle ou de recommandation médicale aux voyageurs.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 2,
+        "quote": "Bei beruflichen und reisemedizinischen Indikationen erfolgt keine Kostenübernahme durch die OKP."
+      },
+      "official": true,
+      "quote": "L’AOS ne prend pas en charge les vaccinations réalisées en cas d’indication professionnelle ou de recommandation médicale aux voyageurs."
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 4,
+        "provenance": null,
+        "quote": "1 dose tous les 10 ans (après la dernière dose)",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 4,
+        "quote": "1 Dosis alle 10 Jahre (nach letzter Dosis)"
+      },
+      "official": true,
+      "quote": "1 dose tous les 10 ans (après la dernière dose)"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 4,
+        "provenance": null,
+        "quote": "1 dose tous les 20 ans (après la dernière dose)",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 4,
+        "quote": "1 Dosis alle 20 Jahre (nach letzter Dosis)"
+      },
+      "official": true,
+      "quote": "1 dose tous les 20 ans (après la dernière dose)"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 4,
+        "provenance": null,
+        "quote": "1 dose sur ordonnance médicale",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 4,
+        "quote": "1 Dosis nach ärztlicher Anordnung"
+      },
+      "official": true,
+      "quote": "1 dose sur ordonnance médicale"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 4,
+        "provenance": null,
+        "quote": "Veiller aux éventuelles limitations dans la liste des spécialités.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 4,
+        "quote": "Allfällige Limitierungen in der Spezialitätenliste beachten."
+      },
+      "official": true,
+      "quote": "Veiller aux éventuelles limitations dans la liste des spécialités."
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 4,
+        "provenance": null,
+        "quote": "De 16 à 24 ans : vaccination de rappel",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 4,
+        "quote": "Alter 16–24 Jahre: Auffrischimpfung"
+      },
+      "official": true,
+      "quote": "De 16 à 24 ans : vaccination de rappel"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 4,
+        "provenance": null,
+        "quote": "À 25 ans : vaccination de rappel",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 4,
+        "quote": "Alter 25 Jahre: Auffrischimpfung"
+      },
+      "official": true,
+      "quote": "À 25 ans : vaccination de rappel"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 4,
+        "provenance": null,
+        "quote": "De 25 à 64 ans : vaccination de rappel",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 4,
+        "quote": "Alter 25–64 Jahre: Auffrischimpfung"
+      },
+      "official": true,
+      "quote": "De 25 à 64 ans : vaccination de rappel"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 4,
+        "provenance": null,
+        "quote": "Personnes à partir de 65 ans : vaccination de rappel",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 4,
+        "quote": "Personen ab 65 Jahren: Auffrischimpfung"
+      },
+      "official": true,
+      "quote": "Personnes à partir de 65 ans : vaccination de rappel"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 4,
+        "provenance": null,
+        "quote": "Prophylaxie contre le tétanos en cas de blessures : vaccination de rappel selon l’indication clinique",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 4,
+        "quote": "Tetanus-Prophylaxe bei Verletzungen: Auffrischimpfung gemäss klinischer Indikation"
+      },
+      "official": true,
+      "quote": "Prophylaxie contre le tétanos en cas de blessures : vaccination de rappel selon l’indication clinique"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 6,
+        "provenance": null,
+        "quote": "1 dose annuelle pour couvrir la saison grippale",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 6,
+        "quote": "1 Dosis jährlich zur Abdeckung der Grippesaison"
+      },
+      "official": true,
+      "quote": "1 dose annuelle pour couvrir la saison grippale"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 6,
+        "provenance": null,
+        "quote": "Veiller aux éventuelles limitations dans la liste des spécialités.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 6,
+        "quote": "Allfällige Limitierungen in der Spezialitätenliste beachten."
+      },
+      "official": true,
+      "quote": "Veiller aux éventuelles limitations dans la liste des spécialités."
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 6,
+        "provenance": null,
+        "quote": "Les personnes à partir de 65 ans",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 6,
+        "quote": "Personen ab 65 Jahren"
+      },
+      "official": true,
+      "quote": "Les personnes à partir de 65 ans"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 7,
+        "provenance": null,
+        "quote": "asplénie ou trouble fonctionnel de la rate (y c. hémoglobinopathies)",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 7,
+        "quote": "Asplenie oder Funktionsstörung der Milz (inklusive Hämoglobinopathien)"
+      },
+      "official": true,
+      "quote": "asplénie ou trouble fonctionnel de la rate (y c. hémoglobinopathies)"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 7,
+        "provenance": null,
+        "quote": "Résidents et patients dans les EMS et dans les établissements pour les personnes atteintes de maladies chroniques",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 7,
+        "quote": "Bewohnende und Patientinnen und Patienten in Pflegeheimen und in Einrichtungen für Personen mit chronischen Erkrankungen"
+      },
+      "official": true,
+      "quote": "Résidents et patients dans les EMS et dans les établissements pour les personnes atteintes de maladies chroniques"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 7,
+        "provenance": null,
+        "quote": "maladie cardiaque chronique",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 7,
+        "quote": "Chronische Herzerkrankung"
+      },
+      "official": true,
+      "quote": "maladie cardiaque chronique"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 7,
+        "provenance": null,
+        "quote": "maladie chronique du foie",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 7,
+        "quote": "Chronische Lebererkrankung"
+      },
+      "official": true,
+      "quote": "maladie chronique du foie"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 7,
+        "provenance": null,
+        "quote": "maladie pulmonaire chronique (p. ex. fibrose pulmonaire, emphysème pulmonaire, asthme bronchique)",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 7,
+        "quote": "Chronische Lungenerkrankung (z.B. Lungenfibrose, Lungenemphysem, Asthma bronchiale)"
+      },
+      "official": true,
+      "quote": "maladie pulmonaire chronique (p. ex. fibrose pulmonaire, emphysème pulmonaire, asthme bronchique)"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 7,
+        "provenance": null,
+        "quote": "insuffisance rénale chronique",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 7,
+        "quote": "Chronische Niereninsuffizienz"
+      },
+      "official": true,
+      "quote": "insuffisance rénale chronique"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 7,
+        "provenance": null,
+        "quote": "diabète affectant les fonctions cardiaque, pulmonaire ou rénale",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 7,
+        "quote": "Diabetes mit Auswirkung auf die Funktion von Herz, Lungen oder Nieren"
+      },
+      "official": true,
+      "quote": "diabète affectant les fonctions cardiaque, pulmonaire ou rénale"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 7,
+        "provenance": null,
+        "quote": "Vaccination des personnes présentant un risque accru",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 7,
+        "quote": "Impfung bei Personen mit erhöhtem Risiko"
+      },
+      "official": true,
+      "quote": "Vaccination des personnes présentant un risque accru"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 7,
+        "provenance": null,
+        "quote": "maladie neurologique (p. ex. maladie de Parkinson, maladies cérébrovasculaires)",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 7,
+        "quote": "Neurologische Erkrankung (z.B. Morbus Parkinson, zerebrovaskuläre Erkrankungen)"
+      },
+      "official": true,
+      "quote": "maladie neurologique (p. ex. maladie de Parkinson, maladies cérébrovasculaires)"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 7,
+        "provenance": null,
+        "quote": "Femmes enceintes ou ayant accouché au cours des quatre dernières semaines",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 7,
+        "quote": "Schwangere Personen und Personen, die in den letzten 4 Wochen entbunden haben"
+      },
+      "official": true,
+      "quote": "Femmes enceintes ou ayant accouché au cours des quatre dernières semaines"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 8,
+        "provenance": null,
+        "quote": "Troubles immunitaires :",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 8,
+        "quote": "Immunstörungen:"
+      },
+      "official": true,
+      "quote": "Troubles immunitaires :"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 10,
+        "provenance": null,
+        "quote": "Veiller aux éventuelles limitations dans la liste des spécialités.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 10,
+        "quote": "Allfällige Limitierungen in der Spezialitätenliste beachten."
+      },
+      "official": true,
+      "quote": "Veiller aux éventuelles limitations dans la liste des spécialités."
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 10,
+        "provenance": null,
+        "quote": "1 dose unique d’un vaccin antipneumococcique conjugué pour adultes de la plus haute valence possible",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 10,
+        "quote": "Einmalig 1 Dosis eines möglichst hochvalenten konjugierten PCV-Pneumokokken-Erwachsenen-Impfstoffs"
+      },
+      "official": true,
+      "quote": "1 dose unique d’un vaccin antipneumococcique conjugué pour adultes de la plus haute valence possible"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 10,
+        "provenance": null,
+        "quote": "Prise en charge des coûts uniquement en cas d’utilisation d’un vaccin conjugué contre les pneumocoques (PCV).",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 10,
+        "quote": "Kostenübernahme nur bei Verwenden eines Pneumokokken-Konjugatimpfstoffs (PCV)."
+      },
+      "official": true,
+      "quote": "Prise en charge des coûts uniquement en cas d’utilisation d’un vaccin conjugué contre les pneumocoques (PCV)."
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 10,
+        "provenance": null,
+        "quote": "Personnes à partir de 65 ans",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 10,
+        "quote": "Personen ab 65 Jahren"
+      },
+      "official": true,
+      "quote": "Personnes à partir de 65 ans"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 13,
+        "provenance": null,
+        "quote": "2 doses",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 13,
+        "quote": "2 Dosen"
+      },
+      "official": true,
+      "quote": "2 doses"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 13,
+        "provenance": null,
+        "quote": "Veiller aux éventuelles limitations dans la liste des spécialités",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 13,
+        "quote": "Allfällige Limitierungen in der Spezialitätenliste beachten."
+      },
+      "official": true,
+      "quote": "Veiller aux éventuelles limitations dans la liste des spécialités"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 13,
+        "provenance": null,
+        "quote": "déficits en facteurs terminaux du complément",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 13,
+        "quote": "Defizite der Terminalfaktoren des Komplementsystems"
+      },
+      "official": true,
+      "quote": "déficits en facteurs terminaux du complément"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 13,
+        "provenance": null,
+        "quote": "Adolescents de 11 à 19 ans",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 13,
+        "quote": "Jugendliche 11–19 Jahre"
+      },
+      "official": true,
+      "quote": "Adolescents de 11 à 19 ans"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 13,
+        "provenance": null,
+        "quote": "Personnes à partir de 2 mois en raison de :",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 13,
+        "quote": "Personen ab 2 Monaten aufgrund einer der folgenden Indikationen:"
+      },
+      "official": true,
+      "quote": "Personnes à partir de 2 mois en raison de :"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 13,
+        "provenance": null,
+        "quote": "asplénie fonctionnelle ou anatomique",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 13,
+        "quote": "funktionelle oder anatomische Asplenie"
+      },
+      "official": true,
+      "quote": "asplénie fonctionnelle ou anatomique"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 14,
+        "provenance": null,
+        "quote": "Veiller aux éventuelles limitations dans la liste des spécialités",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 14,
+        "quote": "Allfällige Limitierungen in der Spezialitätenliste beachten."
+      },
+      "official": true,
+      "quote": "Veiller aux éventuelles limitations dans la liste des spécialités"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 14,
+        "provenance": null,
+        "quote": "Toute la Suisse est considérée comme une zone à risque, à l’exception du canton du Tessin.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 14,
+        "quote": "Als FSME-Risikogebiet gilt die ganze Schweiz mit Ausnahme des Kantons Tessin."
+      },
+      "official": true,
+      "quote": "Toute la Suisse est considérée comme une zone à risque, à l’exception du canton du Tessin."
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 14,
+        "provenance": null,
+        "quote": "La vaccination est cependant également indiquée pour les personnes du canton du Tessin qui séjournent temporairement dans une zone à risque.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 14,
+        "quote": "Die Impfung ist aber auch indiziert bei Personen aus dem Kanton Tessin, die sich zeitweise in einem Risikogebiet aufhalten."
+      },
+      "official": true,
+      "quote": "La vaccination est cependant également indiquée pour les personnes du canton du Tessin qui séjournent temporairement dans une zone à risque."
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 14,
+        "provenance": null,
+        "quote": "Pas de prise en charge en cas d’indication professionnelle",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 14,
+        "quote": "Keine Kostenübernahme bei beruflicher Indikation."
+      },
+      "official": true,
+      "quote": "Pas de prise en charge en cas d’indication professionnelle"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 14,
+        "provenance": null,
+        "quote": "Personnes de 3 ans et plus",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 14,
+        "quote": "Personen ab 3 Jahren"
+      },
+      "official": true,
+      "quote": "Personnes de 3 ans et plus"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 17,
+        "provenance": null,
+        "quote": "1 dose en automne/hiver",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 17,
+        "quote": "1 Dosis im Herbst/Winter"
+      },
+      "official": true,
+      "quote": "1 dose en automne/hiver"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 17,
+        "provenance": null,
+        "quote": "1 dose à chaque grossesse, à partir du 2e trimestre",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 17,
+        "quote": "1 Dosis in jeder Schwangerschaft ab dem 2. Trimenon"
+      },
+      "official": true,
+      "quote": "1 dose à chaque grossesse, à partir du 2e trimestre"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 17,
+        "provenance": null,
+        "quote": "Veiller aux éventuelles limitations dans la liste des spécialités.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 17,
+        "quote": "Allfällige Limitierungen in der Spezialitätenliste beachten."
+      },
+      "official": true,
+      "quote": "Veiller aux éventuelles limitations dans la liste des spécialités."
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 17,
+        "provenance": null,
+        "quote": "Maladies cardiovasculaires :",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 17,
+        "quote": "Kardiovaskuläre Erkrankungen:"
+      },
+      "official": true,
+      "quote": "Maladies cardiovasculaires :"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 17,
+        "provenance": null,
+        "quote": "Personnes dès 16 ans en raison de l’une des indications suivantes :",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 17,
+        "quote": "Personen ab 16 Jahren aufgrund einer der folgenden Indikationen:"
+      },
+      "official": true,
+      "quote": "Personnes dès 16 ans en raison de l’une des indications suivantes :"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 17,
+        "provenance": null,
+        "quote": "Personnes à partir de 65 ans",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 17,
+        "quote": "Personen ab 65 Jahren"
+      },
+      "official": true,
+      "quote": "Personnes à partir de 65 ans"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 17,
+        "provenance": null,
+        "quote": "Femmes enceintes",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 17,
+        "quote": "Schwangere Frauen"
+      },
+      "official": true,
+      "quote": "Femmes enceintes"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 18,
+        "provenance": null,
+        "quote": "obésité avec un indice de masse corporelle (IMC) de 35 kg / m2 ou plus",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 18,
+        "quote": "Adipositas mit Body-Mass-Index (BMI) von 35 kg/m2 oder mehr"
+      },
+      "official": true,
+      "quote": "obésité avec un indice de masse corporelle (IMC) de 35 kg / m2 ou plus"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 18,
+        "provenance": null,
+        "quote": "insuffisance rénale chronique (stade 3, avec un débit de filtration glomérulaire (DFG) < 60 ml / min",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 18,
+        "quote": "Chronische Niereninsuffizienz (Stadium 3, GFR < 60 ml/min"
+      },
+      "official": true,
+      "quote": "insuffisance rénale chronique (stade 3, avec un débit de filtration glomérulaire (DFG) < 60 ml / min"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 18,
+        "provenance": null,
+        "quote": "diabète sucré, avec complications tardives ou HbA1c de 8 % ou plus",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 18,
+        "quote": "Diabetes mellitus, mit Spätkomplikationen oder HbA1c von 8 % oder mehr"
+      },
+      "official": true,
+      "quote": "diabète sucré, avec complications tardives ou HbA1c de 8 % ou plus"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 18,
+        "provenance": null,
+        "quote": "bénéficiaires d’une greffe de cellules souches du sang ou d’une transplantation d’organe solide",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 18,
+        "quote": "Empfänger/-innen einer Blutstammzell- oder Solidorgantransplantation"
+      },
+      "official": true,
+      "quote": "bénéficiaires d’une greffe de cellules souches du sang ou d’une transplantation d’organe solide"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 18,
+        "provenance": null,
+        "quote": "cancer sous traitement médical (dont lymphome, leucémie, myélome multiple)",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 18,
+        "quote": "Krebs unter medizinischer Behandlung (inklusive Lymphome, Leukämien, multiples Myelom)"
+      },
+      "official": true,
+      "quote": "cancer sous traitement médical (dont lymphome, leucémie, myélome multiple)"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 18,
+        "provenance": null,
+        "quote": "cirrhose du foie",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 18,
+        "quote": "Leberzirrhose"
+      },
+      "official": true,
+      "quote": "cirrhose du foie"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 19,
+        "provenance": null,
+        "quote": "2 doses à 2 mois d’intervalle",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 19,
+        "quote": "2 Dosen im Abstand von 2 Monaten"
+      },
+      "official": true,
+      "quote": "2 doses à 2 mois d’intervalle"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 19,
+        "provenance": null,
+        "quote": "Veiller aux éventuelles limitations dans la liste des spécialités",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 19,
+        "quote": "Allfällige Limitierungen in der Spezialitätenliste beachten."
+      },
+      "official": true,
+      "quote": "Veiller aux éventuelles limitations dans la liste des spécialités"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 19,
+        "provenance": null,
+        "quote": "Prise en charge des coûts uniquement en cas d’utilisation du vaccin sous-unitaire avec adjuvant",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 19,
+        "quote": "Kostenübernahme nur bei Verwendung des adjuvantierten Subunit-Impfstoffs"
+      },
+      "official": true,
+      "quote": "Prise en charge des coûts uniquement en cas d’utilisation du vaccin sous-unitaire avec adjuvant"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 19,
+        "provenance": null,
+        "quote": "Personnes à partir de 50 ans avec une immunodéficience actuelle ou prévisible (notamment cellulaire)",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 19,
+        "quote": "Personen ab 50 Jahren mit einer aktuellen oder zukünftigen (insbesondere zellulären) Immunschwäche"
+      },
+      "official": true,
+      "quote": "Personnes à partir de 50 ans avec une immunodéficience actuelle ou prévisible (notamment cellulaire)"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 19,
+        "provenance": null,
+        "quote": "Personnes à partir de 65 ans",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 19,
+        "quote": "Personen ab 65 Jahren"
+      },
+      "official": true,
+      "quote": "Personnes à partir de 65 ans"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 21,
+        "provenance": null,
+        "quote": "1 dose (unique)",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 21,
+        "quote": "1 Dosis (einmalig)"
+      },
+      "official": true,
+      "quote": "1 dose (unique)"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 21,
+        "provenance": null,
+        "quote": "Veiller aux éventuelles limitations dans la liste des spécialités",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 21,
+        "quote": "Allfällige Limitierungen in der Spezialitätenliste beachten."
+      },
+      "official": true,
+      "quote": "Veiller aux éventuelles limitations dans la liste des spécialités"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 21,
+        "provenance": null,
+        "quote": "Pas de prise en charge de la vaccination contre le VRS pour les adultes - indépendamment de l’âge et des facteurs de risque - hormis pour les femmes enceintes entre les semaines de grossesse 32 0/7 et 36 0/7",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 21,
+        "quote": "Keine Kostenübernahme der RSV-Impfung für erwachsene Personen - unabhängig vom Alter und von Risikofaktoren - ausser für schwangere Personen in der 32 0/7–36 0/7 Schwangerschaftswoche"
+      },
+      "official": true,
+      "quote": "Pas de prise en charge de la vaccination contre le VRS pour les adultes - indépendamment de l’âge et des facteurs de risque - hormis pour les femmes enceintes entre les semaines de grossesse 32 0/7 et 36 0/7"
+    },
+    {
+      "citation": {
+        "date": "2027-01-01",
+        "docId": "F02",
+        "page": 21,
+        "provenance": null,
+        "quote": "Femmes enceintes à un âge gestationnel entre 32 0/7 et 36 0/7 semaines incluses lorsque la date d’accouchement est prévue entre octobre et mars, à titre d’immunisation transplacentaire du nouveau-né (saison VRS)",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Document de référence pour les vaccinations prophylactiques",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+        "version": "Version du 1er janvier 2027"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D02",
+        "page": 21,
+        "quote": "Schwangere Personen im Gestationsalter von 32 0/7 bis und mit 36 0/7 Schwangerschaftswochen zur transplazentaren Immunisierung des Neugeborenen mit Geburtstermin Oktober–März (RSV-Saison)"
+      },
+      "official": true,
+      "quote": "Femmes enceintes à un âge gestationnel entre 32 0/7 et 36 0/7 semaines incluses lorsque la date d’accouchement est prévue entre octobre et mars, à titre d’immunisation transplacentaire du nouveau-né (saison VRS)"
+    },
+    {
+      "citation": {
+        "date": "2026-06-24",
+        "docId": "F03",
+        "page": 3,
+        "provenance": null,
+        "quote": "Dans certains cas, l’AOS prend en charge les coûts des vaccinations effectuées par les pharmaciens uniquement si la prestation est fournie sur prescription médicale.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Commentaire des modifications de l’OPAS du 9 juin 2026 pour le 1er juillet 2026 et le 1er janvier 2027",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/hB7uwEMylr2J/Kommentar%20zu%20den%20%C3%84nderungen%20der%20KLV%20per%201.7.2026%20und%201.1.2027.pdf",
+        "version": "RO 2026 336 du 24 juin 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D03",
+        "page": 3,
+        "quote": "In bestimmten Situationen übernimmt die OKP die Kosten für Impfungen durch Apothekerinnen und Apotheker nur auf ärztliche Anordnung."
+      },
+      "official": true,
+      "quote": "Dans certains cas, l’AOS prend en charge les coûts des vaccinations effectuées par les pharmaciens uniquement si la prestation est fournie sur prescription médicale."
+    },
+    {
+      "citation": {
+        "date": "2026-06-24",
+        "docId": "F03",
+        "page": 3,
+        "provenance": null,
+        "quote": "Personnes immunodéficientes (p. ex. immunodéficiences congénitales ou maladies telles que leucémie, lymphome ou VIH, ou traitements immunosuppresseurs tels que chimiothérapie).",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Commentaire des modifications de l’OPAS du 9 juin 2026 pour le 1er juillet 2026 et le 1er janvier 2027",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/hB7uwEMylr2J/Kommentar%20zu%20den%20%C3%84nderungen%20der%20KLV%20per%201.7.2026%20und%201.1.2027.pdf",
+        "version": "RO 2026 336 du 24 juin 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D03",
+        "page": 3,
+        "quote": "Versicherte mit Immunschwäche (z.B. angeborene Immundefekte oder bei Krankheiten wie Leukämie, Lymphom, oder HIV oder bei immunsuppressiven Therapien wie Chemotherapie)."
+      },
+      "official": true,
+      "quote": "Personnes immunodéficientes (p. ex. immunodéficiences congénitales ou maladies telles que leucémie, lymphome ou VIH, ou traitements immunosuppresseurs tels que chimiothérapie)."
+    },
+    {
+      "citation": {
+        "date": "2026-06-24",
+        "docId": "F03",
+        "page": 3,
+        "provenance": null,
+        "quote": "Personnes dont le statut vaccinal est inconnu : en l’absence de carnet de vaccination ou de tout autre document pertinent, des examens médicaux sont nécessaires",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Commentaire des modifications de l’OPAS du 9 juin 2026 pour le 1er juillet 2026 et le 1er janvier 2027",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/hB7uwEMylr2J/Kommentar%20zu%20den%20%C3%84nderungen%20der%20KLV%20per%201.7.2026%20und%201.1.2027.pdf",
+        "version": "RO 2026 336 du 24 juin 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D03",
+        "page": 3,
+        "quote": "Versicherte mit unbekanntem Impfstatus: wenn kein Impfausweis oder sonstige Dokumentation vorliegt, benötigt es eine medizinische Abklärung"
+      },
+      "official": true,
+      "quote": "Personnes dont le statut vaccinal est inconnu : en l’absence de carnet de vaccination ou de tout autre document pertinent, des examens médicaux sont nécessaires"
+    },
+    {
+      "citation": {
+        "date": "2026-06-24",
+        "docId": "F03",
+        "page": 4,
+        "provenance": null,
+        "quote": "Exception : les pharmaciens peuvent, par exemple lors du traitement de plaies, administrer une prophylaxie antitétanique sans prescription médicale et à la charge de l’AOS chez les personnes ayant reçu une immunisation de base complète.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Commentaire des modifications de l’OPAS du 9 juin 2026 pour le 1er juillet 2026 et le 1er janvier 2027",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/hB7uwEMylr2J/Kommentar%20zu%20den%20%C3%84nderungen%20der%20KLV%20per%201.7.2026%20und%201.1.2027.pdf",
+        "version": "RO 2026 336 du 24 juin 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D03",
+        "page": 4,
+        "quote": "Ausnahme: Die Tetanus-Prophylaxe nach Verletzungen bei Personen mit vollständiger Grundimmunisierung kann ohne ärztliche Anordnung von Apothekerinnen und Apotheker zulasten OKP durchgeführt werden"
+      },
+      "official": true,
+      "quote": "Exception : les pharmaciens peuvent, par exemple lors du traitement de plaies, administrer une prophylaxie antitétanique sans prescription médicale et à la charge de l’AOS chez les personnes ayant reçu une immunisation de base complète."
+    },
+    {
+      "citation": {
+        "date": "2026-06-24",
+        "docId": "F03",
+        "page": 4,
+        "provenance": null,
+        "quote": "en Suisse, les personnes enceintes font l’objet d’un suivi médical rigoureux. Pour garantir la cohérence des soins, les vaccinations qui leur sont destinées doivent être prescrites par un médecin.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Commentaire des modifications de l’OPAS du 9 juin 2026 pour le 1er juillet 2026 et le 1er janvier 2027",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/hB7uwEMylr2J/Kommentar%20zu%20den%20%C3%84nderungen%20der%20KLV%20per%201.7.2026%20und%201.1.2027.pdf",
+        "version": "RO 2026 336 du 24 juin 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D03",
+        "page": 4,
+        "quote": "sollen Impfungen bei Schwangeren ärztlich angeordnet werden."
+      },
+      "official": true,
+      "quote": "en Suisse, les personnes enceintes font l’objet d’un suivi médical rigoureux. Pour garantir la cohérence des soins, les vaccinations qui leur sont destinées doivent être prescrites par un médecin."
     }
   ],
   "rules": [
@@ -28364,9 +29816,51 @@
       "url": "https://www.swissmedic.ch/dam/jcr:675c21c0-388a-402f-8244-1d4332ca3111/IBP_HAM_30112026.dcd3ca3556db8d37762517588dfa2534.xlsx",
       "usedFor": "brand -> antigens of the booklet reader (#52)",
       "versionDate": "2026-11-30"
+    },
+    {
+      "dateVersionRaw": "Version du 1er janvier 2027",
+      "file": "pipeline/sources/OFSP_OPAS_Art12a_Document_de_reference_Vaccinations_2027-01-01_FR.pdf",
+      "id": "F02",
+      "language": "FR",
+      "origin": "downloaded",
+      "provenance": {
+        "file": "pipeline/sources/OFSP_OPAS_Art12a_Document_de_reference_Vaccinations_2027-01-01_FR.pdf",
+        "page": null,
+        "row": null,
+        "sheet": null
+      },
+      "publisher": "OFSP",
+      "retrievedOn": "2026-12-05",
+      "sha256": "2c188b63822ef52fb0d5541d2707eb3d36e90472c6b71f08946648197efca9e2",
+      "title": "Document de référence pour les vaccinations prophylactiques",
+      "type": "Legal reference document (PDF, 21 p.)",
+      "url": "https://www.bag.admin.ch/dam/fr/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+      "usedFor": "Official French version of D02 (same 21 pages). German is the reference version for the case.",
+      "versionDate": "2027-01-01"
+    },
+    {
+      "dateVersionRaw": "RO 2026 336 du 24 juin 2026",
+      "file": "pipeline/sources/OFSP_Commentaire_modifications_OPAS_2026-07-01_2027-01-01_FR.pdf",
+      "id": "F03",
+      "language": "FR",
+      "origin": "downloaded",
+      "provenance": {
+        "file": "pipeline/sources/OFSP_Commentaire_modifications_OPAS_2026-07-01_2027-01-01_FR.pdf",
+        "page": null,
+        "row": null,
+        "sheet": null
+      },
+      "publisher": "OFSP",
+      "retrievedOn": "2026-12-05",
+      "sha256": "617f74927c481ffd666098d2313daa25af2393aa2c7135c092268d5938ef5fd7",
+      "title": "Commentaire des modifications de l’OPAS du 9 juin 2026 pour le 1er juillet 2026 et le 1er janvier 2027",
+      "type": "Explanatory commentary (PDF, 7 p.)",
+      "url": "https://www.bag.admin.ch/dam/fr/sd-web/hB7uwEMylr2J/Kommentar%20zu%20den%20%C3%84nderungen%20der%20KLV%20per%201.7.2026%20und%201.1.2027.pdf",
+      "usedFor": "Official French version of D03 (same 7 pages). German is the reference version for the case.",
+      "versionDate": "2026-06-24"
     }
   ],
-  "sourcesSha256": "0d7a4db90b98a5b93905570db09b677fda24c84431483f404069b6748187e20f",
+  "sourcesSha256": "1f9c9fe307499d9956947a213a77a63abe009e8c636f49ac7f0c2162cb001860",
   "testScore": {
     "deFrIdentical": 16,
     "passed": 16,

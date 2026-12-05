@@ -261,6 +261,20 @@ def check_citation(citation: dict, owner: str, sources: dict[str, dict], evidenc
     return issues
 
 
+def check_downloaded_pdf(source: dict, evidence: Evidence) -> list[Issue]:
+    """A PDF saved by hand has no metadata sheet: its title and version, typed once in
+    pipeline/sources/downloaded.json, must be printed on its first page."""
+    doc_id = _get(source, "id")
+    if _get(source, "origin") != "downloaded" or doc_id not in evidence.page_counts:
+        return []
+    first_page = evidence.page_text(doc_id, 1)
+    return [
+        Issue(str(doc_id), "metadata", f"{field} {_get(source, field)!r} is not printed on page 1 of the file")
+        for field in ("title", "dateVersionRaw")
+        if not isinstance(_get(source, field), str) or not contains(first_page, _get(source, field))
+    ]
+
+
 def check_variants(kb: dict, sources: dict[str, dict], evidence: Evidence) -> list[Issue]:
     """Passages in the other languages (display only): each one belongs to a cited passage, an official
     one is verbatim on its page, and every one carries the same numbers as the stored passage."""
@@ -454,6 +468,7 @@ def validate_kb(kb: dict, evidence: Evidence) -> list[Issue]:
 
     for row in kb.get("sources", []):
         issues.extend(_shape(Source, row, str(_get(row, "id", "<source without id>"))))
+        issues.extend(check_downloaded_pdf(row, evidence))
     for rule in rules:
         issues.extend(check_rule(rule, sources, evidence))
     for conflict in conflicts:

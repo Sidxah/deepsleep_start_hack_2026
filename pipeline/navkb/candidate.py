@@ -12,7 +12,7 @@ import json
 import re
 
 from . import constants as C
-from . import brands, excel, variants
+from . import brands, downloads, excel, variants
 from .errors import PipelineError
 from .metadata import sha256_of
 from .models import dump
@@ -57,6 +57,7 @@ def load_test_score(path: Path = TEST_SCORE) -> dict | None:
 def assemble() -> dict:
     data = excel.read_all()
     sources = [dump(source) for source in data["sources"]] + [dump(brands.source())]
+    sources += [dump(source) for source in downloads.sources()]  # official French versions saved by hand (F02, F03)
     permissions = {key: dump(row) for key, row in data["cantonPermissions"].items()}
     cantons = {code: dump(info) for code, info in data["cantons"].items()}
 

@@ -147,6 +147,8 @@ export type DocId =
   | "L03"
   | "L04"
   | "S01" // Swissmedic list of authorised vaccines (brand -> ATC), downloaded by hand, outside the pack (#52)
+  | "F02" // official French version of D02 (OFSP), downloaded by hand, outside the pack: passages shown in French only
+  | "F03" // official French version of D03 (OFSP), downloaded by hand, outside the pack: passages shown in French only
   | `CANTON_${CantonCode}`;
 
 /** Where a fact was read: file + sheet/row for spreadsheets, page for PDFs. */

@@ -16,3 +16,11 @@
 - [x] Display facade-produced consultation results on the result page (additional user request).
 - [x] Test the specified example, language switching, privacy, refusal, retry and age/date input limits (56 tests pass overall).
 - [ ] Verify live tablet layouts and browser console at 1024×768 and 768×1024 — blocked: the sandbox's preset Playwright executable is missing; no browser run completed.
+
+# Complete Prompt 4
+
+- [ ] Approve the result-page completion plan.
+- [ ] Complete citation popovers, conflict/doctor banners, verdict details and requested grouping.
+- [ ] Add fact-editing Sheet, facade reevaluation, changed tags and patient-sheet selection.
+- [ ] Remove duplicate follow-up explanation and make content-page titles follow DE/FR.
+- [ ] Run focused tests and verify the NE → ZH mock flow and both tablet layouts.

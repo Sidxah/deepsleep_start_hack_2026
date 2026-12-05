@@ -114,7 +114,8 @@ Le serveur ne voit **jamais** l'âge, le canton ou l'historique saisis. Trois fo
 | `voice-token.ts` (`voiceToken`) | — | `VoiceTokenResponse` | ElevenLabs |
 
 **Lecteur de carnet** : le modèle **transcrit** (`[?]` pour un caractère illisible, `null` si illisible), confiance par champ, drapeaux, lectures alternatives, `bbox`.
-Il ne mappe pas les marques, ne normalise pas les dates, ne calcule rien, **ne transcrit ni nom ni adresse**. Ensuite `src/engine/booklet/` (navigateur) produit
+Il ne mappe pas les marques, ne normalise pas les dates, ne calcule rien. Il transcrit **le nom et l'adresse** tels qu'écrits pour pré-remplir l'écran de relecture (D20) : en mémoire seulement, jamais stockés ni journalisés ; ils voyagent dans `BookletReview` mais le moteur ne les lit jamais.
+Avertissements par champ : le serveur pose `fieldWarnings` (`unreadable_chars`, `low_confidence`, `multiple_readings`), **dérivés par le code** du texte (`[?]`), de `confidence` et de `dateReadingsRaw`, jamais écrits par le modèle ; l'interprétation ajoute `warnings` (`unknown_section`, `misplaced_section`, `copied_or_no_stamp`, `century_conflict`, `unknown_brand`). L'en-tête a ses propres `headerWarnings` (date de naissance ou NPA douteux : ils fixent l'âge et le canton). `needsPharmacistConfirmation` reste le seul verrou ; `bbox` peut être `null` (page entière). Ensuite `src/engine/booklet/` (navigateur) produit
 `InterpretedBookletEntry` : section depuis l'en-tête imprimé (jamais le numéro de page), siècle des années à 2 chiffres contrôlé par l'EXP, marque → antigènes via
 `brandMappings` (descripteur de l'étiquette sinon confirmation). Codes-barres ignorés (3/36 seulement passent le contrôle EAN-13). Le tout forme un `BookletReview`.
 **`src/server/llm.ts`** : timeout 20 s, 1 retry, 1 relance de réparation si JSON invalide, puis `fallbackUsed: true` → « information manquante » + saisie manuelle.
@@ -180,7 +181,7 @@ construit une KB candidate, relance tests et eval (`KB_PATH`), écrit `pipeline/
 - Aucune règle pour un cas → « je ne sais pas, vérifier <source> ». Fait inconnu qui change le verdict → question, jamais d'hypothèse silencieuse.
 - Données fictives uniquement. Moteur dans le navigateur ; âge, canton, situations et historique ne quittent pas l'appareil. Rien n'est stocké (pas de `localStorage`
   pour les données patient ; seuls langue et canton de la pharmacie). Server functions sans état, sans log des contenus.
-- **Question ouverte (garde-fou 6)** : photo du carnet vers un modèle de vision cloud ? Mitigations : ni nom ni adresse transcrits, saisie manuelle toujours disponible.
+- **Question ouverte (garde-fou 6)** : photo du carnet vers un modèle de vision cloud ? Mitigations : carnets fictifs ; nom et adresse transcrits pour le pré-remplissage mais gardés en mémoire seulement, jamais stockés ni journalisés (D20) ; serveur sans état ; saisie manuelle toujours disponible.
 
 ## 11. Réel vs simulé, par jalon
 

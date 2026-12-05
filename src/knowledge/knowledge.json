@@ -19988,6 +19988,51 @@
     {
       "citations": [
         {
+          "date": "2026-09-29",
+          "docId": "D05",
+          "page": 6,
+          "provenance": null,
+          "quote": "Eine einzelne Dosis mit einem zugelassenen Impfstoff gegen RSV, präferentiell vor oder zu Beginn einer RSV-Welle.",
+          "quoteLang": "de",
+          "section": null,
+          "title": "Empfehlungen zur Impfung und Immunisierung gegen das Respiratorische Synzytial-Virus (RSV), Update 2026 (BAG Bulletin 2026, 1, 36–88)",
+          "url": "https://www.bag.admin.ch/de/bag-bulletin-2026-1-36",
+          "version": "Published 29.09.2026"
+        },
+        {
+          "date": "2027-01-01",
+          "docId": "D02",
+          "page": 21,
+          "provenance": null,
+          "quote": "1 Dosis (einmalig)",
+          "quoteLang": "de",
+          "section": "4.20",
+          "title": "Referenzdokument Prophylaktische Impfungen (KLV Art. 12a)",
+          "url": "https://www.bag.admin.ch/dam/de/sd-web/i47oc0NkmKhD/KLV_Art.%2012a_Referenzdokument%20Prophylaktische%20Impfungen%20vom%201.%20Januar%202027.pdf",
+          "version": "Version of 01.01.2027 (replaces version of 01.07.2026)"
+        }
+      ],
+      "id": "RSV.SERIES.SINGLE_DOSE",
+      "layer": "recommendation",
+      "notes": "D05 p6: one dose with an approved RSV vaccine. D02 p21 schedule cell '1 Dosis (einmalig)' gives the number 1 (the RSV schedule in the KLV reference, also cited for the pregnancy row). The series is complete after one recorded dose. Added so the RSV single dose no longer relies on the removed fallback (PR #37 fix 2).",
+      "params": {
+        "completeDoNotRestart": false,
+        "doses": 1,
+        "minIntervalDays": null,
+        "scheduleMonths": []
+      },
+      "reviewStatus": "validated",
+      "reviewedAt": null,
+      "reviewedBy": null,
+      "templateKey": "rule.dose_series",
+      "type": "dose_count",
+      "vaccine": "rsv",
+      "validFrom": null,
+      "validTo": null
+    },
+    {
+      "citations": [
+        {
           "date": "2026-02",
           "docId": "D01",
           "page": 22,

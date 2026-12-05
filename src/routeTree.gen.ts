@@ -15,6 +15,7 @@ import { Route as ConsultationRouteImport } from './routes/consultation'
 import { Route as ExplainRouteImport } from './routes/explain'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
 import { Route as ResultRouteImport } from './routes/result'
+import { Route as ApiPingRouteImport } from './routes/api/ping'
 import { Route as InfoVaccineIdRouteImport } from './routes/info/$vaccineId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,6 +48,11 @@ const ResultRoute = ResultRouteImport.update({
   path: '/result',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPingRoute = ApiPingRouteImport.update({
+  id: '/api/ping',
+  path: '/api/ping',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InfoVaccineIdRoute = InfoVaccineIdRouteImport.update({
   id: '/info/$vaccineId',
   path: '/info/$vaccineId',
@@ -60,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/explain': typeof ExplainRoute
   '/how-it-works': typeof HowItWorksRoute
   '/result': typeof ResultRoute
+  '/api/ping': typeof ApiPingRoute
   '/info/$vaccineId': typeof InfoVaccineIdRoute
 }
 export interface FileRoutesByTo {
@@ -69,6 +76,7 @@ export interface FileRoutesByTo {
   '/explain': typeof ExplainRoute
   '/how-it-works': typeof HowItWorksRoute
   '/result': typeof ResultRoute
+  '/api/ping': typeof ApiPingRoute
   '/info/$vaccineId': typeof InfoVaccineIdRoute
 }
 export interface FileRoutesById {
@@ -79,6 +87,7 @@ export interface FileRoutesById {
   '/explain': typeof ExplainRoute
   '/how-it-works': typeof HowItWorksRoute
   '/result': typeof ResultRoute
+  '/api/ping': typeof ApiPingRoute
   '/info/$vaccineId': typeof InfoVaccineIdRoute
 }
 export interface FileRouteTypes {
@@ -90,6 +99,7 @@ export interface FileRouteTypes {
     | '/explain'
     | '/how-it-works'
     | '/result'
+    | '/api/ping'
     | '/info/$vaccineId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -99,6 +109,7 @@ export interface FileRouteTypes {
     | '/explain'
     | '/how-it-works'
     | '/result'
+    | '/api/ping'
     | '/info/$vaccineId'
   id:
     | '__root__'
@@ -108,6 +119,7 @@ export interface FileRouteTypes {
     | '/explain'
     | '/how-it-works'
     | '/result'
+    | '/api/ping'
     | '/info/$vaccineId'
   fileRoutesById: FileRoutesById
 }
@@ -118,6 +130,7 @@ export interface RootRouteChildren {
   ExplainRoute: typeof ExplainRoute
   HowItWorksRoute: typeof HowItWorksRoute
   ResultRoute: typeof ResultRoute
+  ApiPingRoute: typeof ApiPingRoute
   InfoVaccineIdRoute: typeof InfoVaccineIdRoute
 }
 
@@ -165,6 +178,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResultRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ping': {
+      id: '/api/ping'
+      path: '/api/ping'
+      fullPath: '/api/ping'
+      preLoaderRoute: typeof ApiPingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/info/$vaccineId': {
       id: '/info/$vaccineId'
       path: '/info/$vaccineId'
@@ -182,6 +202,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExplainRoute: ExplainRoute,
   HowItWorksRoute: HowItWorksRoute,
   ResultRoute: ResultRoute,
+  ApiPingRoute: ApiPingRoute,
   InfoVaccineIdRoute: InfoVaccineIdRoute,
 }
 export const routeTree = rootRouteImport

@@ -91,8 +91,15 @@ describe("facade: knowledge", () => {
     expect(realVaccines(withRules(noZoster, [zosterFrom65]))).toContain("zoster");
   });
 
-  it("still serves the patient explainers", () => {
-    expect(getPatientExplainers(["zoster", "rsv", "influenza"]).map((item) => item.vaccine)).toEqual(["zoster", "influenza"]);
+  it("serves the Part A drafts of knowledge.json for all eight vaccines, in the requested order (T20)", () => {
+    expect(getPatientExplainers(["zoster", "rsv", "influenza"]).map((item) => item.vaccine)).toEqual(["zoster", "rsv", "influenza"]);
+    const all = getPatientExplainers([...REAL_VACCINES]);
+    expect(all).toHaveLength(8);
+    for (const explainer of all) {
+      expect(explainer.status).toBe("draft");
+      expect(explainer.protectsAgainst.fr).not.toMatch(/Brouillon/);
+      expect(explainer.citations.length).toBeGreaterThan(0);
+    }
   });
 });
 

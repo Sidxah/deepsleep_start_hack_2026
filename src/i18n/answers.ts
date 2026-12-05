@@ -277,6 +277,10 @@ export const sentences = {
     de: (p) => `Impfung gegen Covid-19 empfohlen wegen erhöhtem Komplikationsrisiko: ${situationList(p.situations, "de")}.`,
     fr: (p) => `Vaccination contre le COVID-19 recommandée en raison d'un risque accru de complications : ${situationList(p.situations, "fr")}.`,
   }),
+  "reason.tbe_recommended_exposure": s<{ situations: string }>({
+    de: () => "FSME-Impfung empfohlen: Wohnort oder zeitweiser Aufenthalt in einem FSME-Risikogebiet.",
+    fr: () => "Vaccination contre l'encéphalite à tiques recommandée : domicile ou séjour temporaire dans une zone à risque.",
+  }),
   "reason.zoster_recommended_risk_group": s<{ situations: string }>({
     de: (p) => `Impfung gegen Herpes Zoster empfohlen wegen erhöhtem Risiko: ${situationList(p.situations, "de")}.`,
     fr: (p) => `Vaccination contre le zona recommandée en raison d'un risque accru : ${situationList(p.situations, "fr")}.`,

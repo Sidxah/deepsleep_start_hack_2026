@@ -7,9 +7,10 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 import { useT } from "@/i18n/ui";
 import { formatDateCH } from "@/i18n/display";
 import type { MandatoryLang, PatientExplainer } from "@/lib/contracts";
-import { patientQrUrl, patientReadAloudText } from "./presentation";
+import { patientQrUrl } from "./presentation";
+import type { ReadAloud } from "./voice";
 
-export type ReadAloud = (text: string, lang: MandatoryLang) => void;
+export type { ReadAloud };
 
 function Block({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return <div className="patient-block"><div className="patient-block-heading">{icon}<h3>{title}</h3></div><div className="patient-copy">{children}</div></div>;
@@ -31,7 +32,7 @@ export function PatientExplainerSection({ explainer, lang, nextDoseDate = null, 
     </Block>}
     <Block icon={<ArrowRight aria-hidden="true" />} title={t("patient.sideEffects")}><p>{explainer.sideEffects?.[lang] ?? t("patient.sideEffectsAsk")}</p></Block>
     <div className="patient-actions patient-no-print">
-      <Button variant="outline" onClick={() => onReadAloud(patientReadAloudText(explainer, lang), lang)}><Volume2 aria-hidden="true" />{t("patient.readAloud")}</Button>
+      <Button variant="outline" onClick={() => onReadAloud([explainer.vaccine], lang)}><Volume2 aria-hidden="true" />{t("patient.readAloud")}</Button>
       <Button variant="outline" onClick={() => setQrUrl(patientQrUrl(window.location.origin, explainer.vaccine, lang))}><QrCode aria-hidden="true" />{t("patient.qr")}</Button>
     </div>
     <footer className="patient-sources"><p className="font-medium">{t("patient.sources")}</p>

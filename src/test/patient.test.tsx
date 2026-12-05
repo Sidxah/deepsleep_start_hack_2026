@@ -1,16 +1,15 @@
 import { useEffect } from "react";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, Outlet, RouterProvider } from "@tanstack/react-router";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { AppStateProvider, useAppState } from "@/components/app/AppState";
 import { LanguagePageTitle } from "@/components/app/LanguagePageTitle";
 import { PatientWorkspace } from "@/components/patient/PatientWorkspace";
 import { PublicVaccineInfo } from "@/components/patient/PublicVaccineInfo";
 import { PublicSheet } from "@/components/patient/PublicSheet";
-import { buildSheet, sheetReadAloudText, sheetUrl, sheetVaccines } from "@/components/patient/sheetModel";
-import { PatientExplainerSection } from "@/components/patient/PatientExplainerSection";
-import { patientLanguage, patientQrUrl, patientReadAloudText } from "@/components/patient/presentation";
-import { voicePlaceholder } from "@/components/patient/voice";
+import { buildSheet, sheetUrl, sheetVaccines } from "@/components/patient/sheetModel";
+import { PatientExplainerSection, type ReadAloud } from "@/components/patient/PatientExplainerSection";
+import { patientLanguage, patientQrUrl } from "@/components/patient/presentation";
 import { Toaster } from "@/components/ui/sonner";
 import { ResultPage } from "@/routes/result";
 import { translate } from "@/i18n/ui";
@@ -22,7 +21,8 @@ const vaccines: VaccineId[] = ["influenza", "dtp_booster", "zoster"];
 const zosterDose: HistoryEntry = { id: "H-ZOS-1", antigens: ["zoster"], vaccine: "zoster", productClass: "adjuvanted_subunit_zoster", date: "2026-10-15", datePrecision: "day", dateAlternatives: [], doseNumber: 1, source: "booklet", bookletLineId: null, confirmedByPharmacist: true, documented: true };
 const input = () => ({ ...newPatientInput(), ageYears: 67, pharmacyCanton: "NE" as const, requestedVaccines: vaccines, hasVaccinationRecord: "yes" as const, history: [zosterDose] });
 
-async function openPatient(selected: VaccineId[] = vaccines, read = vi.fn(), lang: MandatoryLang = "fr") {
+/** `read: null` mounts the page with its own read-aloud (the real facade call); a spy replaces it otherwise. */
+async function openPatient(selected: VaccineId[] = vaccines, read: Mock<ReadAloud> | null = vi.fn<ReadAloud>(), lang: MandatoryLang = "fr") {
   function Shell() {
     const state = useAppState();
     useEffect(() => {
@@ -32,7 +32,7 @@ async function openPatient(selected: VaccineId[] = vaccines, read = vi.fn(), lan
     return <><LanguagePageTitle /><output aria-label="app-language">{state.lang}</output><Outlet /><Toaster /></>;
   }
   const root = createRootRoute({ component: Shell });
-  const explain = createRoute({ getParentRoute: () => root, path: "/explain", component: () => <PatientWorkspace onReadAloud={read} /> });
+  const explain = createRoute({ getParentRoute: () => root, path: "/explain", component: () => (read ? <PatientWorkspace onReadAloud={read} /> : <PatientWorkspace />) });
   const result = createRoute({ getParentRoute: () => root, path: "/result", component: ResultPage });
   const info = createRoute({ getParentRoute: () => root, path: "/info/$vaccineId", component: () => <PublicVaccineInfo id="zoster" lang="fr" onLanguageChange={() => {}} /> });
   const home = createRoute({ getParentRoute: () => root, path: "/", component: () => <h1>Home</h1> });
@@ -83,28 +83,44 @@ describe("Patient presentation and privacy", () => {
     expect(sheetVaccines("zoster-not_a_vaccine-influenza-67-NE")).toEqual(["influenza", "zoster"]);
   });
 
-  it("sends every reviewed sentence without rewriting to the read-aloud prop", async () => {
+  it("read-aloud asks for vaccine ids and a language only, never a text", async () => {
     const { read } = await openPatient();
-    const items = getPatientExplainers(vaccines);
+    const sheet = buildSheet(getPatientExplainers(vaccines), evaluateConsultation(input()), "fr", renderRef);
     fireEvent.click(screen.getByRole("button", { name: translate("fr", "patient.readAloud") }));
     expect(read).toHaveBeenCalledOnce();
-    const [spoken, spokenLang] = read.mock.calls[0] as [string, string];
-    expect(spokenLang).toBe("fr");
-    for (const item of items) {
-      for (const sentence of [item.protectsAgainst.fr, item.whyRecommended.fr, item.nextStep?.fr, item.sideEffects?.fr]) {
-        if (sentence !== undefined) expect(spoken).toContain(sentence);
-      }
-    }
-    expect(spoken).toBe(sheetReadAloudText(buildSheet(items, evaluateConsultation(input()), "fr", renderRef)));
-    expect(patientReadAloudText(items[0]!, "de")).toContain(items[0]!.protectsAgainst.de);
+    expect(read?.mock.calls[0]).toEqual([sheet.sections.map((section) => section.vaccine), "fr"]);
   });
 
-  it("read-aloud placeholder only shows a toast, without calling the network", async () => {
-    render(<Toaster />);
-    const fetchSpy = vi.spyOn(globalThis, "fetch");
-    act(() => voicePlaceholder("reviewed text", "fr"));
-    await screen.findByText(translate("fr", "patient.voicePending"));
-    expect(fetchSpy).not.toHaveBeenCalled();
+  it("read-aloud posts only vaccine ids and the language, plays the audio, and a second press stops it", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(new Blob([new Uint8Array([1, 2, 3])]), { status: 200, headers: { "content-type": "audio/mpeg" } }));
+    const play = vi.spyOn(window.HTMLMediaElement.prototype, "play").mockResolvedValue();
+    const pause = vi.spyOn(window.HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+    const revokeUrl = vi.fn();
+    Object.assign(URL, { createObjectURL: vi.fn(() => "blob:read-aloud"), revokeObjectURL: revokeUrl });
+    await openPatient(vaccines, null);
+    const sheet = buildSheet(getPatientExplainers(vaccines), evaluateConsultation(input()), "fr", renderRef);
+    fireEvent.click(screen.getByRole("button", { name: translate("fr", "patient.readAloud") }));
+    const stop = await screen.findByRole("button", { name: translate("fr", "patient.voiceStop") });
+    expect(fetchSpy).toHaveBeenCalledOnce();
+    const [url, init] = fetchSpy.mock.calls[0]!;
+    expect(url).toBe("/api/tts");
+    expect(JSON.parse(String(init?.body))).toEqual({ vaccines: sheet.sections.map((section) => section.vaccine), lang: "fr" });
+    expect(play).toHaveBeenCalledOnce();
+    fireEvent.click(stop);
+    await screen.findByRole("button", { name: translate("fr", "patient.readAloud") });
+    expect(pause).toHaveBeenCalled();
+    expect(revokeUrl).toHaveBeenCalledWith("blob:read-aloud");
+    expect(fetchSpy).toHaveBeenCalledOnce();
+    fetchSpy.mockRestore(); play.mockRestore(); pause.mockRestore();
+  });
+
+  it("read-aloud says plainly when the audio is not available, and the sheet stays", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ error: "no_key" }, { status: 503 }));
+    await openPatient(vaccines, null);
+    fireEvent.click(screen.getByRole("button", { name: translate("fr", "patient.readAloud") }));
+    await screen.findByText(translate("fr", "patient.voiceUnavailable"));
+    expect(screen.getByRole("button", { name: translate("fr", "patient.readAloud") })).toBeInTheDocument();
+    fetchSpy.mockRestore();
   });
 
   it("uses only the facade next-dose date and calls native printing", async () => {

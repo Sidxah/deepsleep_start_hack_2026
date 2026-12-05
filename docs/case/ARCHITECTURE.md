@@ -22,7 +22,7 @@ docs/case/data/*.pdf ──pymupdf (page par page)──┐                ┌�
                                                                  ┌──────▼──────── SERVEUR (Worker, fetch) ───────┐
                                                                  │ src/server/booklet.ts  → vision Nebius (Gemini?)│
                                                                  │ src/server/parse-question.ts → Nebius (repli)  │
-                                                                 │ src/server/voice-token.ts → ElevenLabs          │
+                                                                 │ src/server/voice.ts → ElevenLabs                │
                                                                  │ src/server/llm.ts : 20 s, 1 retry, repli        │
                                                                  └─────────────────────────────────────────────────┘
 ```
@@ -111,7 +111,7 @@ Le serveur ne voit **jamais** l'âge, le canton ou l'historique saisis. Trois fo
 |---|---|---|---|
 | `booklet.ts` (`readBooklet`) | `ReadBookletRequest` (1 page par appel, 4 en parallèle côté client) | `BookletReading` | vision Nebius (Gemini si mesuré meilleur, D6) |
 | `parse-question.ts` (`parseQuestionOnServer`, route `/api/parse`) | `ParseQuestionRequest` | `{ fields, model }` (champs fixes, le navigateur fusionne) | Nebius, seulement si le parse local (`src/engine/parse-local.ts`) ne reconnaît rien (D30) |
-| `voice-token.ts` (`voiceToken`) | — | `VoiceTokenResponse` | ElevenLabs |
+| `voice.ts` (`speak`, route `POST /api/tts`) | `{ vaccines, lang }` | `audio/mpeg` of the stored explainer text | ElevenLabs |
 
 **Lecteur de carnet** : le modèle **transcrit** (`[?]` pour un caractère illisible, `null` si illisible), confiance par champ, drapeaux, lectures alternatives, `bbox`.
 Il ne mappe pas les marques, ne normalise pas les dates, ne calcule rien. Il transcrit **le nom et l'adresse** tels qu'écrits pour pré-remplir l'écran de relecture (D20) : en mémoire seulement, jamais stockés ni journalisés ; ils voyagent dans `BookletReview` mais le moteur ne les lit jamais.

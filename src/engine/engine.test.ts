@@ -377,9 +377,12 @@ describe("follow-up questions", () => {
 
 describe("vaccines without rule rows", () => {
   it("answers 'information missing' with a place to check, never a status", () => {
-    const result = run({ ageYears: 67, pharmacyCanton: "NE" });
+    // Rows of four vaccines removed, so the test holds whichever vaccines are encoded today.
+    const missing = ["covid19", "tbe", "rsv", "meningococcal"] as const;
+    const partialKb = { ...kb, rules: kb.rules.filter((rule) => !(missing as readonly string[]).includes(rule.vaccine)) };
+    const result = evaluate(input({ ageYears: 67, pharmacyCanton: "NE" }), partialKb, TODAY);
     expect(result.verdicts.map((item) => item.vaccine)).toEqual(["dtp_booster", "influenza", "covid19", "zoster", "pneumococcal", "tbe", "rsv", "meningococcal"]);
-    for (const vaccine of ["covid19", "tbe", "rsv", "meningococcal"] as const) {
+    for (const vaccine of missing) {
       const card = cardOf(result.verdicts, vaccine);
       expect(card.status).toBe("information_missing");
       expect(card.reasons[0]?.key).toBe("reason.no_rule_encoded");

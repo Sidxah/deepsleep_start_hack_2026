@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { PatientIdentity, RecordedAnswers } from "@/components/app/AppState";
 import { useAppState } from "@/components/app/AppState";
 import { CorrectionDialog } from "@/components/booklet/CorrectionDialog";
-import { pendingEntries, updateEntry } from "@/components/booklet/review";
+import { birthDateDoubts, confirmAllPending, confirmBirthDate, pendingCount, updateEntry } from "@/components/booklet/review";
 import { validBirthDate } from "@/components/consultation/facts";
 import { formatDateCH } from "@/i18n/display";
 import { useT } from "@/i18n/ui";
@@ -40,7 +40,8 @@ export function BookletForm({ review, onReview, identity, onIdentity, questions,
   const { lang } = useAppState();
   const [correcting, setCorrecting] = useState<InterpretedBookletEntry | null>(null);
   const [birthText, setBirthText] = useState(formatDateCH(review.birthDate) || (review.reading.header.birthDateRaw ?? ""));
-  const pending = pendingEntries(review).length;
+  const pending = pendingCount(review);
+  const birthDoubts = birthDateDoubts(review);
   const header = review.reading.header;
   const birthInvalid = birthText.trim() !== "" && validBirthDate(birthText) === null;
 
@@ -84,9 +85,18 @@ export function BookletForm({ review, onReview, identity, onIdentity, questions,
                 const next = event.target.value;
                 setBirthText(next);
                 const iso = validBirthDate(next);
-                if (iso !== review.birthDate) onReview({ ...review, birthDate: iso });
+                // Retyping the date is the pharmacist's answer to its warning.
+                if (iso !== review.birthDate) onReview(confirmBirthDate({ ...review, birthDate: iso }));
               }}
             />
+            {birthDoubts.length > 0 && (
+              <span className="mt-[6px] flex items-center gap-2">
+                <span className="min-w-0 flex-1 text-[13.5px] text-destructive">
+                  {[...new Set(birthDoubts.map((w) => t(`warning.reason.${w.reason}`, { field: t("warning.field.birthDate") })))].join(" · ")}
+                </span>
+                <button type="button" className={smallDark} onClick={() => onReview(confirmBirthDate(review))}>{t("booklet.confirm")}</button>
+              </span>
+            )}
           </label>
           <div className="min-w-0">
             <span className={fieldLabel}>{t("v3.addressAsWritten")}</span>
@@ -101,6 +111,12 @@ export function BookletForm({ review, onReview, identity, onIdentity, questions,
         <div className="mb-[14px] flex flex-wrap items-baseline gap-3">
           <h2 className="m-0 font-heading text-[18px] font-medium">{t("v3.entriesTitle")}</h2>
           <span className="text-[14px] text-muted-foreground">{t("v3.entries", { n: review.entries.length })}</span>
+          {review.reading.status === "partial" && <span className="text-[13.5px] text-destructive">{t("v3.partialReading")}</span>}
+          {pending > 1 && (
+            <button type="button" className={`${smallLight} ml-auto`} onClick={() => onReview(confirmAllPending(review))}>
+              {t("v3.confirmAll", { n: pending })}
+            </button>
+          )}
         </div>
         <div className={`${COLUMNS} pb-2 text-[13px] text-faint`}>
           <span>{t("v3.col.date")}</span><span>{t("v3.col.vaccine")}</span><span>{t("v3.col.written")}</span><span />

@@ -90,11 +90,12 @@ export function inputFromBooklet(review: BookletReview, input: PatientInput, adu
   };
 }
 
-/** Booklet sections that hold the doses of one of the eight vaccines. */
-const SECTION_VACCINE: Partial<Record<BookletSectionType, VaccineId>> = {
-  tbe: "tbe",
-  influenza: "influenza",
-  dtp_polio: "dtp_booster",
+/** Booklet sections that hold the doses of the eight vaccines ("other": the vaccines without a table of their own). */
+const SECTION_VACCINES: Partial<Record<BookletSectionType, VaccineId[]>> = {
+  tbe: ["tbe"],
+  influenza: ["influenza"],
+  dtp_polio: ["dtp_booster"],
+  other: ["covid19", "zoster", "pneumococcal", "meningococcal", "rsv"],
 };
 
 /**
@@ -104,10 +105,7 @@ const SECTION_VACCINE: Partial<Record<BookletSectionType, VaccineId>> = {
  */
 export function withUnphotographedSections(result: ConsultationResult, review: BookletReview): ConsultationResult {
   const missing = new Set(
-    review.reading.sectionsNotPhotographed.flatMap((section) => {
-      const vaccine = SECTION_VACCINE[section];
-      return vaccine ? [vaccine] : [];
-    }),
+    review.reading.sectionsNotPhotographed.flatMap((section) => SECTION_VACCINES[section] ?? []),
   );
   if (missing.size === 0) return result;
   const history = historyFromReview(review);

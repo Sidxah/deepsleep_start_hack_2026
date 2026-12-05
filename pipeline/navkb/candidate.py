@@ -12,7 +12,7 @@ import json
 import re
 
 from . import constants as C
-from . import brands, excel
+from . import brands, downloads, excel, variants
 from .errors import PipelineError
 from .metadata import sha256_of
 from .models import dump
@@ -57,6 +57,7 @@ def load_test_score(path: Path = TEST_SCORE) -> dict | None:
 def assemble() -> dict:
     data = excel.read_all()
     sources = [dump(source) for source in data["sources"]] + [dump(brands.source())]
+    sources += [dump(source) for source in downloads.sources()]  # official French versions saved by hand (F02, F03)
     permissions = {key: dump(row) for key, row in data["cantonPermissions"].items()}
     cantons = {code: dump(info) for code, info in data["cantons"].items()}
 
@@ -70,6 +71,7 @@ def assemble() -> dict:
         conflict_module.attach_conflict_ids(permissions, conflicts)
 
     release = load_release()
+    by_id = {source["id"]: source for source in sources}
     return {
         "schemaVersion": 1,
         "knowledgeVersion": release["knowledgeVersion"],
@@ -84,7 +86,8 @@ def assemble() -> dict:
         "conflicts": conflicts,
         "brandMappings": [dump(mapping) for mapping in brands.mappings()],  # #52, source S01
         "glossary": [],
-        "patientExplainers": load_explainers(sources={source["id"]: source for source in sources}),  # T20
+        "patientExplainers": load_explainers(sources=by_id),  # T20
+        "quoteVariants": variants.load(by_id),  # cited passages in the other languages (display only)
         "changeLog": release["changeLog"],
         "testScore": load_test_score(),
     }

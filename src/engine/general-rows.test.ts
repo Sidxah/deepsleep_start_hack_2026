@@ -1,5 +1,5 @@
 /**
- * Rows added in D31: contraindications valid for every vaccination (D01 p43), general conditions of
+ * Rows added in D34: contraindications valid for every vaccination (D01 p43), general conditions of
  * 20 more cantons (sheet Cantons), OKP indications for zoster and COVID-19 that had a recommendation
  * row but no coverage row. Run on the official knowledge.json. Patients are fictional.
  */

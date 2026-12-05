@@ -16,10 +16,10 @@ export function evaluateMedicalOrder(
   context: EngineContext,
 ): RuleOutcome<MedicalOrderValue> {
   let applies: Tri = anyOf(rule.params.whenAny, context.facts).result;
-  if (applies !== false) {
+  if (applies !== 0) {
     for (const exception of rule.params.exceptions) {
       const holds = allOf(exception.whenAll, context.facts).result;
-      if (holds === true) applies = false;
+      if (holds === 1) applies = 0;
       // An exception that cannot be checked does not lift the requirement: the stricter answer stands.
     }
   }

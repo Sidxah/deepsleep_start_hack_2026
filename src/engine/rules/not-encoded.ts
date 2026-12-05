@@ -18,5 +18,5 @@ export function isNotEncoded(rule: Rule): boolean {
 }
 
 export function evaluateNotEncoded(rule: Rule): RuleOutcome<null> {
-  return { ruleId: rule.id, applies: "unknown", value: null, steps: [], citations: rule.citations };
+  return { ruleId: rule.id, applies: -1, value: null, steps: [], citations: rule.citations };
 }

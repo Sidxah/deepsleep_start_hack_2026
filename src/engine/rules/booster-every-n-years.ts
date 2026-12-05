@@ -95,7 +95,7 @@ export function evaluateBooster(
 
   return {
     ruleId: rule.id,
-    applies: years === null ? "unknown" : true,
+    applies: years === null ? -1 : 1,
     value: { years, next, reached, missing, intervalSentence },
     steps,
     citations: rule.citations,

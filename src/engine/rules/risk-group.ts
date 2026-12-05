@@ -16,7 +16,7 @@ export interface RiskGroupValue {
 }
 
 export function evaluateRiskGroup(rule: RiskGroupRule, context: EngineContext): RuleOutcome<RiskGroupValue> {
-  let applies: Tri = false;
+  let applies: Tri = 0;
   let level: RecommendationLevel | null = null;
   let referToDoctor = false;
   const matched: string[] = [];
@@ -25,12 +25,12 @@ export function evaluateRiskGroup(rule: RiskGroupRule, context: EngineContext): 
 
   for (const tier of tiers) {
     const band = ageInBand(context.age, tier.minAgeYears, tier.maxAgeYearsExclusive);
-    if (band === false) continue;
+    if (band === 0) continue;
     const conditions = tier.anyOf === "all" ? null : tier.anyOf;
     const summary = conditions === null ? null : anyOf(conditions, context.facts);
-    const holds: Tri = summary === null ? true : summary.result;
-    if (band === true && holds === true) {
-      applies = true;
+    const holds: Tri = summary === null ? 1 : summary.result;
+    if (band === 1 && holds === 1) {
+      applies = 1;
       level = level ?? tier.level;
       referToDoctor = referToDoctor || tier.referToDoctor;
       if (conditions !== null && summary !== null) {
@@ -41,16 +41,16 @@ export function evaluateRiskGroup(rule: RiskGroupRule, context: EngineContext): 
           if (citation) matchedCitations.push(citation);
         }
       }
-    } else if (applies !== true && holds !== false) {
-      applies = "unknown";
+    } else if (applies !== 1 && holds !== 0) {
+      applies = -1;
     }
   }
 
   const header = rule.citations[0];
   const citations =
-    applies === true && matchedCitations.length > 0 && header ? [header, ...matchedCitations] : rule.citations;
+    applies === 1 && matchedCitations.length > 0 && header ? [header, ...matchedCitations] : rule.citations;
   const reason = sentence(rule.templateKey, { situations: matched.join(",") });
   const steps =
-    applies === true ? [step("select_rule", reason, { ruleId: rule.id, citation: citations[1] ?? citations[0] ?? null })] : [];
+    applies === 1 ? [step("select_rule", reason, { ruleId: rule.id, citation: citations[1] ?? citations[0] ?? null })] : [];
   return { ruleId: rule.id, applies, value: { level, referToDoctor, matched, reason }, steps, citations };
 }

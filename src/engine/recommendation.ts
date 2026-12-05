@@ -85,8 +85,8 @@ function evaluateIndication(vaccine: VaccineId, context: EngineContext): Indicat
   }
 
   const positiveAge = ageRules.filter((item) => item.value.level !== "not_recommended");
-  const matchedAge = positiveAge.find((item) => item.applies === true);
-  const matchedRisk = riskRules.filter((item) => item.applies === true);
+  const matchedAge = positiveAge.find((item) => item.applies === 1);
+  const matchedRisk = riskRules.filter((item) => item.applies === 1);
   const matched: RuleOutcome<{ reason: TemplateRef }>[] = [...(matchedAge ? [matchedAge] : []), ...matchedRisk];
   const first = matched[0];
   if (first) {
@@ -103,7 +103,7 @@ function evaluateIndication(vaccine: VaccineId, context: EngineContext): Indicat
   if (ageUndecided) return { state: "age_missing", reason: null, steps: [], citations: [], ruleIds: [] };
 
   // No recommendation applies to the entered facts. A "may be considered" row supplies the sentence.
-  const optional = ageRules.find((item) => item.value.level === "not_recommended" && item.applies === true);
+  const optional = ageRules.find((item) => item.value.level === "not_recommended" && item.applies === 1);
   return {
     state: "not_indicated",
     reason: optional ? optional.value.reason : ref("reason.not_indicated_from_inputs", {}),
@@ -406,7 +406,7 @@ function noDocumentedDose(vaccine: VaccineId, context: EngineContext, extraReaso
   );
   const catchup = catchupRule ? evaluateCatchupMatrix(catchupRule, statusUnknown) : null;
   const readStep = step("read_input", ref("calc.no_documented_dose", {}));
-  if (catchup && catchup.applies === true && catchup.value.referByDefault) {
+  if (catchup && catchup.applies === 1 && catchup.value.referByDefault) {
     const citation = catchup.citations[0] ?? null;
     // The referral sentence is shown once, in the doctor block (with its passage), not as a status reason too.
     return result("information_missing", [ref("reason.no_documented_dose", {}), ...extraReasons], {

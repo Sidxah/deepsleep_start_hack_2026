@@ -8,8 +8,14 @@ export function validAge(value: number | null): boolean {
   return value !== null && Number.isInteger(value) && value >= 0 && value <= 120;
 }
 
+/** A day typed as 26.08.2003, 26/08/2003, 26-08-2003 or 6.8.2003, written the Swiss way (DD.MM.YYYY). */
+function swissDay(text: string): string {
+  const parts = /^\s*(\d{1,2})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(\d{4})\s*$/.exec(text);
+  return parts ? `${parts[1]!.padStart(2, "0")}.${parts[2]!.padStart(2, "0")}.${parts[3]}` : text;
+}
+
 export function validBirthDate(text: string): string | null {
-  const iso = parseDateCH(text);
+  const iso = parseDateCH(swissDay(text));
   if (!iso) return null;
   const [year, month, day] = iso.split("-").map(Number);
   if (year === undefined || month === undefined || day === undefined || year < 1) return null;

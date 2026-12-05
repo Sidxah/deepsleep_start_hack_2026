@@ -639,3 +639,13 @@ describe("V3 question box of the answer: the parser names facts, the engine answ
     expect(memory().result).toBeNull();
   });
 });
+
+describe("V3 birth date: the separators a pharmacist types", () => {
+  it.each(["02/08/1959", "02-08-1959", "2.8.1959", "02.08.1959"])("%s gives the age at once", async (typed) => {
+    await openHome("fr", "NE");
+    const ageField = screen.getByLabelText(translate("fr", "v3.age"));
+    fireEvent.change(screen.getByLabelText(translate("fr", "v3.birthDate")), { target: { value: typed } });
+    const age = facade.ageFromBirthDate("1959-08-02", facade.newPatientInput().referenceDate);
+    expect(ageField).toHaveValue(String(age));
+  });
+});

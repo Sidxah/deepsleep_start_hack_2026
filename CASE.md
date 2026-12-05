@@ -4,7 +4,6 @@
 > Facts below come from the data pack (`docs/case/`); page refs: D01 Impfplan 2026, D02 KLV Art. 12a Referenzdokument 01.01.2027,
 > D03 BAG Kommentar KLV, D04 pharmaSuisse 11.11.2026, D05 BAG Bulletin RSV 29.09.2026, T01 cantonal table. Details: `docs/case/DATA_MAP.md`.
 > Architecture: `docs/case/ARCHITECTURE.md`. Types: `src/lib/contracts.ts`. UI facade: `src/lib/engine.ts`. Rules: `src/knowledge/knowledge.json`.
-> Plan and prompts: `docs/case/FABLE_KICKOFF.md` (back end), `docs/case/LOVABLE_PROMPTS.md` (front end).
 > "TO VERIFY" = not confirmed, never state it as fact.
 
 ## Partner & case

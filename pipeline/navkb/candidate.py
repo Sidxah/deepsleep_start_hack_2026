@@ -19,6 +19,7 @@ from .models import dump
 from pathlib import Path
 
 from .paths import SEED_RELEASE, SOURCES_METADATA, TEST_SCORE
+from .explainers import load_explainers
 from .proposals import rules_for_build
 
 
@@ -83,7 +84,7 @@ def assemble() -> dict:
         "conflicts": conflicts,
         "brandMappings": [],
         "glossary": [],
-        "patientExplainers": [],
+        "patientExplainers": load_explainers(sources={source["id"]: source for source in sources}),  # T20
         "changeLog": release["changeLog"],
         "testScore": load_test_score(),
     }

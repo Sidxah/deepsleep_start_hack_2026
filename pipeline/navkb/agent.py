@@ -466,7 +466,7 @@ def _markdown_changes(changes: list[dict]) -> str:
     lines = ["", "## Rule rows read by the model (D31), checked by the validator", ""]
     for change in changes:
         state = "accepted" if change["accepted"] else "REJECTED: " + "; ".join(change.get("messages") or [])
-        lines.append(f"- {change['action']} {change['ruleId']}: {change.get('reason') or ''} ({state})")
+        lines.append(f"- {change['action']} {change['ruleId']}: {(change.get('reason') or {}).get('de', '')} ({state})")
     return "\n".join(lines) + "\n"
 
 

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { useAppState } from "@/components/app/AppState";
 import { useT, type UiKey } from "@/i18n/ui";
 
 /**
@@ -9,7 +10,8 @@ import { useT, type UiKey } from "@/i18n/ui";
  * this computer only. The page shows what the agent answers; it never decides whether a rule changed.
  * For a changed PDF a language model proposes rule rows (D31); the agent's validator has already checked
  * each one, and the page only shows the result: the files that were updated, the proposed rule changes,
- * what a human must re-read, and the signature that applies a proposal.
+ * what a human must re-read, and the signature that applies a proposal. It is written for a pharmacist:
+ * vaccine and document names instead of rule ids and file codes, no model, token or version details.
  */
 export const AGENT_URL = "http://127.0.0.1:8766";
 
@@ -51,10 +53,13 @@ export interface AgentQuote {
   quote: string | null;
 }
 
+/** The model's one-line reason, in German and French (a plain string from an older agent serves both). */
+export type AgentReason = string | { de: string; fr: string };
+
 export interface AgentChange {
   action: "keep" | "modify" | "retire" | "add" | "review";
   ruleId: string;
-  reason: string;
+  reason: AgentReason;
   accepted: boolean;
   messages: string[];
   before?: Params | undefined;
@@ -68,7 +73,7 @@ export interface AgentImpact {
   ruleId: string;
   page: number | null;
   quote: string;
-  reason: string;
+  reason: AgentReason;
   verified: boolean;
 }
 
@@ -125,6 +130,87 @@ type State =
   | { kind: "error"; message: string }
   | { kind: "done"; result: AgentCheck };
 
+/** Rule id prefix -> the vaccine it is about (same ids as the rest of the app). */
+const VACCINE_OF_PREFIX: Record<string, string> = {
+  COV: "covid19",
+  DTP: "dtp_booster",
+  FLU: "influenza",
+  MEN: "meningococcal",
+  PNC: "pneumococcal",
+  RSV: "rsv",
+  TBE: "tbe",
+  ZOS: "zoster",
+};
+
+/** Rule id prefix -> topic of the rules that are not about one vaccine. */
+const TOPIC_OF_PREFIX: Record<string, UiKey> = {
+  COADMIN: "kbAgent.topic.coadmin",
+  MO: "kbAgent.topic.medicalOrder",
+  OKP: "kbAgent.topic.coverage",
+  PP: "kbAgent.topic.pharmacy",
+};
+
+const PERMISSION_LABELS: Record<string, UiKey> = {
+  Allowed: "kbAgent.perm.allowed",
+  "Not in cantonal list": "kbAgent.perm.notListed",
+  "Follow-up doses only": "kbAgent.perm.followUp",
+};
+
+type T = ReturnType<typeof useT>;
+
+/** What a rule is about, in words a pharmacist reads: "Zona (herpès zoster)", "Ordonnance médicale". */
+function topic(t: T, ruleId: string): string {
+  const prefix = ruleId.split(".")[0] ?? "";
+  const vaccine = VACCINE_OF_PREFIX[prefix];
+  if (vaccine) return t(`vaccine.${vaccine}` as UiKey);
+  const key = TOPIC_OF_PREFIX[prefix];
+  return key ? t(key) : ruleId;
+}
+
+function canton(t: T, code: string): string {
+  const key = `canton.${code}` as UiKey;
+  try {
+    return t(key);
+  } catch {
+    return code;
+  }
+}
+
+/** A cantonal row key "NE|pneumococcal" read as "Neuchâtel · Pneumocoques". */
+function permissionTitle(t: T, key: string): string {
+  const [code = "", vaccine = ""] = key.split("|");
+  const name = VACCINE_OF_PREFIX[vaccine.toUpperCase()] ?? vaccine;
+  let vaccineLabel: string;
+  try {
+    vaccineLabel = t(`vaccine.${name}` as UiKey);
+  } catch {
+    vaccineLabel = vaccine;
+  }
+  return `${canton(t, code)} · ${vaccineLabel}`;
+}
+
+function permissionLabel(t: T, label: string | null): string | null {
+  if (label === null) return null;
+  const key = PERMISSION_LABELS[label];
+  return key ? t(key) : label;
+}
+
+/** "01_Official_documents/BAG_Schweizerischer_Impfplan_2026_DE.pdf" -> "BAG Schweizerischer Impfplan 2026 DE". */
+function documentName(file: string): string {
+  return (file.split("/").pop() ?? file).replace(/\.[a-z0-9]+$/i, "").replace(/_/g, " ");
+}
+
+function reasonText(reason: AgentReason, lang: "de" | "fr"): string {
+  return typeof reason === "string" ? reason : reason[lang] || reason.de || reason.fr || "";
+}
+
+/** Document names by source id (D01 -> its file name), so quotes cite a document, not a code. */
+function documentsById(files: AgentFile[]): Record<string, string> {
+  return Object.fromEntries(
+    files.filter((f) => f.sourceId).map((f) => [f.sourceId as string, documentName(f.file)]),
+  );
+}
+
 const statusVariant: Record<FileStatus, "outline" | "secondary" | "destructive" | "default"> = {
   unchanged: "outline",
   modified: "default",
@@ -147,7 +233,7 @@ export function KbAgentPanel({ fetchImpl = fetch }: { fetchImpl?: FetchLike }) {
   const [scan, setScan] = useState<AgentScan | null>(null);
   const [state, setState] = useState<State>({ kind: "idle" });
   const [approver, setApprover] = useState("");
-  const [applied, setApplied] = useState<string | null>(null);
+  const [applied, setApplied] = useState(false);
 
   const fail = useCallback((error: unknown) => {
     setState(
@@ -165,10 +251,10 @@ export function KbAgentPanel({ fetchImpl = fetch }: { fetchImpl?: FetchLike }) {
 
   async function runCheck() {
     setState({ kind: "checking" });
-    setApplied(null);
+    setApplied(false);
     try {
       const result = await call<AgentCheck>(fetchImpl, "/check", {});
-      setScan((previous) => ({ ...result, llmModel: previous?.llmModel }));
+      setScan(result);
       setState({ kind: "done", result });
     } catch (error) {
       fail(error);
@@ -177,11 +263,8 @@ export function KbAgentPanel({ fetchImpl = fetch }: { fetchImpl?: FetchLike }) {
 
   async function applyProposal(id: string) {
     try {
-      const { version } = await call<{ version: string }>(fetchImpl, "/apply", {
-        id,
-        by: approver.trim(),
-      });
-      setApplied(version);
+      await call<{ version: string }>(fetchImpl, "/apply", { id, by: approver.trim() });
+      setApplied(true);
       setState({ kind: "idle" });
       refresh();
     } catch (error) {
@@ -193,21 +276,6 @@ export function KbAgentPanel({ fetchImpl = fetch }: { fetchImpl?: FetchLike }) {
     <section className="mx-auto w-full max-w-[960px] px-4 py-6 lg:px-6">
       <h1 className="text-[26px] font-semibold leading-tight">{t("page.kbAgent")}</h1>
       <p className="mt-2 max-w-[760px] text-muted-foreground">{t("kbAgent.intro")}</p>
-      {scan && (
-        <p className="mt-3 text-sm text-muted-foreground">
-          <span className="font-mono">
-            {t("kbAgent.version", { version: scan.knowledgeVersion })}
-          </span>
-          {scan.llmModel !== undefined && (
-            <>
-              {" · "}
-              {scan.llmModel
-                ? t("kbAgent.llm.model", { model: scan.llmModel })
-                : t("kbAgent.llm.none")}
-            </>
-          )}
-        </p>
-      )}
 
       <Button className="mt-4" onClick={runCheck} disabled={state.kind === "checking"}>
         {state.kind === "checking" ? t("kbAgent.checking") : t("kbAgent.check")}
@@ -225,7 +293,7 @@ export function KbAgentPanel({ fetchImpl = fetch }: { fetchImpl?: FetchLike }) {
       )}
       {applied && (
         <p role="status" className="mt-4 border-l-2 border-status-ok pl-3 font-medium">
-          {t("kbAgent.applied", { version: applied })}
+          {t("kbAgent.applied")}
         </p>
       )}
 
@@ -257,58 +325,39 @@ function Result({
   const t = useT();
   const changes = result.changes ?? [];
   const proposed = changes.filter((c) => c.accepted && PROPOSED.includes(c.action));
-  const kept = changes.filter((c) => c.action === "keep").map((c) => c.ruleId);
+  const kept = changes.filter((c) => c.action === "keep").length;
+  const documents = documentsById(result.files);
+  const permissions = result.proposal?.permissions ?? [];
   return (
     <div className="mt-6 space-y-6" data-verdict={result.verdict}>
-      <div className={`border-l-2 pl-3 ${verdictAccent[result.verdict]}`}>
-        <p className="font-medium">{t(`kbAgent.verdict.${result.verdict}` as UiKey)}</p>
-        <p className="mt-1 text-xs text-muted-foreground">
-          {t("kbAgent.duration", { s: result.seconds })}
-          {result.llm && (
-            <>
-              {" · "}
-              {t("kbAgent.llm.title", {
-                model: result.llm.model,
-                calls: result.llm.calls,
-                s: result.llm.seconds,
-                tokens: result.llm.tokens,
-              })}
-            </>
-          )}
-        </p>
-      </div>
+      <p className={`border-l-2 pl-3 font-medium ${verdictAccent[result.verdict]}`}>
+        {t(`kbAgent.verdict.${result.verdict}` as UiKey)}
+      </p>
 
       <UpdatedFiles files={result.files} changedPages={result.changedPages} />
 
-      {(proposed.length > 0 || (result.proposal?.permissions.length ?? 0) > 0) && (
+      {(proposed.length > 0 || permissions.length > 0) && (
         <div>
           <h2 className="text-lg font-semibold">{t("kbAgent.suggestions")}</h2>
           <div className="mt-3 space-y-3">
-            {result.proposal?.permissions.map((row) => (
+            {permissions.map((row) => (
               <article key={row.key} className="rounded-xl border p-4" data-testid="kb-suggestion">
-                <p className="text-sm font-medium">
-                  {t("kbAgent.permissionRow", { key: row.key })}
+                <p className="font-medium">{permissionTitle(t, row.key)}</p>
+                <p className="mt-2 text-sm">
+                  <span className="text-muted-foreground line-through">
+                    {permissionLabel(t, row.labelBefore) ?? "—"}
+                  </span>
+                  {" → "}
+                  <span className="font-medium">{permissionLabel(t, row.labelAfter) ?? "—"}</span>
                 </p>
-                <BeforeAfter rows={[{ key: "", before: row.labelBefore, after: row.labelAfter }]} />
               </article>
             ))}
             {proposed.map((change) => (
-              <Suggestion key={change.ruleId} change={change} />
+              <Suggestion key={change.ruleId} change={change} documents={documents} />
             ))}
           </div>
-          {result.proposal && (
-            <>
-              <IdList
-                title={t("kbAgent.conflictsRemoved")}
-                ids={result.proposal.conflictsRemoved}
-              />
-              <IdList title={t("kbAgent.conflictsAdded")} ids={result.proposal.conflictsAdded} />
-            </>
-          )}
-          {kept.length > 0 && (
-            <p className="mt-3 text-xs text-muted-foreground">
-              {t("kbAgent.keptByModel", { ids: kept.join(", ") })}
-            </p>
+          {kept > 0 && (
+            <p className="mt-3 text-xs text-muted-foreground">{t("kbAgent.kept", { n: kept })}</p>
           )}
         </div>
       )}
@@ -327,7 +376,7 @@ function Result({
   );
 }
 
-/** Only the files whose sha256 differs from knowledge.json (or that are new or missing). */
+/** Only the documents that changed (or are new or missing), by name, with their changed pages. */
 function UpdatedFiles({
   files,
   changedPages,
@@ -355,10 +404,7 @@ function UpdatedFiles({
               <Badge variant={statusVariant[file.status]}>
                 {t(`kbAgent.status.${file.status}` as UiKey)}
               </Badge>
-              <span className="text-sm">
-                {file.sourceId && <span className="font-mono">{file.sourceId} · </span>}
-                {file.file.split("/").pop()}
-              </span>
+              <span className="text-sm">{documentName(file.file)}</span>
               {pages && pages.length > 0 && (
                 <span className="text-xs text-muted-foreground">
                   {t("kbAgent.pages", { pages: pages.join(", ") })}
@@ -372,26 +418,39 @@ function UpdatedFiles({
   );
 }
 
-/** One proposed rule change: what the model says and the quotes that prove it (old struck through, new found verbatim). */
-function Suggestion({ change }: { change: AgentChange }) {
+/** One proposed rule change: what it is about, the model's summary, and the quotes that prove it
+ * (current text struck through, new text found verbatim in the new document). */
+function Suggestion({
+  change,
+  documents,
+}: {
+  change: AgentChange;
+  documents: Record<string, string>;
+}) {
   const t = useT();
+  const { lang } = useAppState();
   const before = change.quotesBefore ?? [];
   const after = change.quotesAfter ?? [];
   const removed = before.filter((q) => !after.some((a) => a.quote === q.quote));
   const added = after.filter((q) => !before.some((b) => b.quote === q.quote));
+  const reason = reasonText(change.reason, lang);
+  const where = (q: AgentQuote) => ({
+    doc: (q.docId && documents[q.docId]) ?? q.docId ?? "?",
+    page: q.page ?? "?",
+  });
   return (
     <article className="rounded-xl border p-4" data-testid="kb-suggestion">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-sm font-medium">{change.ruleId}</span>
+        <span className="font-medium">{topic(t, change.ruleId)}</span>
         <Badge>{t(`kbAgent.action.${change.action}` as UiKey)}</Badge>
         <Badge variant="outline" className="border-status-ok text-status-ok">
           {t("kbAgent.change.accepted")}
         </Badge>
       </div>
-      {change.reason && (
+      {reason && (
         <p className="mt-2 text-sm">
           <span className="text-muted-foreground">{t("kbAgent.reasonLabel")} </span>
-          {change.reason}
+          {reason}
         </p>
       )}
       {(removed.length > 0 || added.length > 0) && (
@@ -399,7 +458,7 @@ function Suggestion({ change }: { change: AgentChange }) {
           {removed.map((q) => (
             <figure key={`old-${q.quote}`} className="border-l-2 border-conflict pl-3">
               <figcaption className="text-xs text-muted-foreground">
-                {t("kbAgent.quoteOld", { doc: q.docId ?? "?", page: q.page ?? "?" })}
+                {t("kbAgent.quoteOld", where(q))}
               </figcaption>
               <blockquote className="text-muted-foreground line-through">{q.quote}</blockquote>
             </figure>
@@ -407,7 +466,7 @@ function Suggestion({ change }: { change: AgentChange }) {
           {added.map((q) => (
             <figure key={`new-${q.quote}`} className="border-l-2 border-status-ok pl-3">
               <figcaption className="text-xs text-muted-foreground">
-                {t("kbAgent.quoteNew", { doc: q.docId ?? "?", page: q.page ?? "?" })}
+                {t("kbAgent.quoteNew", where(q))}
               </figcaption>
               <blockquote>{q.quote}</blockquote>
             </figure>
@@ -418,55 +477,25 @@ function Suggestion({ change }: { change: AgentChange }) {
   );
 }
 
-type Row = { key: string; before: unknown; after: unknown };
-
-function show(value: unknown): string {
-  if (value === undefined) return "—";
-  return typeof value === "string" ? value : JSON.stringify(value);
-}
-
-function BeforeAfter({ rows }: { rows: Row[] }) {
-  const t = useT();
-  if (rows.length === 0) return null;
-  return (
-    <table className="mt-3 w-full text-sm">
-      <thead className="text-xs text-muted-foreground">
-        <tr>
-          {rows.some((row) => row.key) && <th className="font-medium" />}
-          <th className="font-medium">{t("kbAgent.before")}</th>
-          <th className="font-medium">{t("kbAgent.after")}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={row.key || "value"}>
-            {rows.some((r) => r.key) && <td className="font-mono text-xs">{row.key}</td>}
-            <td className="font-mono text-muted-foreground line-through">{show(row.before)}</td>
-            <td className="font-mono font-medium">{show(row.after)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-/** What a human must read: rows the validator rejected, "review" answers, rules on changed pages
- * without a model reading, validator issues, and the verified passages of a document that is not a source. */
+/** What a human must read: proposals the check rejected, "review" answers, recommendations on changed
+ * pages without an automatic reading, passages no longer found, and what a new document would change. */
 function ToReview({ result }: { result: AgentCheck }) {
   const t = useT();
+  const { lang } = useAppState();
   const changes = (result.changes ?? []).filter(
     (c) => c.action === "review" || (!c.accepted && c.action !== "keep"),
   );
-  const impacts = result.impacts ?? [];
-  const verified = impacts.filter((impact) => impact.verified);
-  const ignored = impacts.length - verified.length;
+  const verified = (result.impacts ?? []).filter((impact) => impact.verified);
   const onPages = result.llm ? [] : result.rulesOnChangedPages;
+  const unique = (ids: string[]) => [...new Set(ids.map((id) => topic(t, id)))];
+  const topicsOnPages = unique(onPages);
+  const topicsNotFound = unique(result.issues.map((issue) => issue.id));
   const newFiles = result.newFiles;
   const nothing =
     changes.length === 0 &&
-    impacts.length === 0 &&
-    onPages.length === 0 &&
-    result.issues.length === 0 &&
+    verified.length === 0 &&
+    topicsOnPages.length === 0 &&
+    topicsNotFound.length === 0 &&
     newFiles.length === 0 &&
     !result.llmError;
   if (nothing) return null;
@@ -476,49 +505,39 @@ function ToReview({ result }: { result: AgentCheck }) {
       <div className="mt-3 space-y-3 text-sm">
         {result.llmError && (
           <p role="alert" className="border-l-2 border-conflict pl-3">
-            {t("kbAgent.llm.error", { error: result.llmError })}
+            {t("kbAgent.llm.error")}
           </p>
         )}
-        {changes.map((change, i) => (
-          <div key={`${change.ruleId}-${i}`} className="border-l-2 border-conflict pl-3">
-            <p className="flex flex-wrap items-center gap-2">
-              <span className="font-mono font-medium">{change.ruleId}</span>
-              <Badge variant="outline">{t(`kbAgent.action.${change.action}` as UiKey)}</Badge>
+        {changes.map((change, i) => {
+          const reason = reasonText(change.reason, lang);
+          return (
+            <div key={`${change.ruleId}-${i}`} className="border-l-2 border-conflict pl-3">
+              <p className="flex flex-wrap items-center gap-2">
+                <span className="font-medium">{topic(t, change.ruleId)}</span>
+                <Badge variant="outline">{t(`kbAgent.action.${change.action}` as UiKey)}</Badge>
+              </p>
+              {reason && <p className="mt-1">{reason}</p>}
               {change.action !== "review" && (
-                <Badge variant="destructive">{t("kbAgent.change.rejected")}</Badge>
+                <p className="mt-1 text-xs text-muted-foreground">{t("kbAgent.change.rejected")}</p>
               )}
-            </p>
-            {change.reason && <p className="mt-1">{change.reason}</p>}
-            {change.messages.length > 0 && (
-              <ul className="mt-1 list-disc pl-5 text-xs text-muted-foreground">
-                {change.messages.map((message) => (
-                  <li key={message}>{message}</li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ))}
-        {onPages.length > 0 && (
+            </div>
+          );
+        })}
+        {topicsOnPages.length > 0 && (
           <div className="border-l-2 border-conflict pl-3">
             <p>{t("kbAgent.rulesOnPages")}</p>
-            <p className="mt-1 font-mono text-xs">{onPages.join(", ")}</p>
+            <p className="mt-1">{topicsOnPages.join(", ")}</p>
           </div>
         )}
-        {result.issues.length > 0 && (
+        {topicsNotFound.length > 0 && (
           <div className="border-l-2 border-conflict pl-3">
             <p>{t("kbAgent.issues")}</p>
-            <ul className="mt-1 list-disc pl-5 text-xs">
-              {result.issues.map((issue, i) => (
-                <li key={`${issue.id}-${i}`}>
-                  <span className="font-mono">{issue.id}</span>: {issue.message}
-                </li>
-              ))}
-            </ul>
+            <p className="mt-1">{topicsNotFound.join(", ")}</p>
           </div>
         )}
         {newFiles.map((file) => (
           <p key={file} className="border-l-2 border-muted-foreground pl-3">
-            {t("kbAgent.newFile", { file })}
+            {t("kbAgent.newFile", { file: documentName(file) })}
           </p>
         ))}
         {verified.length > 0 && (
@@ -527,7 +546,8 @@ function ToReview({ result }: { result: AgentCheck }) {
             <ul className="mt-2 space-y-2">
               {verified.map((impact, i) => (
                 <li key={`${impact.ruleId}-${i}`}>
-                  <span className="font-mono">{impact.ruleId}</span>: {impact.reason}{" "}
+                  <span className="font-medium">{topic(t, impact.ruleId)}</span>:{" "}
+                  {reasonText(impact.reason, lang)}{" "}
                   <span className="text-xs text-muted-foreground">
                     ({t("kbAgent.impact.verified", { page: impact.page ?? "?" })})
                   </span>
@@ -537,17 +557,12 @@ function ToReview({ result }: { result: AgentCheck }) {
             </ul>
           </div>
         )}
-        {ignored > 0 && (
-          <p className="text-xs text-muted-foreground">
-            {t("kbAgent.impactsIgnored", { n: ignored })}
-          </p>
-        )}
       </div>
     </div>
   );
 }
 
-/** The gold cases, then the name of the person who approves: nothing is applied without it. */
+/** The reference cases on the new rule, then the name of the person who approves: nothing is applied without it. */
 function Signature({
   proposal,
   approver,
@@ -566,8 +581,6 @@ function Signature({
       <h2 className="text-lg font-semibold">{t("kbAgent.signature")}</h2>
       <p className="mt-2 text-sm">
         {t("kbAgent.tests", {
-          before: proposal.testsBefore.passed,
-          beforeTotal: proposal.testsBefore.total,
           after: proposal.testsAfter.passed,
           afterTotal: proposal.testsAfter.total,
         })}
@@ -575,11 +588,6 @@ function Signature({
       {blocked && (
         <div role="alert" className="mt-2 border-l-2 border-conflict pl-3 text-sm font-medium">
           <p>{t("kbAgent.safety", { n: proposal.testsAfter.safetyErrors })}</p>
-          <ul className="list-disc pl-5 font-normal">
-            {proposal.testsAfter.safetyDetails.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
         </div>
       )}
       <p className="mt-3 text-xs text-muted-foreground">{t("kbAgent.signatureNote")}</p>
@@ -597,16 +605,6 @@ function Signature({
           {t("kbAgent.apply")}
         </Button>
       </div>
-    </div>
-  );
-}
-
-function IdList({ title, ids }: { title: string; ids: string[] }) {
-  if (ids.length === 0) return null;
-  return (
-    <div className="mt-3">
-      <p className="text-sm font-medium">{title}</p>
-      <p className="mt-1 font-mono text-xs">{ids.join(", ")}</p>
     </div>
   );
 }

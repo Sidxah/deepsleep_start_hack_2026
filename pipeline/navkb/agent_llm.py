@@ -53,7 +53,8 @@ Hard constraints, checked by code (a row that breaks one is rejected):
 
 Answer with JSON only:
 {"changes": [{"action": "keep|modify|retire|add|review", "ruleId": "<id>", "rule": <complete row or null>,
-"reason": "<one short sentence in English: what changed, on which page>"}]}"""
+"reason": {"de": "<one short sentence in German for a pharmacist: what changed, on which page>",
+"fr": "<the same sentence in French>"}}]}"""
 
 SYSTEM_IMPACTS = """You keep the rule rows of a Swiss vaccination knowledge base in line with the official documents.
 A document that is not yet a source of the knowledge base has arrived. You get its text, page by page, and a
@@ -65,7 +66,8 @@ For each one give the page of the new document and a passage copied character fo
 
 Answer with JSON only:
 {"impacts": [{"ruleId": "<id>", "page": <page number>, "quote": "<passage>",
-"reason": "<one short sentence in English: what the document changes in the row>"}]}
+"reason": {"de": "<one short sentence in German for a pharmacist: what the document changes>",
+"fr": "<the same sentence in French>"}}]}
 If the document changes no established row: {"impacts": []}"""
 
 
@@ -151,13 +153,13 @@ def check_changes(
     seen: set[str] = set()
     raw = answer.get("changes")
     if not isinstance(raw, list):
-        return [{"action": "review", "ruleId": "-", "reason": "", "accepted": False, "messages": ["the answer has no list 'changes'"], "row": None}]
+        return [{"action": "review", "ruleId": "-", "reason": {"de": "", "fr": ""}, "accepted": False, "messages": ["the answer has no list 'changes'"], "row": None}]
     for item in raw:
         if not isinstance(item, dict):
             continue
         action = item.get("action")
         rule_id = str(item.get("ruleId") or "")
-        reason = str(item.get("reason") or "")[:MAX_REASON]
+        reason = _reason(item.get("reason"))
         entry = {"action": action, "ruleId": rule_id, "reason": reason, "accepted": False, "messages": [], "row": None}
         if action not in ACTIONS:
             entry["messages"].append(f"unknown action {action!r}")
@@ -176,7 +178,7 @@ def check_changes(
         seen.add(rule_id)
         out.append(entry)
     for rule_id in sorted(asked - seen):  # a rule the model did not answer: a human reads it
-        out.append({"action": "review", "ruleId": rule_id, "reason": "", "accepted": False, "messages": ["the model did not answer for this rule"], "row": None})
+        out.append({"action": "review", "ruleId": rule_id, "reason": {"de": "", "fr": ""}, "accepted": False, "messages": ["the model did not answer for this rule"], "row": None})
     return out
 
 
@@ -220,6 +222,15 @@ def _check_row(row, entry: dict, rules_by_id: dict[str, dict], sources: dict[str
     entry.update(quotesBefore=_quotes(old) if old else [], quotesAfter=_quotes(row))
 
 
+def _reason(raw: object) -> dict[str, str]:
+    """The model's one-line reason in German and French (the page shows the UI language); a plain string serves both."""
+    if isinstance(raw, dict):
+        de, fr = str(raw.get("de") or ""), str(raw.get("fr") or "")
+        return {"de": (de or fr)[:MAX_REASON], "fr": (fr or de)[:MAX_REASON]}
+    text = str(raw or "")[:MAX_REASON]
+    return {"de": text, "fr": text}
+
+
 def _quotes(rule: dict) -> list[dict]:
     return [{"docId": c.get("docId"), "page": c.get("page"), "quote": c.get("quote")} for c in rule_citations(rule)]
 
@@ -236,7 +247,7 @@ def check_impacts(answer: dict, rules_by_id: dict[str, dict], page_text: Callabl
         rule_id, page, quote = str(item.get("ruleId") or ""), item.get("page"), str(item.get("quote") or "")
         text = page_text(page) if isinstance(page, int) and not isinstance(page, bool) else None
         verified = rule_id in rules_by_id and text is not None and bool(quote.strip()) and contains(text, quote)
-        out.append({"ruleId": rule_id, "page": page, "quote": quote[:500], "reason": str(item.get("reason") or "")[:MAX_REASON], "verified": verified})
+        out.append({"ruleId": rule_id, "page": page, "quote": quote[:500], "reason": _reason(item.get("reason")), "verified": verified})
     return out
 
 

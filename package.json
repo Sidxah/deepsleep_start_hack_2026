@@ -12,7 +12,12 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "eval": "bun eval/run.ts"
+    "eval": "bun eval/run.ts",
+    "kb:setup": "python3 -m venv pipeline/.venv && pipeline/.venv/bin/python -m pip install --quiet --disable-pip-version-check -r pipeline/requirements.txt",
+    "kb:build": "PYTHONPATH=pipeline pipeline/.venv/bin/python -m navkb build && bun run kb:check",
+    "kb:validate": "PYTHONPATH=pipeline pipeline/.venv/bin/python -m navkb validate",
+    "kb:test": "pipeline/.venv/bin/python -m pytest -c pipeline/pytest.ini --rootdir pipeline pipeline/tests -q",
+    "kb:check": "bun pipeline/kb_check.ts"
   },
   "overrides": {
     "rolldown": "1.2.1",

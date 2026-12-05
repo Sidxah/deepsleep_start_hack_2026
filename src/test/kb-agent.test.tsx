@@ -112,9 +112,8 @@ describe("knowledge-base agent page", () => {
   it("shows only that every file is up to date, then 'nothing to do'", async () => {
     const { fetchImpl, calls } = agentReplying(base);
     show(fetchImpl);
-    expect(
-      await screen.findByText(translate("de", "kbAgent.tracked", { n: 3 })),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(translate("de", "kbAgent.tracked"))).toBeInTheDocument();
+    expect(screen.getByText("02 Cantonal table")).toBeInTheDocument(); // tracked documents by name, no count
     expect(screen.queryByText(/2026-12-05\.1/)).toBeNull(); // no knowledge version for the pharmacist
     expect(screen.queryByText("plan.pdf")).toBeNull(); // unchanged files are not listed
     expect(screen.queryByText("5a4e619432aa")).toBeNull();
@@ -177,6 +176,28 @@ describe("knowledge-base agent page", () => {
       expect(screen.queryByRole("button", { name: translate(lang, "kbAgent.apply") })).toBeNull();
     },
   );
+
+  it("says when a changed document cannot be read, instead of listing it as a rule", async () => {
+    const { fetchImpl } = agentReplying({
+      ...base,
+      verdict: "review_needed",
+      files: [{ ...plan, status: "modified" }, bulletin, { ...table, status: "modified" }],
+      issues: [
+        {
+          id: "pipeline",
+          check: "assemble",
+          message: "Overview differs from Rules: Overview JU / RSV",
+        },
+      ],
+    });
+    show(fetchImpl);
+    await check("fr");
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      translate("fr", "kbAgent.unreadable"),
+    );
+    expect(screen.queryByText(translate("fr", "kbAgent.issues"))).toBeNull();
+    expect(screen.queryByText("pipeline")).toBeNull();
+  });
 
   it("a cantonal row change is shown before → after, and applied only with a signature", async () => {
     const { fetchImpl, calls } = agentReplying({

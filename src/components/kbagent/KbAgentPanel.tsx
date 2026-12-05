@@ -388,9 +388,14 @@ function UpdatedFiles({
   const updated = files.filter((file) => file.status !== "unchanged");
   if (updated.length === 0) {
     return (
-      <p className="mt-4 text-sm text-muted-foreground">
-        {t("kbAgent.tracked", { n: files.length })}
-      </p>
+      <div className="mt-4 text-sm text-muted-foreground">
+        <p>{t("kbAgent.tracked")}</p>
+        <ul className="mt-1 list-disc pl-5">
+          {files.map((file) => (
+            <li key={file.file}>{documentName(file.file)}</li>
+          ))}
+        </ul>
+      </div>
     );
   }
   return (
@@ -489,13 +494,19 @@ function ToReview({ result }: { result: AgentCheck }) {
   const onPages = result.llm ? [] : result.rulesOnChangedPages;
   const unique = (ids: string[]) => [...new Set(ids.map((id) => topic(t, id)))];
   const topicsOnPages = unique(onPages);
-  const topicsNotFound = unique(result.issues.map((issue) => issue.id));
+  // "assemble": a changed document could not be read at all (e.g. a table whose sheets disagree);
+  // the other issues are rules whose passage is no longer in the new text.
+  const unreadable = result.issues.filter((issue) => issue.check === "assemble");
+  const topicsNotFound = unique(
+    result.issues.filter((issue) => issue.check !== "assemble").map((issue) => issue.id),
+  );
   const newFiles = result.newFiles;
   const nothing =
     changes.length === 0 &&
     verified.length === 0 &&
     topicsOnPages.length === 0 &&
     topicsNotFound.length === 0 &&
+    unreadable.length === 0 &&
     newFiles.length === 0 &&
     !result.llmError;
   if (nothing) return null;
@@ -527,6 +538,16 @@ function ToReview({ result }: { result: AgentCheck }) {
           <div className="border-l-2 border-conflict pl-3">
             <p>{t("kbAgent.rulesOnPages")}</p>
             <p className="mt-1">{topicsOnPages.join(", ")}</p>
+          </div>
+        )}
+        {unreadable.length > 0 && (
+          <div role="alert" className="border-l-2 border-conflict pl-3">
+            <p className="font-medium">{t("kbAgent.unreadable")}</p>
+            <ul className="mt-1 list-disc pl-5 text-xs text-muted-foreground">
+              {unreadable.map((issue, i) => (
+                <li key={`${issue.id}-${i}`}>{issue.message}</li>
+              ))}
+            </ul>
           </div>
         )}
         {topicsNotFound.length > 0 && (

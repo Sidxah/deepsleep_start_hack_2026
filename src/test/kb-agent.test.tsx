@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { AppStateProvider, useAppState } from "@/components/app/AppState";
 import {
@@ -33,7 +33,8 @@ const plan: AgentFile = {
   knownSha256: "2b1612b9f2aa",
   citedBy: 40,
 };
-const scan: AgentScan = { knowledgeVersion: "2026-12-05.1", files: [plan, table] };
+const bulletin: AgentFile = { ...plan, file: "01_Official_documents/rsv.pdf", sourceId: "D05" };
+const scan: AgentScan = { knowledgeVersion: "2026-12-05.1", files: [plan, bulletin, table] };
 const base: AgentCheck = {
   ...scan,
   verdict: "unchanged",
@@ -44,6 +45,7 @@ const base: AgentCheck = {
   proposal: null,
   seconds: 0.1,
 };
+const green = { passed: 16, total: 16, safetyErrors: 0, safetyDetails: [] };
 const proposal: AgentProposal = {
   id: "2026-12-05-agent",
   permissions: [
@@ -52,8 +54,8 @@ const proposal: AgentProposal = {
   conflictsAdded: [],
   conflictsRemoved: ["NE|pneumococcal|status"],
   rules: [],
-  testsBefore: { passed: 16, total: 16, safetyErrors: 0, safetyDetails: [] },
-  testsAfter: { passed: 16, total: 16, safetyErrors: 0, safetyDetails: [] },
+  testsBefore: green,
+  testsAfter: green,
 };
 
 type Call = { url: string; body: unknown };
@@ -95,6 +97,10 @@ async function check(lang: "de" | "fr" = "de") {
   fireEvent.click(await screen.findByRole("button", { name: translate(lang, "kbAgent.check") }));
 }
 
+function heading(lang: "de" | "fr", key: Parameters<typeof translate>[1]) {
+  return screen.queryByRole("heading", { name: translate(lang, key) });
+}
+
 describe("knowledge-base agent page", () => {
   it("says how to start the agent when it does not answer", async () => {
     show(async () => {
@@ -103,50 +109,56 @@ describe("knowledge-base agent page", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(translate("de", "kbAgent.offline"));
   });
 
-  it("shows the files and their hashes from the agent, then 'nothing to do' when nothing changed", async () => {
+  it("shows only that every file is up to date, then 'nothing to do'", async () => {
     const { fetchImpl, calls } = agentReplying(base);
     show(fetchImpl);
     expect(
       await screen.findByText(translate("de", "kbAgent.version", { version: "2026-12-05.1" })),
     ).toBeInTheDocument();
-    expect(screen.getByText("5a4e619432aa")).toBeInTheDocument();
-    expect(
-      screen.getByText(translate("de", "kbAgent.usedBy.table", { n: 208 })),
-    ).toBeInTheDocument();
+    expect(screen.getByText(translate("de", "kbAgent.tracked", { n: 3 }))).toBeInTheDocument();
+    expect(screen.queryByText("plan.pdf")).toBeNull(); // unchanged files are not listed
+    expect(screen.queryByText("5a4e619432aa")).toBeNull();
     await check();
     expect(
       await screen.findByText(translate("de", "kbAgent.verdict.unchanged")),
     ).toBeInTheDocument();
     expect(calls.map((c) => c.url)).toEqual([`${AGENT_URL}/scan`, `${AGENT_URL}/check`]);
-    expect(screen.queryByRole("button", { name: translate("de", "kbAgent.apply") })).toBeNull();
+    expect(heading("de", "kbAgent.suggestions")).toBeNull();
+    expect(heading("de", "kbAgent.signature")).toBeNull();
   });
 
   it.each(["de", "fr"] as const)(
-    "a changed file that changes no rule leaves the base as it is (%s)",
+    "lists only the updated file when it changes no rule (%s)",
     async (lang) => {
       const { fetchImpl } = agentReplying({
         ...base,
         verdict: "no_rule_change",
-        files: [plan, { ...table, status: "modified", sha256: "ffffffffffff" }],
+        files: [plan, bulletin, { ...table, status: "modified", sha256: "ffffffffffff" }],
       });
       show(fetchImpl);
       await check(lang);
       expect(
         await screen.findByText(translate(lang, "kbAgent.verdict.no_rule_change")),
       ).toBeInTheDocument();
+      expect(heading(lang, "kbAgent.updatedFiles")).toBeInTheDocument();
       expect(screen.getByText(translate(lang, "kbAgent.status.modified"))).toBeInTheDocument();
+      expect(screen.getByText(/02_Cantonal_table\.xlsx/)).toBeInTheDocument();
+      expect(screen.queryByText(/plan\.pdf/)).toBeNull();
+      expect(heading(lang, "kbAgent.suggestions")).toBeNull();
     },
   );
 
   it.each(["de", "fr"] as const)(
-    "lists the rules to re-read when a PDF changed, and proposes nothing (%s)",
+    "without a model, lists the rules to re-read on the changed pages (%s)",
     async (lang) => {
       const { fetchImpl } = agentReplying({
         ...base,
         verdict: "review_needed",
+        files: [plan, { ...bulletin, status: "modified" }, table],
         changedPages: { D05: [4] },
         rulesOnChangedPages: ["RSV.REC.PREGNANCY"],
         issues: [{ id: "RSV.REC.PREGNANCY", check: "quote", message: "D05 p4: quote not found" }],
+        llmError: "no_key",
       });
       show(fetchImpl);
       await check(lang);
@@ -154,21 +166,34 @@ describe("knowledge-base agent page", () => {
         await screen.findByText(translate(lang, "kbAgent.verdict.review_needed")),
       ).toBeInTheDocument();
       expect(
-        screen.getByText(translate(lang, "kbAgent.changedPages", { doc: "D05", pages: "4" })),
+        screen.getByText(translate(lang, "kbAgent.pages", { pages: "4" })),
       ).toBeInTheDocument();
+      expect(heading(lang, "kbAgent.toReview")).toBeInTheDocument();
+      expect(screen.getByRole("alert")).toHaveTextContent(
+        translate(lang, "kbAgent.llm.error", { error: "no_key" }),
+      );
       expect(screen.getByText(/D05 p4: quote not found/)).toBeInTheDocument();
       expect(screen.queryByRole("button", { name: translate(lang, "kbAgent.apply") })).toBeNull();
     },
   );
 
-  it("a proposal is applied only with the name of the person who approves", async () => {
-    const { fetchImpl, calls } = agentReplying({ ...base, verdict: "proposal", proposal });
+  it("a cantonal row change is shown before → after, and applied only with a signature", async () => {
+    const { fetchImpl, calls } = agentReplying({
+      ...base,
+      verdict: "proposal",
+      files: [plan, bulletin, { ...table, status: "modified" }],
+      proposal,
+    });
     show(fetchImpl);
     await check();
-    expect(
-      await screen.findByText(translate("de", "kbAgent.verdict.proposal")),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Not in cantonal list → Allowed/)).toBeInTheDocument();
+    const card = await screen.findByTestId("kb-suggestion");
+    expect(card).toHaveTextContent(
+      translate("de", "kbAgent.permissionRow", { key: "NE|pneumococcal" }),
+    );
+    expect(within(card).getByText("Not in cantonal list")).toHaveClass("line-through");
+    expect(within(card).getByText("Allowed")).toBeInTheDocument();
+    expect(heading("de", "kbAgent.signature")).toBeInTheDocument();
+    expect(screen.getByText(translate("de", "kbAgent.signatureNote"))).toBeInTheDocument();
     const apply = screen.getByRole("button", { name: translate("de", "kbAgent.apply") });
     expect(apply).toBeDisabled();
     fireEvent.change(screen.getByLabelText(translate("de", "kbAgent.approver")), {
@@ -185,7 +210,7 @@ describe("knowledge-base agent page", () => {
     });
   });
 
-  it("a proposal with a safety error cannot be applied", async () => {
+  it("a proposal with a safety error cannot be applied, even signed", async () => {
     const unsafe = {
       ...proposal,
       testsAfter: {
@@ -226,6 +251,10 @@ describe("knowledge-base agent page", () => {
   });
 
   describe("the language model's reading of a changed PDF (D31)", () => {
+    const oldQuote =
+      "Für Personen mit einer Immundefizienz sind dT-Auffrischimpfungen weiterhin alle 10 Jahre empfohlen.";
+    const newQuote = oldQuote.replace("alle 10", "alle 5");
+    const kept = { docId: "D01", page: 15, quote: "Intervall von 20 Jahren" };
     const modified: AgentChange = {
       action: "modify",
       ruleId: "DTP.BOOST.AGE_AT_DOSE",
@@ -234,6 +263,8 @@ describe("knowledge-base agent page", () => {
       messages: [],
       before: { modifiers: [{ if: "immunodeficiency", years: 10 }], catchUpMissedBoosters: false },
       after: { modifiers: [{ if: "immunodeficiency", years: 5 }], catchUpMissedBoosters: false },
+      quotesBefore: [kept, { docId: "D01", page: 7, quote: oldQuote }],
+      quotesAfter: [kept, { docId: "D01", page: 7, quote: newQuote }],
     };
     const rejected: AgentChange = {
       action: "modify",
@@ -242,22 +273,23 @@ describe("knowledge-base agent page", () => {
       accepted: false,
       messages: ["[quote] quote not found verbatim on D01 p22"],
     };
-    const read = {
+    const read: AgentCheck = {
       ...base,
-      verdict: "proposal" as const,
+      verdict: "proposal",
+      files: [{ ...plan, status: "modified" }, bulletin, table],
       proposal: { ...proposal, permissions: [], conflictsRemoved: [], rules: [modified.ruleId] },
       changedPages: { D01: [7] },
       changes: [
         modified,
         rejected,
-        { ...modified, ruleId: "FLU.SEASON", action: "keep" as const, reason: "unchanged" },
+        { ...modified, ruleId: "FLU.SEASON", action: "keep", reason: "unchanged" },
       ],
-      llm: { model: "moonshotai/Kimi-K3", calls: 1, seconds: 41.2, tokens: 61234 },
+      llm: { model: "moonshotai/Kimi-K3", calls: 1, seconds: 4.9, tokens: 20436 },
       llmError: null,
     };
 
     it.each(["de", "fr"] as const)(
-      "shows each proposed rule, what changes in it, and what the validator rejected (%s)",
+      "shows the updated file, the proposed rule with what changes and the quotes, then the signature (%s)",
       async (lang) => {
         const { fetchImpl } = agentReplying(read, undefined, {
           ...scan,
@@ -268,63 +300,71 @@ describe("knowledge-base agent page", () => {
         expect(
           await screen.findByText(
             translate(lang, "kbAgent.llm.model", { model: "moonshotai/Kimi-K3" }),
+            { exact: false },
           ),
         ).toBeInTheDocument();
         fireEvent.click(screen.getByRole("button", { name: translate(lang, "kbAgent.check") }));
-        const box = await screen.findByTestId("kb-agent-llm");
-        expect(box).toHaveTextContent(
-          translate(lang, "kbAgent.llm.title", {
-            model: "moonshotai/Kimi-K3",
-            calls: 1,
-            s: 41.2,
-            tokens: 61234,
-          }),
+
+        expect(
+          await screen.findByText(translate(lang, "kbAgent.pages", { pages: "7" })),
+        ).toBeInTheDocument();
+        expect(screen.getByText(/plan\.pdf/)).toBeInTheDocument();
+        expect(screen.queryByText(/rsv\.pdf/)).toBeNull();
+
+        const card = screen.getByTestId("kb-suggestion");
+        expect(card).toHaveTextContent("DTP.BOOST.AGE_AT_DOSE");
+        expect(card).toHaveTextContent(translate(lang, "kbAgent.action.modify"));
+        expect(card).toHaveTextContent(translate(lang, "kbAgent.change.accepted"));
+        expect(card).toHaveTextContent(modified.reason);
+        expect(within(card).getByText("modifiers[0].years")).toBeInTheDocument();
+        expect(within(card).getByText("10")).toHaveClass("line-through");
+        expect(within(card).getByText("5")).toBeInTheDocument();
+        expect(card).not.toHaveTextContent("catchUpMissedBoosters"); // unchanged parameters are not listed
+        expect(within(card).getByText(oldQuote)).toHaveClass("line-through");
+        expect(within(card).getByText(newQuote)).toBeInTheDocument();
+        expect(card).not.toHaveTextContent("Intervall von 20 Jahren"); // an unchanged quote is not repeated
+        expect(card).toHaveTextContent(
+          translate(lang, "kbAgent.quoteNew", { doc: "D01", page: 7 }),
         );
-        expect(box).toHaveTextContent(modified.reason);
-        expect(box).toHaveTextContent(
-          'modifiers: [{"if":"immunodeficiency","years":10}] → [{"if":"immunodeficiency","years":5}]',
-        );
-        expect(box).not.toHaveTextContent("catchUpMissedBoosters"); // unchanged parameters are not listed
-        expect(box).toHaveTextContent(translate(lang, "kbAgent.change.accepted"));
-        expect(box).toHaveTextContent(translate(lang, "kbAgent.change.rejected"));
-        expect(box).toHaveTextContent("[quote] quote not found verbatim on D01 p22");
-        expect(box).toHaveTextContent(translate(lang, "kbAgent.action.keep"));
+
+        expect(
+          screen.getByText(translate(lang, "kbAgent.keptByModel", { ids: "FLU.SEASON" })),
+        ).toBeInTheDocument();
+        expect(heading(lang, "kbAgent.toReview")).toBeInTheDocument();
+        expect(
+          screen.getByText(/\[quote\] quote not found verbatim on D01 p22/),
+        ).toBeInTheDocument();
+        expect(screen.getByText(translate(lang, "kbAgent.change.rejected"))).toBeInTheDocument();
+
+        expect(heading(lang, "kbAgent.signature")).toBeInTheDocument();
         expect(
           screen.getByRole("button", { name: translate(lang, "kbAgent.apply") }),
         ).toBeDisabled();
       },
     );
 
-    it("says when no model is configured, and when the model failed", async () => {
-      const { fetchImpl } = agentReplying(
-        {
-          ...base,
-          verdict: "review_needed",
-          changedPages: { D01: [7] },
-          rulesOnChangedPages: ["DTP.BOOST.AGE_AT_DOSE"],
-          llm: null,
-          llmError: "timeout",
-        },
-        undefined,
-        { ...scan, llmModel: null },
-      );
+    it("says when no model is configured", async () => {
+      const { fetchImpl } = agentReplying(base, undefined, { ...scan, llmModel: null });
       show(fetchImpl);
-      expect(await screen.findByText(translate("de", "kbAgent.llm.none"))).toBeInTheDocument();
-      await check();
-      expect(await screen.findByRole("alert")).toHaveTextContent(
-        translate("de", "kbAgent.llm.error", { error: "timeout" }),
-      );
-      expect(screen.getByText("DTP.BOOST.AGE_AT_DOSE")).toBeInTheDocument();
+      expect(
+        await screen.findByText(translate("de", "kbAgent.llm.none"), { exact: false }),
+      ).toBeInTheDocument();
     });
 
-    it("lists what a document that is not a source would change, only with a passage found on its page", async () => {
+    it("for a document that is not a source, shows only the passages found on its pages", async () => {
       const { fetchImpl } = agentReplying({
         ...base,
         verdict: "review_needed",
-        newFiles: ["01_Official_documents/BAG_new_plan.pdf"],
+        files: [
+          plan,
+          bulletin,
+          table,
+          { ...plan, file: "01_Official_documents/new.pdf", sourceId: null, status: "new" },
+        ],
+        newFiles: ["01_Official_documents/new.pdf"],
         impacts: [
           {
-            file: "01_Official_documents/BAG_new_plan.pdf",
+            file: "01_Official_documents/new.pdf",
             ruleId: "DTP.BOOST.AGE_AT_DOSE",
             page: 7,
             quote: "alle 5 Jahre empfohlen.",
@@ -332,10 +372,10 @@ describe("knowledge-base agent page", () => {
             verified: true,
           },
           {
-            file: "01_Official_documents/BAG_new_plan.pdf",
+            file: "01_Official_documents/new.pdf",
             ruleId: "TBE.BOOSTER",
             page: 22,
-            quote: "invented",
+            quote: "invented passage",
             reason: "invented",
             verified: false,
           },
@@ -344,16 +384,20 @@ describe("knowledge-base agent page", () => {
       });
       show(fetchImpl);
       await check("fr");
-      const box = await screen.findByTestId("kb-agent-llm");
-      expect(box).toHaveTextContent(translate("fr", "kbAgent.impacts"));
-      expect(box).toHaveTextContent(translate("fr", "kbAgent.impact.verified", { page: 7 }));
-      expect(box).toHaveTextContent("alle 5 Jahre empfohlen.");
-      expect(box).toHaveTextContent(translate("fr", "kbAgent.impact.unverified", { page: 22 }));
+      const impacts = await screen.findByTestId("kb-impacts");
+      expect(impacts).toHaveTextContent(translate("fr", "kbAgent.impacts"));
+      expect(impacts).toHaveTextContent(translate("fr", "kbAgent.impact.verified", { page: 7 }));
+      expect(impacts).toHaveTextContent("alle 5 Jahre empfohlen.");
+      expect(screen.queryByText("invented passage")).toBeNull();
+      expect(
+        screen.getByText(translate("fr", "kbAgent.impactsIgnored", { n: 1 })),
+      ).toBeInTheDocument();
       expect(
         screen.getByText(
-          translate("fr", "kbAgent.newFile", { file: "01_Official_documents/BAG_new_plan.pdf" }),
+          translate("fr", "kbAgent.newFile", { file: "01_Official_documents/new.pdf" }),
         ),
       ).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: translate("fr", "kbAgent.apply") })).toBeNull();
     });
   });
 });

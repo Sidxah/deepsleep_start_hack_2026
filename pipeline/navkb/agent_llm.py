@@ -170,6 +170,7 @@ def check_changes(
         elif action == "retire":
             entry["accepted"] = True
             entry["before"] = rules_by_id[rule_id].get("params")
+            entry["quotesBefore"] = _quotes(rules_by_id[rule_id])
         else:
             _check_row(item.get("rule"), entry, rules_by_id, sources, evidence, pairs)
         seen.add(rule_id)
@@ -216,6 +217,11 @@ def _check_row(row, entry: dict, rules_by_id: dict[str, dict], sources: dict[str
     if old is not None and all(row.get(key) == old.get(key) for key in set(row) | set(old) if key not in review):
         entry["action"] = "keep"  # the "modified" row is the same rule: nothing changes
     entry.update(accepted=True, row=row, before=old.get("params") if old else None, after=row.get("params"))
+    entry.update(quotesBefore=_quotes(old) if old else [], quotesAfter=_quotes(row))
+
+
+def _quotes(rule: dict) -> list[dict]:
+    return [{"docId": c.get("docId"), "page": c.get("page"), "quote": c.get("quote")} for c in rule_citations(rule)]
 
 
 def check_impacts(answer: dict, rules_by_id: dict[str, dict], page_text: Callable[[int], str | None]) -> list[dict]:
@@ -264,6 +270,10 @@ def write_rows(proposals_dir: Path, changes: list[dict]) -> list[str]:
 def public(changes: list[dict]) -> list[dict]:
     """What the page shows: no full row, only the params before and after."""
     return [
-        {key: change.get(key) for key in ("action", "ruleId", "reason", "accepted", "messages", "before", "after") if key in change}
+        {
+            key: change.get(key)
+            for key in ("action", "ruleId", "reason", "accepted", "messages", "before", "after", "quotesBefore", "quotesAfter")
+            if key in change
+        }
         for change in changes
     ]

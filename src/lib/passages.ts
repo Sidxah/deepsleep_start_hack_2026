@@ -31,6 +31,14 @@ function indexOf(kb: KnowledgeBase): Map<string, QuoteVariant> {
   return index;
 }
 
+/**
+ * A cell text of the cantonal table (status label, note) in `lang`, for the places that show the bare
+ * value without its citation (the value of a conflict side). The text itself when no passage exists.
+ */
+export function tableTextIn(kb: KnowledgeBase, text: string, lang: Lang): string {
+  return indexOf(kb).get(keyOf("T01", null, text, lang))?.quote ?? text;
+}
+
 /** The passage of `citation` to show in `lang`, read from `kb.quoteVariants`. */
 export function passageIn(kb: KnowledgeBase, citation: Citation, lang: Lang): Passage {
   if (citation.quoteLang === lang) return { shown: citation, kind: "original", original: null };

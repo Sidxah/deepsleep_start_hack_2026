@@ -94,6 +94,12 @@ def cited_passages(kb: dict) -> dict[tuple[str, int | None, str], str]:
     for name, value in kb.items():
         if name != "quoteVariants":
             walk(value)
+    # The engine also quotes, at run time, the status cell of a cantonal row ("Pharmacist may vaccinate")
+    # and shows the same labels as the value of a conflict side: they are cells of the table too.
+    for row in (kb.get("cantonPermissions") or {}).values():
+        for label in (row.get("label"), (row.get("pharmasuisse") or {}).get("label")):
+            if isinstance(label, str) and label:
+                found.setdefault(("T01", None, label), "en")
     return found
 
 

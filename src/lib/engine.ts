@@ -35,7 +35,7 @@ import {
   type TriState,
   type VaccineId,
 } from "@/lib/contracts";
-import { passageIn, type Passage } from "@/lib/passages";
+import { passageIn, tableTextIn, type Passage } from "@/lib/passages";
 import {
   buildFollowUps,
   CARD_ORDER,
@@ -271,6 +271,11 @@ export function getKnowledgeBase(): KnowledgeBase {
  */
 export function passageFor(citation: Citation, lang: Lang): Passage {
   return passageIn(getKnowledgeBase(), citation, lang);
+}
+
+/** A cell text of the cantonal table (e.g. the value of a conflict side) in the language of the screen. */
+export function tableTextFor(text: string, lang: Lang): string {
+  return tableTextIn(getKnowledgeBase(), text, lang);
 }
 
 /** One sentence that describes a rule row in plain language ("How it works" page). */

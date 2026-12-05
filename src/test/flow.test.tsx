@@ -488,8 +488,8 @@ describe("V3 booklet: read, confirm, status per vaccine", () => {
       const box = one(`[data-conflict="${item.conflict.id}"]`, row);
       expect(item.conflict.values.length).toBeGreaterThanOrEqual(2);
       for (const side of item.conflict.values) {
-        expect(text(box)).toContain(side.value);
-        if (side.citation) expect(text(box)).toContain(`“${side.citation.quote}”`);
+        expect(text(box)).toContain(facade.tableTextFor(side.value, "fr"));
+        if (side.citation) expect(text(box)).toContain(`“${facade.passageFor(side.citation, "fr").shown.quote}”`);
       }
       expect(text(box)).toContain(facade.render(item.applied, "fr"));
     }

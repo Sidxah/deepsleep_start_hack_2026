@@ -423,6 +423,30 @@
 - **Watch out**: a failed photo costs a full rescan. Pregnancy is still asked at 67 (last of its batch): a sourced age limit is still to find. The pharmacist cannot add a line the model missed.
 - **Code**: `src/lib/booklet-client.ts`, `src/engine/booklet-interpret.ts`, `src/engine/booklet.ts`, `src/engine/followups.ts`, `src/components/booklet/review.ts`, `src/components/flow/NewPatientPage.tsx`, `BookletForm.tsx`, `src/i18n/ui.ts`
 
+### D33 — Cited passages shown in the language of the screen (Sat 22:55, tech lead)
+- **Numbering**: main holds D31; the open pull requests 76 and 78 carry a D31 and a D32. Written as D33; renumber at merge time if needed.
+- **Question**: the pharmacist reads the answer in French and the proof in German (official PDFs) or in English (cantonal table). How does the proof follow the language of the screen without touching a rule or a verdict?
+- **Alternatives**: a French quote inside every citation (the engine relies on the order of citations and builds some itself; 588 citations and the rule rows to touch) vs a lookup table next to the citations, read only at display time (chosen). For a document with no official text in the language: show the stored passage in its own language (what the screen did) vs translate the stored official passage ourselves (chosen, team decision); no label on screen, the stored passage stays one click away.
+- **Decision**:
+  - `knowledge.json` gains `quoteVariants`: one row per stored passage and language. `official: true` = copied from an official document in that language, with its own citation (title, version, date and link read from the source metadata), checked verbatim on its page by the validator like any rule citation. `official: false` = our translation of the stored passage, written offline, no citation: the screen keeps the document, version and date of the stored passage.
+  - The engine is not touched: it returns the stored citation. The screen asks the facade `passageFor(citation, lang)` just before display; a link "Originaltext / Texte d'origine (DE|EN)" opens the stored passage, checked verbatim. The bare value of a conflict side (a cell of the cantonal table) goes through `tableTextFor`.
+  - German stays the reference (pack README §3). The cantonal table is not an official text (its README: "Prepared by START Global for the hackathon") and exists only in English: its cited cells are translated by us into German and French.
+  - Official French texts: D01 → D06 (in the pack). D02 → F02 and D03 → F03: two official PDFs downloaded by hand from bag.admin.ch on 05.12 into `pipeline/sources/` (declared in `downloaded.json`; the validator checks that title and version are printed on page 1).
+  - Validator: a variant must belong to a cited passage, one per language, in another language than the stored one; our translations must carry exactly the numbers of the stored passage; a number difference in an official passage is listed in the report, not hidden.
+- **Measured** (`bun run kb:build`, Sat 22:50):
+  - French: D01 80/80, D02 61/61, D03 5/5 passages from the official French text (146, all verbatim on the cited page); D04 3/3 and D05 12/12 translated by us. Cantonal table: 20/28 cited cells in German and in French (the 8 others are a number, a date or a link). 201 rows in all.
+  - 3 official French passages do not carry the same digits as the German one: D01 p10 ("32 + 0 / 7" for "32+0"), D01 p15 ("cet âge" for "65 Jahren"), D02 p7 ("quatre" for "4"). Listed in the validation report; shown as printed.
+  - `knowledge.json` 882,227 → 1,034,368 bytes; client chunk `knowledge` 704.08 kB (58.09 kB gzip), still lazy. Rules, permissions and conflicts identical to main.
+  - `bun run test` 389/390 (the failing test, follow-up order in `src/engine/engine.test.ts`, fails on main too); 11 new pipeline tests (one changed character in an official passage, a wrong page, a changed number in a translation each fail the validator); `bun run eval` 16/16 cases, 38/38 fields, 0 safety errors; `tsc` clean; build OK.
+  - Browser (dev server, 67 years, NE, zoster + pneumococcal): French screen shows the D06 p43 passage, "Autorisé", "Ne figure pas sur la liste cantonale" and both sides of the NE conflict in French; German screen shows the D01 passage and the table cells in German; the link opens the stored passage; 0 console error.
+- **Watch out**:
+  - Our translations (D04, D05, cantonal table: 55 rows) were written by the tech lead with the wording of the official French plan and were not reviewed by a French- or German-speaking pharmacist. They are display only.
+  - D05: the French PDF linked on the BAG page is another document; the French wording exists only on a web page the pipeline cannot check, so the 12 passages count as our translation. D04: no French file found.
+  - Document titles of the cantonal table and of D06 are shown as written in the metadata sheet (English).
+  - English: not done (the screen has German and French only). Product names (S01, 103 cells) are not translated. Passages added by a later rule row appear in their stored language until a row is added to `pipeline/translations/quotes.jsonl` (the report counts them per document).
+- **Analogy**: the proof is the same page of the same law, opened in the reader's language; the German page stays under it.
+- **Code**: `pipeline/translations/quotes.jsonl`, `pipeline/navkb/variants.py`, `downloads.py`, `validate.py`, `pipeline/sources/downloaded.json`, `src/lib/passages.ts`, `src/lib/engine.ts` (`passageFor`, `tableTextFor`), `src/components/flow/SourceLine.tsx`, `ConflictSides.tsx`, `CalculationSteps.tsx`, `src/components/verdict/CitationChip.tsx` · **Partner quote**: —
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |

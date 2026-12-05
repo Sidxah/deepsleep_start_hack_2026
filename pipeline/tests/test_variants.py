@@ -72,7 +72,7 @@ def test_an_official_passage_on_the_wrong_page_fails(kb, evidence):
 def test_a_translation_must_keep_every_number(kb, evidence):
     of = a_table_passage(kb)
     good = {"of": of, "lang": "fr", "quote": of["quote"], "official": False, "citation": None}
-    kb["quoteVariants"].append(good)
+    kb["quoteVariants"] = [v for v in kb["quoteVariants"] if not (v["of"] == of and v["lang"] == "fr")] + [good]
     assert variant_issues(kb, evidence) == []
     good["quote"] = of["quote"].replace("65", "56")
     assert [issue.check for issue in variant_issues(kb, evidence)] == ["numbers"]

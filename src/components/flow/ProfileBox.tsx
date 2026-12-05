@@ -3,6 +3,7 @@ import { validBirthDate } from "@/components/consultation/facts";
 import { formatDateCH } from "@/i18n/display";
 import { useT } from "@/i18n/ui";
 import type { BookletReview, PatientInput } from "@/lib/contracts";
+import { ageFromBirthDate } from "@/lib/engine";
 import { card, textBtn } from "./classes";
 
 interface Props {
@@ -14,12 +15,14 @@ interface Props {
   onEdit?: () => void;
 }
 
-/** "Patient" box on the left: what was entered or read, as entered, from the first field on. No value is computed here. */
+/** "Patient" box on the left: what was entered or read, as entered, from the first field on. The age of a birth date is the engine's (facade). */
 export function ProfileBox({ input, review, identity, onEdit }: Props) {
   const t = useT();
   const name = [identity.firstName.trim(), identity.lastName.trim()].filter(Boolean).join(" ");
-  const born = formatDateCH(review ? review.birthDate : validBirthDate(identity.birthDate));
-  const age = input.ageYears !== null ? t("v3.years", { n: input.ageYears }) : "";
+  const birthDate = review ? review.birthDate : validBirthDate(identity.birthDate);
+  const born = formatDateCH(birthDate);
+  const years = ageFromBirthDate(birthDate, input.referenceDate) ?? input.ageYears;
+  const age = years !== null ? t("v3.years", { n: years }) : "";
   const title = name || age || born; // empty until something is entered
   const rows: { key: string; label: string; value: string }[] = [];
   if (born && title !== born) rows.push({ key: "born", label: t("v3.born"), value: born });

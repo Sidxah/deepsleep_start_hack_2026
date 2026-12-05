@@ -266,14 +266,37 @@ describe("V3 form, then the answer (questions of case 1)", () => {
     expect(memory().input?.situations).toMatchObject({ pregnant: "yes", postpartum_lt_4_weeks: "no" });
   });
 
-  it("uses a typed birth date only when no age is typed, and never computes the age itself", async () => {
+  it("computes the age from a typed birth date: the engine's rule, shown in the form and in the patient box", async () => {
     await openHome("fr", "NE");
+    const ageField = screen.getByLabelText(translate("fr", "v3.age"));
+    fireEvent.change(ageField, { target: { value: "50" } });
     fireEvent.change(screen.getByLabelText(translate("fr", "v3.birthDate")), { target: { value: "02.08.1959" } });
+    // The age shown is the facade's, for the reference day of the knowledge base; the typed age no longer counts.
+    const age = facade.ageFromBirthDate("1959-08-02", facade.newPatientInput().referenceDate);
+    expect(age).not.toBeNull();
+    expect(ageField).toHaveValue(String(age));
+    expect(ageField).toHaveAttribute("readonly");
+    expect(text(one("[data-form]"))).toContain(translate("fr", "v3.ageFromBirth"));
+    expect(text(one("[data-profile]"))).toContain(translate("fr", "v3.years", { n: age ?? -1 }));
     fireEvent.click(screen.getByRole("button", { name: translate("fr", "v3.short.influenza") }));
     fireEvent.click(screen.getByRole("button", { name: translate("fr", "v3.showAnswer") }));
     await waitFor(() => one("[data-answer]"));
+    // The engine receives the birth date and computes the age itself.
     expect(memory().input).toMatchObject({ ageYears: null, birthDate: "1959-08-02" });
     expect(text(one("[data-profile]"))).toContain("02.08.1959");
+    expect(text(one("[data-profile]"))).toContain(translate("fr", "v3.years", { n: age ?? -1 }));
+  });
+
+  it("a birth date after the reference day gives no age: the typed age is used, the date is marked invalid", async () => {
+    await openHome("fr", "NE");
+    const ageField = screen.getByLabelText(translate("fr", "v3.age"));
+    fireEvent.change(ageField, { target: { value: "50" } });
+    const birth = screen.getByLabelText(translate("fr", "v3.birthDate"));
+    fireEvent.change(birth, { target: { value: "01.01.2999" } });
+    expect(facade.ageFromBirthDate("2999-01-01", facade.newPatientInput().referenceDate)).toBeNull();
+    expect(birth).toHaveAttribute("aria-invalid", "true");
+    expect(ageField).toHaveValue("50");
+    expect(ageField).not.toHaveAttribute("readonly");
   });
 
   it("blocks the answer until age (or birth date) and the pharmacy canton are known", async () => {

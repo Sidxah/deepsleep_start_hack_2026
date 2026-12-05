@@ -25,6 +25,7 @@ import {
   type ConsultationResult,
   type FollowUpQuestion,
   type IndicationType,
+  type IsoDate,
   type KnowledgeBase,
   type Lang,
   type ParsedQuestion,
@@ -38,6 +39,8 @@ import {
 } from "@/lib/contracts";
 import { passageIn, tableTextIn, type Passage } from "@/lib/passages";
 import {
+  ageOn,
+  isIsoDay,
   applyClusterGatewayAnswer,
   buildFollowUps,
   CARD_ORDER,
@@ -321,6 +324,20 @@ export function getPatientExplainers(vaccines: VaccineId[]): PatientExplainer[] 
 }
 
 // ───────────────────────────── Patient input ─────────────────────────────
+
+/** Oldest age the form accepts, as for a typed age. */
+const OLDEST_AGE_YEARS = 120;
+
+/**
+ * Completed years on the reference day, computed by the engine's own date rule from a birth date.
+ * null when there is no birth date, when it is not a calendar day, lies after the reference day or
+ * gives an age the form would refuse. The screens show this value; they never compute an age themselves.
+ */
+export function ageFromBirthDate(birthDate: IsoDate | null, referenceDate: IsoDate): number | null {
+  if (birthDate === null || !isIsoDay(birthDate) || !isIsoDay(referenceDate)) return null;
+  const age = ageOn(birthDate, referenceDate);
+  return age >= 0 && age <= OLDEST_AGE_YEARS ? age : null;
+}
 
 /** An empty input: "today" is the reference date of the knowledge base, everything else unknown. */
 export function newPatientInput(): PatientInput {

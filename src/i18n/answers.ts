@@ -11,10 +11,12 @@
  * - French terms are NOT taken from an official French document (the data pack has none):
  *   to be validated by C and the mentors.
  * - Pure module: no network call and no environment access.
- * - B1-0 scope: only the keys the mocks need. B3 adds the engine's keys.
+ * - Keys used by the mocks (B1-0) and by the engine (B3, src/engine/). A rule row names its sentence
+ *   in `templateKey`; the engine fills the parameters documented next to each sentence.
  */
 import type { Lang, MandatoryLang, TemplateParams, TemplateRef, VaccineId } from "@/lib/contracts";
-import { formatDate, joinList, plural } from "./format";
+import { cantonLabel } from "./cantons";
+import { capitalizeFirst, formatDate, joinList, plural } from "./format";
 
 /** One sentence: mandatory in DE and FR, optional in EN and IT. */
 export type Sentence<P> = { [L in MandatoryLang]: (p: P) => string } & Partial<
@@ -50,6 +52,53 @@ function vaccineList(ids: string, lang: MandatoryLang): string {
     .map((id) => id.trim())
     .filter((id) => id.length > 0)
     .map((id) => vaccineName(id, lang));
+  return joinList(lang, names);
+}
+
+// ───────────────────────────── Situations (plain names, from the official German terms) ─────────────────────────────
+
+const situationNames: Record<string, Record<MandatoryLang, string>> = {
+  pregnant: { de: "Schwangerschaft", fr: "grossesse" },
+  postpartum_lt_4_weeks: {
+    de: "Entbindung in den letzten 4 Wochen",
+    fr: "accouchement au cours des 4 dernières semaines",
+  },
+  immunodeficiency: { de: "Immunschwäche", fr: "immunodéficience" },
+  immunosuppressive_therapy: {
+    de: "immunsuppressive Behandlung",
+    fr: "traitement immunosuppresseur",
+  },
+  hiv: { de: "HIV-Infektion", fr: "infection par le VIH" },
+  cancer_active_treatment: { de: "Krebserkrankung in Behandlung", fr: "cancer en cours de traitement" },
+  lymphoma_leukemia_myeloma: {
+    de: "Lymphom, Leukämie oder Myelom",
+    fr: "lymphome, leucémie ou myélome",
+  },
+  autoimmune_disease: { de: "Autoimmunerkrankung", fr: "maladie auto-immune" },
+  asplenia: { de: "Asplenie oder Funktionsstörung der Milz", fr: "asplénie ou trouble de la fonction de la rate" },
+  chronic_heart_disease: { de: "chronische Herzerkrankung", fr: "maladie cardiaque chronique" },
+  chronic_lung_disease: { de: "chronische Lungenerkrankung", fr: "maladie pulmonaire chronique" },
+  diabetes: { de: "Diabetes", fr: "diabète" },
+  chronic_kidney_disease: { de: "chronische Niereninsuffizienz", fr: "insuffisance rénale chronique" },
+  chronic_liver_disease: { de: "chronische Lebererkrankung", fr: "maladie hépatique chronique" },
+  neuromuscular_disease: { de: "neurologische Erkrankung", fr: "maladie neurologique" },
+  nursing_home_resident: { de: "Aufenthalt in einem Pflegeheim", fr: "séjour en établissement médico-social" },
+  injury_wound: { de: "Verletzung", fr: "blessure" },
+};
+
+function situationName(id: string, lang: MandatoryLang): string {
+  return Object.prototype.hasOwnProperty.call(situationNames, id)
+    ? (situationNames[id]?.[lang] ?? id)
+    : id.replace(/_/g, " ");
+}
+
+/** "pregnant,diabetes" -> "Schwangerschaft und Diabetes". */
+function situationList(ids: string, lang: MandatoryLang): string {
+  const names = ids
+    .split(",")
+    .map((id) => id.trim())
+    .filter((id) => id.length > 0)
+    .map((id) => situationName(id, lang));
   return joinList(lang, names);
 }
 
@@ -158,6 +207,94 @@ export const sentences = {
     fr: (p) => `À jour. Prochain rappel à partir du ${formatDate(p.date)}.`,
   }),
 
+  // ── One-line reasons written by the engine (B3) ──
+  "reason.flu_recommended_from_age": s<{ minAge: number | null }>({
+    de: (p) =>
+      p.minAge === null
+        ? "Jährliche Impfung empfohlen."
+        : `Jährliche Impfung ab ${yearsDeDative(p.minAge)} empfohlen.`,
+    fr: (p) =>
+      p.minAge === null
+        ? "Vaccination annuelle recommandée."
+        : `Vaccination annuelle recommandée dès ${yearsFr(p.minAge)}.`,
+  }),
+  "reason.flu_recommended_risk_group": s<{ situations: string }>({
+    de: (p) =>
+      `Jährliche Impfung empfohlen wegen erhöhtem Komplikationsrisiko: ${situationList(p.situations, "de")}.`,
+    fr: (p) =>
+      `Vaccination annuelle recommandée en raison d'un risque accru de complications : ${situationList(p.situations, "fr")}.`,
+  }),
+  "reason.due_no_dose_this_season": s({
+    de: () => "Fällig: keine Dosis für die laufende Saison eingetragen.",
+    fr: () => "Dû : aucune dose inscrite pour la saison en cours.",
+  }),
+  "reason.dose_this_season": s<{ date: string; next: string }>({
+    de: (p) =>
+      `Aktuell: Dosis für die laufende Saison am ${formatDate(p.date)} eingetragen. Nächste Saison ab ${formatDate(p.next)}.`,
+    fr: (p) =>
+      `À jour : dose pour la saison en cours inscrite le ${formatDate(p.date)}. Prochaine saison dès le ${formatDate(p.next)}.`,
+  }),
+  "reason.seasonal_window_open_end": s<{ start: string }>({
+    de: (p) =>
+      `Bevorzugter Zeitraum ab ${formatDate(p.start)}; die Quelle nennt kein festes Enddatum.`,
+    fr: (p) =>
+      `Période privilégiée dès le ${formatDate(p.start)} ; la source ne donne pas de date de fin fixe.`,
+  }),
+  "reason.season_dose_before_window": s<{ date: string; start: string }>({
+    de: (p) =>
+      `Information fehlt: Dosis am ${formatDate(p.date)}, vor Beginn des bevorzugten Zeitraums (${formatDate(p.start)}). Unklar, ob sie für die laufende Saison gilt.`,
+    fr: (p) =>
+      `Information manquante : dose du ${formatDate(p.date)}, avant le début de la période privilégiée (${formatDate(p.start)}). On ne sait pas si elle vaut pour la saison en cours.`,
+  }),
+  "reason.age_missing": s({
+    de: () => "Information fehlt: Alter der Person.",
+    fr: () => "Information manquante : âge de la personne.",
+  }),
+  "reason.no_documented_dose": s({
+    de: () => "Information fehlt: keine dokumentierte Dosis erfasst.",
+    fr: () => "Information manquante : aucune dose documentée saisie.",
+  }),
+  "reason.birth_date_needed": s({
+    de: () =>
+      "Information fehlt: Für das Alter bei der letzten Dosis wird das Geburtsdatum benötigt.",
+    fr: () =>
+      "Information manquante : la date de naissance est nécessaire pour connaître l'âge lors de la dernière dose.",
+  }),
+  "reason.no_interval_for_age_at_dose": s<{ age: number }>({
+    de: (p) =>
+      `Information fehlt: Für eine Dosis im Alter von ${yearsDeDative(p.age)} nennt die erfasste Regel kein Intervall.`,
+    fr: (p) =>
+      `Information manquante : la règle saisie ne donne pas d'intervalle pour une dose reçue à ${yearsFr(p.age)}.`,
+  }),
+  "reason.confirm_date": s<{ a: string; b: string }>({
+    de: (p) =>
+      `Information fehlt: Datum der letzten Dosis bestätigen (${formatDate(p.a)} oder ${formatDate(p.b)}). Die Antwort hängt davon ab.`,
+    fr: (p) =>
+      `Information manquante : confirmer la date de la dernière dose (${formatDate(p.a)} ou ${formatDate(p.b)}). La réponse en dépend.`,
+  }),
+  "reason.up_to_date_both_readings": s<{ a: string; b: string }>({
+    de: (p) =>
+      `Aktuell bei beiden Lesarten des Datums (nächste Auffrischimpfung ab ${formatDate(p.a)} oder ab ${formatDate(p.b)}).`,
+    fr: (p) =>
+      `À jour selon les deux lectures de la date (prochain rappel à partir du ${formatDate(p.a)} ou du ${formatDate(p.b)}).`,
+  }),
+  "reason.no_rule_encoded": s({
+    de: () => "Information fehlt: Für diese Impfung ist noch keine geprüfte Regel erfasst.",
+    fr: () => "Information manquante : aucune règle vérifiée n'est encore saisie pour ce vaccin.",
+  }),
+  "reason.undocumented_entries_ignored": s<{ count: number }>({
+    de: (p) =>
+      `${p.count} ${plural("de", p.count, "Eintrag", "Einträge")} ohne Dokumentation (übertragen oder laut Patient) nicht mitgezählt.`,
+    fr: (p) =>
+      `${p.count} ${plural("fr", p.count, "inscription non documentée (recopiée ou selon le patient) non comptée", "inscriptions non documentées (recopiées ou selon le patient) non comptées")}.`,
+  }),
+  "reason.entries_without_date_ignored": s<{ count: number }>({
+    de: (p) =>
+      `${p.count} ${plural("de", p.count, "Eintrag", "Einträge")} ohne lesbares Datum nicht mitgezählt.`,
+    fr: (p) =>
+      `${p.count} ${plural("fr", p.count, "inscription sans date lisible non comptée", "inscriptions sans date lisible non comptées")}.`,
+  }),
+
   // ── OKP coverage ──
   "coverage.indication_matched": s({
     de: () => "OKP-Indikation erfüllt.",
@@ -180,8 +317,79 @@ export const sentences = {
     de: () => "OKP-Übernahme nicht bestimmt: Information fehlt.",
     fr: () => "Prise en charge par l'assurance de base non déterminée : information manquante.",
   }),
+  "coverage.no_dose_due": s({
+    de: () => "Keine Dosis fällig: OKP-Übernahme nicht geprüft.",
+    fr: () => "Aucune dose due : prise en charge par l'assurance de base non examinée.",
+  }),
+  "coverage.occupational_or_travel_not_covered": s({
+    de: () => "Keine OKP-Übernahme bei beruflicher oder reisemedizinischer Indikation.",
+    fr: () =>
+      "Pas de prise en charge par l'assurance de base pour une indication professionnelle ou de voyage.",
+  }),
 
   // ── "Show calculation" steps ──
+  "calc.last_documented_dose": s<{ vaccine: string; date: string }>({
+    de: (p) =>
+      `Letzte dokumentierte Dosis (${vaccineName(p.vaccine, "de")}): ${formatDate(p.date)}.`,
+    fr: (p) =>
+      `Dernière dose documentée (${vaccineName(p.vaccine, "fr")}) : ${formatDate(p.date)}.`,
+  }),
+  "calc.no_documented_dose": s({
+    de: () => "Keine dokumentierte Dosis erfasst.",
+    fr: () => "Aucune dose documentée saisie.",
+  }),
+  "calc.age_at_dose_range": s<{ min: number; max: number }>({
+    de: (p) =>
+      `Alter bei dieser Dosis: ${p.min} oder ${yearsDe(p.max)} (Geburtsdatum nicht erfasst).`,
+    fr: (p) =>
+      `Âge lors de cette dose : ${p.min} ou ${yearsFr(p.max)} (date de naissance non saisie).`,
+  }),
+  "calc.interval_from_age_at_dose": s<{ fromAge: number; years: number }>({
+    de: (p) => `Dosis im Alter ab ${yearsDeDative(p.fromAge)}: Intervall ${yearsDe(p.years)}.`,
+    fr: (p) => `Dose reçue dès ${yearsFr(p.fromAge)} : intervalle de ${yearsFr(p.years)}.`,
+  }),
+  "calc.interval_modifier": s<{ situation: string; years: number }>({
+    de: (p) =>
+      `${capitalizeFirst(situationName(p.situation, "de"))}: Intervall ${yearsDe(p.years)}.`,
+    fr: (p) =>
+      `${capitalizeFirst(situationName(p.situation, "fr"))} : intervalle de ${yearsFr(p.years)}.`,
+  }),
+  "calc.both_readings_not_reached": s<{ today: string }>({
+    de: (p) =>
+      `Beide Daten liegen nach dem ${formatDate(p.today)} (heute): noch nicht fällig, unabhängig von der Lesart.`,
+    fr: (p) =>
+      `Les deux dates sont postérieures au ${formatDate(p.today)} (aujourd'hui) : pas encore dû, quelle que soit la lecture.`,
+  }),
+  "calc.readings_disagree": s<{ today: string }>({
+    de: (p) =>
+      `Am ${formatDate(p.today)} (heute) führen die Lesarten zu unterschiedlichen Antworten: Datum bestätigen.`,
+    fr: (p) =>
+      `Au ${formatDate(p.today)} (aujourd'hui), les lectures donnent des réponses différentes : confirmer la date.`,
+  }),
+  "calc.age_on_reference_date": s<{ age: number; today: string }>({
+    de: (p) => `Alter am ${formatDate(p.today)}: ${yearsDe(p.age)}.`,
+    fr: (p) => `Âge au ${formatDate(p.today)} : ${yearsFr(p.age)}.`,
+  }),
+  "calc.season_start": s<{ start: string }>({
+    de: (p) => `Laufende Saison: bevorzugter Zeitraum ab ${formatDate(p.start)}.`,
+    fr: (p) => `Saison en cours : période privilégiée dès le ${formatDate(p.start)}.`,
+  }),
+  "calc.dose_in_season": s<{ date: string; start: string }>({
+    de: (p) =>
+      `${formatDate(p.date)} liegt nicht vor dem ${formatDate(p.start)}: Dosis für die laufende Saison vorhanden.`,
+    fr: (p) =>
+      `Le ${formatDate(p.date)} n'est pas antérieur au ${formatDate(p.start)} : dose présente pour la saison en cours.`,
+  }),
+  "calc.dose_before_window": s<{ date: string; start: string }>({
+    de: (p) =>
+      `${formatDate(p.date)} liegt kurz vor dem ${formatDate(p.start)} (gleiches Jahr): Saison der Dosis unklar.`,
+    fr: (p) =>
+      `Le ${formatDate(p.date)} précède le ${formatDate(p.start)} (même année) : saison de la dose incertaine.`,
+  }),
+  "calc.no_dose_recorded_this_season": s({
+    de: () => "Keine Dosis eingetragen: Impfung für die laufende Saison fällig.",
+    fr: () => "Aucune dose inscrite : vaccination due pour la saison en cours.",
+  }),
   "calc.last_dose": s<{ date: string }>({
     de: (p) => `Letzte eingetragene Dosis: ${formatDate(p.date)}.`,
     fr: (p) => `Dernière dose inscrite : ${formatDate(p.date)}.`,
@@ -271,6 +479,48 @@ export const sentences = {
     de: () => "Quellen weichen voneinander ab, ohne Einfluss auf die Antwort für diese Person.",
     fr: () => "Les sources diffèrent, sans effet sur la réponse pour cette personne.",
   }),
+  "conflict.applied_follow_up_only_doctor": s({
+    de: () => "Restriktivste Antwort angewendet (nur Folgeimpfungen): Ärztin oder Arzt nötig.",
+    fr: () => "Réponse la plus restrictive appliquée (doses de suivi seulement) : médecin nécessaire.",
+  }),
+  "conflict.applied_most_restrictive_medical_order": s({
+    de: () =>
+      "Die Dokumente weichen voneinander ab: restriktivste Antwort angewendet (ärztliche Anordnung).",
+    fr: () =>
+      "Les documents diffèrent : réponse la plus restrictive appliquée (ordonnance médicale).",
+  }),
+  "conflict.info_weak_evidence": s({
+    de: () =>
+      "Hinweis zur Quellenlage: Antwort gemäss Tabelle, schwächer belegt. Bei der kantonalen Behörde prüfen.",
+    fr: () =>
+      "Remarque sur les sources : réponse selon le tableau, moins bien étayée. À vérifier auprès de l'autorité cantonale.",
+  }),
+  "conflict.info_component_note": s({
+    de: () =>
+      "Hinweis: In diesem Kanton gilt eine Einschränkung für eine Impfstoffkomponente (siehe Passage).",
+    fr: () =>
+      "Remarque : dans ce canton, une restriction s'applique à un composant du vaccin (voir le passage).",
+  }),
+  "conflict.info_assumed_general_conditions": s({
+    de: () =>
+      "Die allgemeinen kantonalen Bedingungen sind nicht geprüft (Annahme der Tabelle): bei der kantonalen Behörde prüfen.",
+    fr: () =>
+      "Les conditions générales cantonales ne sont pas vérifiées (hypothèse du tableau) : à vérifier auprès de l'autorité cantonale.",
+  }),
+
+  // ── Readable names of the sources shown on each side of a conflict ──
+  "source.canton": s<{ canton: string }>({
+    de: (p) => capitalizeFirst(cantonLabel(p.canton, "de")),
+    fr: (p) => capitalizeFirst(cantonLabel(p.canton, "fr")),
+  }),
+  "source.cantonal_table": s({
+    de: () => "Kantonale Tabelle (Datenpaket)",
+    fr: () => "Tableau cantonal (dossier de données)",
+  }),
+  "source.document": s<{ title: string; publisher: string | null }>({
+    de: (p) => (p.publisher === null ? p.title : `${p.publisher}: ${p.title}`),
+    fr: (p) => (p.publisher === null ? p.title : `${p.publisher} : ${p.title}`),
+  }),
 
   // ── Doctor / medical order reasons ──
   "doctor.not_on_cantonal_list": s<{ canton: string }>({
@@ -290,8 +540,78 @@ export const sentences = {
     fr: () =>
       "Immunodéficience : prise en charge en pharmacie par l'assurance de base seulement sur ordonnance médicale.",
   }),
+  "doctor.unknown_status_medical_order": s({
+    de: () =>
+      "Unbekannter Impfstatus ohne Impfdokumentation: OKP-Übernahme in der Apotheke nur auf ärztliche Anordnung.",
+    fr: () =>
+      "Statut vaccinal inconnu sans document de vaccination : prise en charge en pharmacie par l'assurance de base seulement sur ordonnance médicale.",
+  }),
+  "doctor.pregnancy_medical_order": s({
+    de: () => "Schwangerschaft: OKP-Übernahme in der Apotheke nur auf ärztliche Anordnung.",
+    fr: () =>
+      "Grossesse : prise en charge en pharmacie par l'assurance de base seulement sur ordonnance médicale.",
+  }),
+  "doctor.tetanus_after_injury_medical_order": s({
+    de: () =>
+      "Tetanus-Prophylaxe nach einer Verletzung: gemäss Referenzdokument nach ärztlicher Anordnung.",
+    fr: () =>
+      "Prophylaxie du tétanos après une blessure : sur ordonnance médicale selon le document de référence.",
+  }),
+  "doctor.dtp_unknown_status_refer": s({
+    de: () =>
+      "Unbekannter oder nicht dokumentierter Impfstatus: Das Vorgehen (Dosis mit Antikörperkontrolle oder Nachholimpfung) legt eine Ärztin oder ein Arzt fest.",
+    fr: () =>
+      "Statut vaccinal inconnu ou non documenté : la marche à suivre (dose avec contrôle des anticorps ou rattrapage) est fixée par un médecin.",
+  }),
+  "doctor.canton_general_conditions": s<{ canton: string; situation: string }>({
+    de: (p) =>
+      `${capitalizeFirst(cantonLabel(p.canton, "de"))}: gemäss den allgemeinen kantonalen Bedingungen keine Impfung in der Apotheke bei: ${situationName(p.situation, "de")}. Ärztin oder Arzt nötig.`,
+    fr: (p) =>
+      `${capitalizeFirst(cantonLabel(p.canton, "fr"))} : selon les conditions générales cantonales, pas de vaccination en pharmacie en cas de : ${situationName(p.situation, "fr")}. Médecin nécessaire.`,
+  }),
+  "doctor.canton_excluded_unless_prescribed": s<{ canton: string; situation: string }>({
+    de: (p) =>
+      `${capitalizeFirst(cantonLabel(p.canton, "de"))}: ${situationName(p.situation, "de")}, in der Apotheke nur mit ärztlicher Verordnung.`,
+    fr: (p) =>
+      `${capitalizeFirst(cantonLabel(p.canton, "fr"))} : ${situationName(p.situation, "fr")}, en pharmacie seulement sur prescription médicale.`,
+  }),
+  "doctor.follow_up_only_unresolved": s<{ canton: string }>({
+    de: (p) =>
+      `${capitalizeFirst(cantonLabel(p.canton, "de"))}: in der Apotheke nur Folgeimpfungen. Die Quellen klären nicht, ob diese Dosis als Folgeimpfung gilt: restriktivste Antwort, Ärztin oder Arzt.`,
+    fr: (p) =>
+      `${capitalizeFirst(cantonLabel(p.canton, "fr"))} : en pharmacie, seulement les doses de suivi. Les sources ne précisent pas si cette dose compte comme dose de suivi : réponse la plus restrictive, médecin.`,
+  }),
 
   // ── "I don't know, check X" ──
+  "check.cantonal_authority": s<{ canton: string }>({
+    de: (p) => `Bei der zuständigen kantonalen Behörde prüfen (${cantonLabel(p.canton, "de")}).`,
+    fr: (p) =>
+      `À vérifier auprès de l'autorité cantonale compétente (${cantonLabel(p.canton, "fr")}).`,
+  }),
+  "check.official_document": s<{ title: string; url: string }>({
+    de: (p) => `Im offiziellen Dokument prüfen: ${p.title} (${p.url}).`,
+    fr: (p) => `À vérifier dans le document officiel : ${p.title} (${p.url}).`,
+  }),
+  "check.booklet_or_enter_dose": s({
+    de: () => "Impfausweis scannen oder die letzte Dosis erfassen.",
+    fr: () => "Scanner le carnet de vaccination ou saisir la dernière dose.",
+  }),
+  "check.official_documents": s({
+    de: () => "In den offiziellen Dokumenten prüfen (Impfplan und kantonale Regeln).",
+    fr: () => "À vérifier dans les documents officiels (plan de vaccination et règles cantonales).",
+  }),
+  "check.confirm_booklet_date": s({
+    de: () => "Datum im Impfausweis bestätigen.",
+    fr: () => "Confirmer la date dans le carnet de vaccination.",
+  }),
+  "check.confirm_season_with_patient": s({
+    de: () => "Mit der Person klären, für welche Saison die Dosis galt.",
+    fr: () => "Vérifier avec la personne pour quelle saison la dose valait.",
+  }),
+  "check.doctor": s({
+    de: () => "An eine Ärztin oder einen Arzt verweisen.",
+    fr: () => "Adresser à un médecin.",
+  }),
   "check.cantonal_text": s<{ title: string; url: string }>({
     de: (p) => `Im kantonalen Text prüfen: ${p.title} (${p.url}).`,
     fr: (p) => `À vérifier dans le texte cantonal : ${p.title} (${p.url}).`,
@@ -336,6 +656,38 @@ export const sentences = {
     de: () => "Besteht eine chronische Lungenerkrankung?",
     fr: () => "Y a-t-il une maladie pulmonaire chronique ?",
   }),
+  "question.chronic_heart_disease": s({
+    de: () => "Besteht eine chronische Herzerkrankung?",
+    fr: () => "Y a-t-il une maladie cardiaque chronique ?",
+  }),
+  "question.diabetes": s({
+    de: () => "Besteht ein Diabetes?",
+    fr: () => "Y a-t-il un diabète ?",
+  }),
+  "question.chronic_kidney_disease": s({
+    de: () => "Besteht eine chronische Niereninsuffizienz?",
+    fr: () => "Y a-t-il une insuffisance rénale chronique ?",
+  }),
+  "question.chronic_liver_disease": s({
+    de: () => "Besteht eine chronische Lebererkrankung?",
+    fr: () => "Y a-t-il une maladie hépatique chronique ?",
+  }),
+  "question.neuromuscular_disease": s({
+    de: () => "Besteht eine neurologische Erkrankung?",
+    fr: () => "Y a-t-il une maladie neurologique ?",
+  }),
+  "question.asplenia": s({
+    de: () => "Fehlt die Milz oder ist ihre Funktion gestört (Asplenie)?",
+    fr: () => "La rate est-elle absente ou sa fonction est-elle perturbée (asplénie) ?",
+  }),
+  "question.autoimmune_disease": s({
+    de: () => "Besteht eine Autoimmunerkrankung?",
+    fr: () => "Y a-t-il une maladie auto-immune ?",
+  }),
+  "question.nursing_home_resident": s({
+    de: () => "Lebt die Person in einem Pflegeheim?",
+    fr: () => "La personne vit-elle dans un établissement médico-social ?",
+  }),
   "question.has_vaccination_record": s({
     de: () => "Liegt ein Impfausweis oder eine andere Impfdokumentation vor?",
     fr: () => "Y a-t-il un carnet de vaccination ou un autre document de vaccination ?",
@@ -348,9 +700,13 @@ export const sentences = {
   // ── Coadministration ──
   "coadmin.same_day_different_sites": s<{ vaccines: string }>({
     de: (p) =>
-      `${vaccineList(p.vaccines, "de")}: gleichzeitige Verabreichung möglich, an unterschiedlichen Körperstellen.`,
+      capitalizeFirst(
+        `${vaccineList(p.vaccines, "de")}: gleichzeitige Verabreichung möglich, an unterschiedlichen Körperstellen.`,
+      ),
     fr: (p) =>
-      `${vaccineList(p.vaccines, "fr")} : administration le même jour possible, à des sites d'injection différents.`,
+      capitalizeFirst(
+        `${vaccineList(p.vaccines, "fr")} : administration le même jour possible, à des sites d'injection différents.`,
+      ),
   }),
 
   // ── Refusals ──
@@ -371,6 +727,10 @@ export const sentences = {
       `Ich weiss es nicht: «${p.raw}» gehört nicht zu den acht Impfungen dieses Hilfsmittels.`,
     fr: (p) =>
       `Je ne sais pas : « ${p.raw} » ne fait pas partie des huit vaccinations de cet outil.`,
+  }),
+  "refusal.non_vaccination_topic": s({
+    de: () => "Dieses Hilfsmittel beantwortet nur Fragen zu Impfungen.",
+    fr: () => "Cet outil ne répond qu'aux questions sur les vaccinations.",
   }),
 
   // ── General warnings ──

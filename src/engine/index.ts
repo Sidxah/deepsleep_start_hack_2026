@@ -1,0 +1,15 @@
+/** The pure engine. The UI never imports this folder: it goes through src/lib/engine.ts. */
+export { historyFromReview, inputFromBooklet } from "./booklet";
+export { applyConflicts, citeFromSourceDocument, sourceLabel } from "./conflicts";
+export {
+  buildContext,
+  coverageEvaluationDate,
+  evaluate,
+  evaluateCards,
+  evaluateCoadministrationAnswer,
+  generalWarnings,
+  orderCards,
+} from "./evaluate";
+export { buildFollowUps, linkFollowUps, MAX_QUESTIONS_AT_A_TIME, type CardEvaluator } from "./followups";
+export { buildRefusal } from "./refusals";
+export { CARD_ORDER } from "./types";

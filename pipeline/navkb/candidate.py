@@ -1,0 +1,64 @@
+"""Assembly of the candidate knowledge base (a camelCase dict shaped like `KnowledgeBase`).
+
+Inputs: the two workbooks (excel.py), the detected and seeded conflicts (conflicts.py, when present),
+the hand-written release note (pipeline/seeds/release.json). No timestamp, no random value: the same
+inputs always give the same dict.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+
+from . import constants as C
+from . import excel
+from .metadata import sha256_of
+from .models import dump
+from .paths import SEED_RELEASE, SOURCES_METADATA
+
+
+def sources_fingerprint(sources: list[dict]) -> str:
+    """One hash over every source file of the pack that the build read (id:sha256 lines, sorted)."""
+    lines = sorted(f"{source['id']}:{source['sha256']}" for source in sources if source.get("sha256"))
+    lines.append(f"{SOURCES_METADATA.name}:{sha256_of(SOURCES_METADATA)}")
+    return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
+
+
+def load_release() -> dict:
+    return json.loads(SEED_RELEASE.read_text(encoding="utf-8"))
+
+
+def assemble() -> dict:
+    data = excel.read_all()
+    sources = [dump(source) for source in data["sources"]]
+    permissions = {key: dump(row) for key, row in data["cantonPermissions"].items()}
+    cantons = {code: dump(info) for code, info in data["cantons"].items()}
+
+    conflicts: list[dict] = []
+    try:
+        from . import conflicts as conflict_module
+    except ImportError:  # step A5 not built yet
+        conflict_module = None
+    if conflict_module is not None:
+        conflicts = conflict_module.all_conflicts(permissions, cantons, sources)
+        conflict_module.attach_conflict_ids(permissions, conflicts)
+
+    release = load_release()
+    return {
+        "schemaVersion": 1,
+        "knowledgeVersion": release["knowledgeVersion"],
+        "sourcesSha256": sources_fingerprint(sources),
+        "dataFreezeDate": C.DATA_FREEZE_DATE,
+        "defaultReferenceDate": C.DEFAULT_REFERENCE_DATE,
+        "sources": sources,
+        "rules": [],  # proposed and reviewed in block B2
+        "cantonPermissions": permissions,
+        "cantons": cantons,
+        "nationalRules": [dump(rule) for rule in data["nationalRules"]],
+        "conflicts": conflicts,
+        "brandMappings": [],
+        "glossary": [],
+        "patientExplainers": [],
+        "changeLog": release["changeLog"],
+        "testScore": None,
+    }

@@ -178,11 +178,64 @@
 - **Measured**: 105/105 full-suite tests pass, including 10 patient-flow tests and the language-title regression: NE age-67 result → selected influenza/dTp/zoster sheet → local German → French pharmacist result, private QR URL, anonymous public page with existing patient memory, exact read-aloud payload and native print invocation. All seven content paths plus invalid-ID/language probes returned HTTP 200; French zoster SSR contains no personal next-dose date. Preview build OK.
 - **Watch out**: the current facade supplies draft placeholders, not finished reviewed Part A explanations; these protected texts were not modified. Live tablet layout and A4 PDF output remain unverified because the preset Chromium executable is missing. Only qrcode.react was added; no audio SDK, API or persistence was introduced.
 
+### D17 — Pipeline 1, deterministic part: table and seeds to `knowledge.json` without a model (Sat 03:41, tech lead, lane kb)
+- **Question**: how much of the knowledge base can be built and checked with no model at all, and how do we know the extraction itself is right?
+- **Alternatives**: let subagents read the cantonal Excel and the PDFs (rejected: nothing to prove a cell was copied right); parse everything with plain Python and check it three times (chosen): a validator with an exit code, pytest, and a sample check done by another reader.
+- **Decision**:
+  - `pipeline/navkb/` (Python, offline, no external API, data pack read-only): PDF text page by page (PDF index base 1, two-column order, rotated margin text and footers written after the body), the cantonal table from sheet Rules only (the Overview sheet is formulas and is used as a control), conflict detection, validator, deterministic build (sorted keys, no timestamp), then the zod gate `kb:check`.
+  - A PDF quote is accepted only as a contiguous passage of the cited page after normalisation (NFKC, soft hyphen, line-break hyphenation, typographic quotes, spaces; no case or dash folding). A table quote must equal the cell.
+  - `rules` is empty until B2. This build holds only what needs no interpretation: permissions, cantons, national rules, sources, conflicts.
+  - The 12 booklet rows of the metadata sheet are read but kept out of `sources` (their file names carry the fictional patient names; `DocId` has no booklet id).
+  - `sourceIds` of a permission row lists D04 whenever pharmaSuisse is part of the evidence in column J.
+  - Two answer-template keys are used by `whereToCheck` and must be added by the back lane in `src/i18n/answers.ts`: `check.cantonal_authority {canton}` and `check.official_document {title, url}`.
+- **Measured** (`bun run kb:build`, `bun run kb:test`, `pipeline/tools/verify_sample.py --seed 917050`):
+  - 208 cantonal permissions (Allowed 171, Not in cantonal list 32, Follow-up doses only 5; pharmaSuisse column 173 / 30 / 5), 26 cantons, 8 national rules, 30 sources (10 from the metadata sheet, 20 cantonal texts).
+  - 108 conflicts: 104 detected in the table with no model (status 2, minimum age 1, inferred 3, follow-up only 5, component 2, age per product 1, pharmaSuisse only 58, older cantonal text 14, source and status disagree 10, pre-reform canton 2, assumed conditions 6) and 4 written by hand with both passages (RSV adult age bands, tetanus after injury, COVID-19 preferred period, RSV allowed but not reimbursed).
+  - 152 citations checked, 0 issue. 117 pytest tests pass. Rebuild gives the same 507,843 bytes.
+  - Printed page number = PDF index on 49/50 pages of D01, 21/21 of D02, 6/7 of D03 (the other pages print no number).
+  - Sample check by another reader: 15 permissions drawn at random, re-read from the xlsx as zip + XML (no openpyxl, no pipeline code): 239/239 fields identical. 10 extracted pages drawn at random and compared with the PDF page: no missing text, no altered number, 2 reading-order defects found and fixed (footer written between the two columns on even pages of D01; three-column table row read middle, left, right). The fix changed the line order on 34 of 91 pages and the set of lines on 0; the 35 quotes of the mocks are still found.
+  - Negative test on the real seed file: one age altered in a quote → `kb:validate` and `kb:build` exit 1 with the seed id, `knowledge.json` not rewritten.
+- **Watch out**:
+  - In tables the extracted cells are complete but keep no link to their row and column (D01 Table 5 p34, Table 10 p42). The verbatim check cannot prove which row a value belongs to: every rule read from a table needs a human look at the PDF page in B2.
+  - A truncated quote is still verbatim: the validator cannot see a missing condition. The number check accepts digits only (a number written in words is not checked).
+  - Conflicts left "open" until the mentors answer: RSV adult age bands (question 7), follow-up doses only (question 5), pre-reform cantonal texts GE and TI (question 1).
+  - `knowledge.json` weighs 508 KB before any rule: watch the bundle size when the engine imports it.
+  - The French summary of the change-log entry was not reviewed by a French-speaking pharmacist.
+- **Analogy**: the price list is typed from the official tariff by a clerk who cannot improvise; a second clerk re-reads random lines against the original before the shop opens.
+- **Code**: `pipeline/navkb/` (`extract_pdf.py`, `excel.py`, `conflicts.py`, `validate.py`, `build.py`), `pipeline/seeds/conflicts.json`, `pipeline/tools/verify_sample.py`, `pipeline/kb_check.ts`, `src/knowledge/knowledge.json` · **Partner quote**: —
+
+### D18 — Narrow engine behind the unchanged facade: real for 2 vaccines, mock for 6, knowledge loaded on demand (Sat 04:40, tech lead, night block B3)
+- **Numbering**: written as D16 on worktree-back; renumbered D18 at the merge into main (main already held D14-D16 from the front end; pipeline 1 became D17).
+- **Question**: how do we put real computed verdicts on the screens before the full rule set (B2) exists, without changing a facade signature and without showing a mock as a real answer?
+- **Alternatives**: wait for the B2 rules (nothing real at the 10:00 slot); switch the whole facade to the engine with only 2 vaccines encoded (6 cards would say "information missing"); hybrid backend (chosen): the engine answers `influenza` and `dtp_booster`, the 6 other cards stay mock cards, and `knowledgeVersion` keeps a "-mock" suffix so the MOCK badge stays.
+- **Decision**:
+  - `src/engine/` is pure TypeScript: one evaluator per rule type, four independent layers per card (status, permission, medical order, OKP coverage), permission precedence of D9. No number of the plan is written in the code: a test scans the engine files for numbers of 2 digits or more outside the date helpers.
+  - Medical rules come from `src/engine/__fixtures__/kb.min.json` (built by `eval/kb_min.py`, quotes checked by the pipeline validator); permissions, conflicts and sources come from the real `knowledge.json`. The fixture rules are used only while `knowledge.json` has 0 rules.
+  - Follow-up questions are found by replaying the evaluation with "yes" and "no": a question is asked only if a requested card changes, and it names only requested vaccines. At most 3 replayed questions at a time.
+  - Conflicts carry a readable name for each side (`AppliedConflict.valueLabels`, optional field) and the pharmaSuisse side is cited from the PDF D04 (legend, page 1), not from the Excel cell.
+  - `knowledge.json` is loaded by a dynamic import. Facade results contain no measured time (`computedInMs` = 0), so two evaluations of the same input are deeply equal; the measured time is read with `lastEvaluationMs()`.
+- **Measured**:
+  - Fixture: 30 rule rows, 82 citations, 0 validator issue (238 citations checked in the merged knowledge base).
+  - `bun run test`: 142/142 in 11 files (73 existing + 69 new). Trial merge with `main` at ac73cb4 in a throwaway worktree: 164/164 in 13 files, `tsc` and `bun run build` OK, one conflict (this file).
+  - Bundle (client, `bun run build`): main chunk 651.89 kB (204.71 kB gzip; 604 kB before the engine and the templates); `knowledge` chunk 343.27 kB (23.11 kB gzip) and `kb.min` chunk 57.31 kB (7.28 kB gzip), both lazy, neither inside the main chunk.
+  - Engine time: first cold evaluation of booklet B2 = 16.84 ms in the console demo (`bun run eval/demo-b2.ts`, 1 run, laptop); a test asserts < 50 ms.
+  - Booklet B2, dT: 5-step trace 07.09.2004 → age 45 → 20 years → 07.09.2024 → due; identical dates in DE and FR.
+  - Browser check on the trial merge (dev server): tetanus question in NE → 2 questions, both for the requested card; answer "no booklet" → "doctor needed" with D01 and D03 passages; switch to French → same card; 0 console error.
+- **Watch out**:
+  - Choices made without validation (night): "Follow-up doses only" rows → doctor (mentor question 5); unknown vaccination status → medical order for every vaccine (D03 p3); OKP rules evaluated at 01.01.2027 (mentor question 1); start of the flu window "mid-October" encoded as 15.10 (mentor question 8).
+  - Before the knowledge chunk has arrived, `evaluateConsultation` throws "still loading" and the badge shows the mock version; the chunk starts loading at the first facade call.
+  - The fixture rows are "validated" by the validator, not approved by a human: every engine card carries the "rule not yet reviewed" badge.
+  - The question parser and the booklet reader are still the mock ones. Canton names in `src/i18n/cantons.ts` do not come from the pack.
+- **Analogy**: two counters are already staffed by the real clerk; the six others still show a sample form, and a sign says so.
+- **Code**: `src/engine/`, `src/lib/engine.ts` (`createRealBackend`, `createHybridBackend`, `loadKnowledge`), `src/i18n/answers.ts`, `src/i18n/cantons.ts`, `eval/kb_min.py`, `eval/demo-b2.ts` · **Partner quote**: —
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |
 |---|---|---|---|
 |  | Accuracy on the N case questions |  | `bun run eval`, N = |
+| Sat 04:35 | Engine time, first cold evaluation (booklet B2, 8 cards) | 16.84 ms | `bun run eval/demo-b2.ts`, 1 run, laptop (D18) |
+| Sat 04:35 | Client chunks after the engine | main 651.89 kB (204.71 gzip); knowledge 343.27 kB (23.11 gzip), lazy | `bun run build` (D18) |
 |  | p50 LLM latency |  |  |
 |  | Valid JSON rate |  |  |
 |  | Time to first audio (voice) |  |  |
@@ -191,6 +244,8 @@
 
 ## 4. Surprises (= "the result that surprised us")
 
+- 114 green tests did not see it: reading 10 random extracted pages against the PDF found two reading-order defects in the text extraction (D14). Fixed before any rule was extracted.
+- The measured computing time stored inside the result made two evaluations of the same input unequal: one front-end test on `main` failed on the trial merge (163/164). The time now lives outside the result (D18).
 -
 
 ## 5. Real vs simulated in the demo

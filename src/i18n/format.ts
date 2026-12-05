@@ -28,3 +28,8 @@ export function joinList(lang: Lang, items: string[]): string {
   if (items.length <= 1) return items.join("");
   return `${items.slice(0, -1).join(", ")} ${and} ${items[items.length - 1]}`;
 }
+
+/** Upper-cases the first letter of a sentence ("zona et grippe : ..." -> "Zona et grippe : ..."). */
+export function capitalizeFirst(text: string): string {
+  return text.length === 0 ? text : text.charAt(0).toLocaleUpperCase("de-CH") + text.slice(1);
+}

@@ -819,6 +819,9 @@ export interface AppliedConflict {
   conflict: Conflict;
   impactsThisPatient: boolean; // computed by the engine, never by the UI
   applied: TemplateRef; // e.g. "doctor needed (most restrictive answer)"
+  /** Readable name of the source of each `conflict.values[i]` (same order), e.g. "Kanton Neuenburg (NE)".
+   * Optional: when absent, the screen falls back to `values[i].sourceId`. */
+  valueLabels?: TemplateRef[];
 }
 
 /** The answer for one vaccine (one result card). */
@@ -873,7 +876,7 @@ export interface ConsultationResult {
   coadministration: CoadministrationAnswer | null;
   refusal: Refusal | null;
   generalWarnings: TemplateRef[]; // e.g. "OKP pharmacy rules apply from 01.01.2027"
-  computedInMs: number; // excluded from determinism and parity checks
+  computedInMs: number; // always 0 from the facade (results stay deeply equal); measured time: lastEvaluationMs() in src/lib/engine.ts
 }
 
 // ───────────────────────────── Booklet reader (server function + engine) ─────────────────────────────

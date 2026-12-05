@@ -259,10 +259,24 @@
 - **Watch out**: the gold encodes CASE.md's expectations, including the TO VERIFY items in their stricter reading; the mentors may change them. Parity checks digits, not wording.
 - **Code**: `eval/runner.ts`, `eval/run.ts`, `eval/run.test.ts`, `pipeline/navkb/candidate.py` (`load_test_score`)
 
+### D21 — Source watcher: sha256 per official URL, Slack-compatible webhook, never writes knowledge.json (Sat 12:40, tech lead, T31)
+- **Numbering**: next free number on this branch; renumber at merge time if another entry took D21.
+- **Question**: how does the team learn that an official source changed, without anyone re-reading 25 web pages?
+- **Alternatives**: manual check before each release (forgotten); auto-apply on change (rejected, D8: a human approves); a watcher that only detects, proposes through the update agent and notifies (chosen). Notification channel: e-mail (needs an SMTP account), GitHub issue (public repo traffic, pack content could leak into an issue), Slack-compatible incoming webhook (one URL in `NAVKB_WATCH_WEBHOOK`, chosen); without the variable the message is printed.
+- **Decision**:
+  - `pipeline/sources/watchlist.json` lists the 25 official sources of `knowledge.json` that have a public https URL (D01-D05 + 20 cantonal texts), with the last sha256 (`bun run kb:watch --init`). The cantonal table T01 has no public URL: it comes in by hand through `kb:update`.
+  - `bun run kb:watch --once` (or a loop, `--interval`): HTTP GET, sha256 of the body. First fetch = baseline, no message. A changed body is saved in `pipeline/build/incoming/<id>/`; for T01 the update agent builds a proposal (D8), for a PDF the message says a human must review it. One message per change. A fetch error is reported (exit 1) and never counted as a change; the stored sha256 stays.
+  - The message holds ids, counts and paths only, never a quote or a pack file. The watcher never writes `knowledge.json`.
+  - Scheduling: a cron entry or a scheduled GitHub Action running `bun run kb:watch --once`, documented, not set up for the demo.
+- **Measured**: 6 pytest tests against a local HTTP server (unchanged → 0 message; baseline → 0 message; changed table → 1 proposal + 1 message, `knowledge.json` sha256 unchanged; changed PDF → 1 message, no proposal; HTTP 500 and refused connection → 2 errors, 0 change). One live pass from the hack sandbox: 25/25 fetch errors in 5.9 s (the sandbox proxy blocks these hosts), reported as errors, 0 false change. A live pass from a laptop: TO MEASURE.
+- **Watch out**: a page that changes on every request (date, session id in the HTML, e.g. D05 bulletin page, cantonal pages) will notify each pass: a human sees a "new version" with no rule change. Fix if it happens: hash only the PDF link or the main text.
+- **Code**: `pipeline/navkb/watch.py`, `pipeline/sources/watchlist.json`, `pipeline/tests/test_watch.py`
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |
 |---|---|---|---|
+| Sat 12:40 | Source watcher, one live pass from the sandbox | 25/25 fetch errors (proxy blocks the hosts) in 5.9 s, 0 false change | `watch_once` on a copy of the watchlist (D21) |
 | Sat 12:10 | Update agent demo (NE pneumococcal → Allowed) | candidate in 3.7 s; stale gold 1 safety error → apply refused; updated gold 16/16, 0 safety error → applied | `pipeline/tests/test_update.py`, one run (D8) |
 | Sat 11:30 | Accuracy on the gold cases | 10/16 cases, 29/38 fields, 0 safety errors, DE/FR 16/16 | `bun run eval`, N = 16 (D20) |
 | Sat 11:28 | Accuracy on the gold cases, all 8 vaccines encoded (T16-T19) | 16/16 cases, 38/38 fields, 0 safety errors, DE/FR 16/16 | `bun run eval`, N = 16, knowledge 2026-12-05.1 with 65 validated rules |

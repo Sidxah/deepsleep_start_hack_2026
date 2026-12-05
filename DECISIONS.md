@@ -94,19 +94,46 @@
 - **Analogy**: when two road signs disagree, you take the lower speed limit and tell the driver why.
 - **Code**: `pipeline/navkb/conflicts.py`, `Conflict` / `AppliedConflict` in `src/lib/contracts.ts` · **Partner quote**: —
 
-### D6 — Vision model for the booklet reader: Nebius vs Gemini (Sat <hh:mm>, tech lead + B)
-- **Question**: which vision model transcribes the booklets best into strict JSON?
-- **Options tested** (12 images, 5 booklets, 68 entries, gold = `eval/gold/booklets/`, from `docs/case/DATA_MAP.md` §6):
+### D6 — Booklet reader: Kimi-K3 reads, Inkling-2-Small re-reads, code turns every disagreement into a warning (Sat 16:00, WilenYaici, #27)
+- **Question**: which vision setup transcribes the booklets so that no wrong reading reaches the pharmacist silently, fast enough for the counter?
+- **Reference**: `eval/gold/booklets/` (12 booklets, 28 photos, 184 entries, no names), read on the photos and re-read by independent readers; 1 error of the first reference found and fixed (B3-11 is "LP.8.1"; corrections log in `eval/gold/booklets/README.md`). Split fixed before any model output: tuning B1, B2, B3, B7, B8, R1 (85 entries); held-out B4, B5, B9, B10, B11, R2 (99 entries), measured once with a frozen configuration.
+- **Bench**: `bun eval/booklets.ts` runs the shipped code (`src/server/booklet-read.ts`, prompt `booklet-prompt.ts`, strict zod `booklet-schema.ts`). An error is "flagged" when the line carries a warning on that field, "silent" otherwise; a false alert is a blocking warning (date, product, dose note) on a line read entirely right.
+- **Options tested** (tuning set, one model, prompt v1, Sat ~15:00):
 
-  | Option | Date exact (/68) | Product exact (/68) | Hard entries flagged (B1-12, B4-13) | Valid JSON | p50 latency | Verdict |
+  | Option | Found /85 | Silent wrong dates | Silent wrong lots | Silent wrong columns | Booklet p50 / p95 | ct per photo |
   |---|---|---|---|---|---|---|
-  | Nebius vision model (TO FILL) | TO MEASURE | TO MEASURE | TO MEASURE | TO MEASURE | TO MEASURE | TO DECIDE |
-  | Gemini (TO FILL, only if key exists) | TO MEASURE | TO MEASURE | TO MEASURE | TO MEASURE | TO MEASURE | TO DECIDE |
+  | Kimi-K3, reasoning low | 85 | 1 (B1-12) | 3 | 1 | 9.3 / 16.8 s | 3.2 |
+  | Kimi-K3, default reasoning | 14 (10 of 14 photos timed out at 20 s) | | | | 40 s | out |
+  | muse-spark-open, low | 85 | 3 | 4 | 8 | 6.9 / 10.3 s | 1.1 |
+  | Inkling-2-Small, no reasoning | 84 | 2 | 7 | 5 | 7.6 / 12.9 s | 0.26 |
+  | Qwen3.8-27B, no thinking | 85 | 2 | 7 | 18 | 3.4 / 4.5 s | 0.66 |
+  | GLM-5.3-Flash, low | 84 | 1 | 7 | 9 | 9.5 / 15.1 s | 0.14 |
+  | **Kimi-K3 low + Inkling re-read (merge simulated)** | 85 | **0** | **0** | **0** | 11.2 / 16.8 s | 3.5 |
+  | muse-spark + Inkling (simulated) | 85 | 0 | 0 | 0 | 8.1 / 12.9 s | 1.4 |
+  | Kimi-K3 at 1600 / 1280 px | more lot and date errors, no reliable speed gain | | | | | |
 
-- **Decision**: TO DECIDE after measurement. Default = Nebius (sponsor).
-- **Watch out**: transcribe, not interpret; unreadable → null; low confidence reported. 20 s timeout, one retry, then "information missing".
-- **Analogy**: two typists on the same pages; we keep the one who makes fewer mistakes and admits when they cannot read.
-- **Code**: `src/server/booklet.ts`, `eval/booklets.ts` · **Partner quote**: —
+- **Decision**: Kimi-K3 (`reasoning_effort: low`) transcribes; Inkling-2-Small (`reasoning_effort: none`) reads the same photo in parallel. Code, never the model, turns every disagreement on date, product, card columns or lot into a warning (the other date goes into `dateReadingsRaw`); a row seen by one model only is kept and flagged; impossible or future dates are flagged; a photo the model calls "poor" (rotated, tilted, blurred, cut off) has every date flagged; after 20 s the reading that arrived is used alone with every line flagged. Original photo size. Kimi + Inkling chosen over muse + Inkling (faster) because its first reading is more often right (dates 84 vs 83/85, card columns 30 vs 23/31), so fewer lines to correct.
+- **Prompt**: v1 kept as base; v2 (omit empty keys) rejected: longer outputs, slower, a silent lot error. v3 (= v1 + `photoQuality`) adopted: on a photo rotated 90°, both models misread B3-10 the same way ("2.10.25" for 21.10.25, silent in v1, flagged in v3); no extra flag on the good tuning photos.
+- **Robustness** (B2 + B3, 24 entries, v1): tilted 5°: 0 silent; JPEG quality 20: 0 silent; 800 px wide: 0 silent date; rotated 90°: 1 silent date in v1, 0 in v3.
+- **Measured on the held-out set** (frozen config, commit bd52180, 2 runs, Sat 15:37 and 15:38):
+
+  | | Run 1 | Run 2 | Target |
+  |---|---|---|---|
+  | Entries found | 99/99 | 99/99 | |
+  | Invented entries | 0 | 0 | 0 |
+  | Silent wrong dates / products / lots / columns | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 0 |
+  | Silent missed entries | 0 | 0 | 0 |
+  | Birth date and postcode | 6/6 and 6/6 right | 6/6 and 6/6 right | 0 silent |
+  | Valid JSON after strict zod | 14/14 photos | 14/14 photos | 100 % |
+  | Blocking false alerts | 18/99 (18 %) | 33/99 (33 %) | ≤ 20 % |
+  | Photos where Inkling missed the 20 s deadline | 1/14 | 4/14 | |
+  | Booklet read time p50 / p95 (photos in parallel) | 14.8 / 20.0 s | 19.0 / 20.0 s | p95 ≤ 10 s |
+  | Cost per photo | 3.7 ct | 3.7 ct | |
+
+- **Targets missed, as measured**: reading time (p95 20 s, the deadline; Kimi took about 13 s per photo at 15:37 against 5.5 s at 15:00 on the same kind of photo: Nebius load varies) and false alerts in run 2 (33 %: a photo not cross-checked in time has every line flagged). Product fields are scored by keywords; lots compare letter O and digit 0 as equal; a lot warning is shown but does not block (no verdict uses the lot), to be applied in T07 (#7).
+- **Watch out**: 28 Kimi calls at once saturate Nebius (timeouts): read one booklet at a time. The reading of B1-12 ("19/1?.16") is flagged only because the two models disagree. Childhood entries of R1/R2 and the postcode-to-canton step are T07 (#7).
+- **Analogy**: two typists copy the same page; wherever their copies differ, the pharmacist looks.
+- **Code**: `src/server/booklet-read.ts`, `booklet-prompt.ts`, `booklet-schema.ts`, `src/server/llm.ts`, `eval/booklets.ts`, `eval/gold/booklets/` · **Partner quote**: —
 
 ### D7 — knowledge.json with verbatim-quote validation (Fri <hh:mm>, tech lead)
 - **Question**: how do we prove every rule comes from an official passage?
@@ -280,8 +307,10 @@
 |  | Accuracy on the N case questions |  | `bun run eval`, N = |
 | Sat 04:35 | Engine time, first cold evaluation (booklet B2, 8 cards) | 16.84 ms | `bun run eval/demo-b2.ts`, 1 run, laptop (D18) |
 | Sat 04:35 | Client chunks after the engine | main 651.89 kB (204.71 gzip); knowledge 343.27 kB (23.11 gzip), lazy | `bun run build` (D18) |
-|  | p50 LLM latency |  |  |
-|  | Valid JSON rate |  |  |
+| Sat 15:37 | Booklet reader, held-out (99 entries, 2 runs): silent errors | 0 and 0 | `bun eval/booklets.ts --split held-out` (D6) |
+| Sat 15:37 | Booklet read time p50 / p95, photos in parallel | 14.8 / 20.0 s and 19.0 / 20.0 s | same runs (D6) |
+| Sat 15:37 | Valid JSON rate (strict zod) | 28/28 photos | same runs (D6) |
+| Sat 15:37 | Cost per photo (Kimi-K3 + Inkling-2-Small) | 3.7 ct | same runs, catalog prices of 05.12 (D6) |
 |  | Time to first audio (voice) |  |  |
 |  | Time per unit: baseline vs our product |  |  |
 |  | Cost per call / per user per month |  |  |
@@ -289,6 +318,7 @@
 ## 4. Surprises (= "the result that surprised us")
 
 - 114 green tests did not see it: reading 10 random extracted pages against the PDF found two reading-order defects in the text extraction (D14). Fixed before any rule was extracted.
+- Our own booklet reference was wrong once: B3-11 reads "LP.8.1" (the second dot sits low). The morning bench had counted two models as "correcting" the variant when they read it right; an independent re-read of the photo caught it (D6).
 - The measured computing time stored inside the result made two evaluations of the same input unequal: one front-end test on `main` failed on the trial merge (163/164). The time now lives outside the result (D18).
 -
 

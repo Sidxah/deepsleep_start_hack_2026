@@ -145,6 +145,14 @@ const anyReadingOk = (line: BookletLine, gold: GoldEntry) =>
   gold.dates.some((d) => [line.dateRaw, ...line.dateReadingsRaw].some((r) => dateMatches(r, d)));
 const productOk = (line: BookletLine, gold: GoldEntry) => gold.product.every((k) => squash(textOf(line)).includes(squash(k)));
 
+const COLUMN_SYNONYMS = [
+  ["diphtherie", "diphtheria", "diph"],
+  ["starrkrampf", "tetanus", "tetanos"],
+  ["keuchhusten", "pertussis", "coqueluche"],
+  ["kinderlahmung", "poliomyelitis", "polio"],
+  ["zecken", "fsme", "tbe", "encephalite"],
+];
+
 // ─── scoring ───
 
 type Outcome = "ok" | "flagged" | "silent";
@@ -197,8 +205,10 @@ function scoreBooklet(gold: Gold, run: BookletRun, t: Tally, details: string[]) 
     if (g.note) checks.push(["note", squash(`${line.doseNoteRaw ?? ""} ${textOf(line)}`).includes(squash(g.note)), warned(line, "doseNote")]);
     if (g.mustRead) checks.push(["mustRead", squash(`${textOf(line)} ${line.doseNoteRaw ?? ""}`).includes(squash(g.mustRead)), warned(line, "product")]);
     if (g.columns) {
-      const marked = line.markedColumnsRaw.map((c) => c.toLowerCase());
-      const ok = marked.length === g.columns.length && g.columns.every((c) => marked.some((m) => m.includes(c)));
+      const marked = line.markedColumnsRaw.map((c) => squash(c));
+      // a card header is bilingual ("Starrkrampf - Tetanus"): either language names the same column
+      const names = (c: string) => [squash(c), ...(COLUMN_SYNONYMS.find((group) => group.includes(squash(c))) ?? [])];
+      const ok = marked.length === g.columns.length && g.columns.every((c) => marked.some((m) => names(c).some((n) => m.includes(n))));
       checks.push(["columns", ok, warned(line, "product")]); // column disagreements are flagged on the product field
     }
     if (g.mustFlag) checks.push(["mustFlag", warned(line, "date"), false]);

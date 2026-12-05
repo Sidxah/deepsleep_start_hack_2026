@@ -319,6 +319,46 @@
 - **Watch out**: the README now says R1 and R2 contain childhood vaccinations that must be read but not counted for adult recommendations (T07). French answers can now cite D06, the official French text (D4 "Watch out"), once a rule row carries it (Rayane's lane).
 - **Code**: `pipeline/navkb/excel.py`, `pipeline/navkb/constants.py`, `src/lib/contracts.ts`, `src/knowledge/schema.ts`, `src/knowledge/knowledge.json`
 
+### D24 — Front V3: one page, the form first, then the answer (Sat 15:50, tech lead)
+- **Numbering**: written as D22 on the front branch; renumbered D24 at the merge of main (main already holds D22, the Nebius wrapper, and D23, the data pack update).
+- **Question**: how does the pharmacist get the answer in under 30 s without learning five screens?
+- **Alternatives**: keep the five separate screens (home, consultation, result, booklet, explain); a chat as the entry point (rejected by the team: the pharmacist fills a form, no chatbot); one page `/` with two states (chosen): two buttons side by side, "Scan the booklet" and "Fill in the form" (the form is shown only after the second one); then the answer, with a box that recaps the patient above a contents list on the left. A round icon opens a chat panel for further questions.
+- **Decision**:
+  - Reference = the validated prototype: 8 captures at 1280 px and their sources in `docs/design/v3/`; each screen was compared with its capture in the browser.
+  - `src/components/flow/NewPatientPage.tsx` is the only file of the flow that evaluates through the facade (`src/lib/engine.ts`); the 13 other components receive contract types as props. No contract, engine, rule or server file changed.
+  - Fonts: no font file. Text in the system font, headings in serif, through two CSS tokens. This replaces the IBM Plex files of D10 (12 files removed from `public/fonts/`).
+  - No product or team brand: check mark + "Impf-Navigator / Navigateur vaccinal" in the shell and the favicon.
+  - Name, first name and birth date are optional and stay in memory; the name never enters the engine input. The UI never computes an age.
+  - Questions keep their order of first appearance while the pharmacist answers (the engine sends them in batches of at most 3).
+  - The patient sheet lists the vaccines asked about, plus those with a dose due or planned.
+  - The old routes `/consultation`, `/result`, `/booklet` stay in the repository with their tests; no link leads to them. Removal = a later pull request.
+- **Measured**: `bun run test` 283/283 in 25 files (23 new flow tests, all through the real facade: every text on screen is compared with the facade output for the input the screen produced); `bunx tsc --noEmit` clean; `bun run build` OK, main chunk 387,884 bytes (113,141 gzip). Three mutation checks (calculation steps reversed, source version hidden, name leaking into the input) each make a test fail. Browser check at 1280 px: form, answer, booklet, conflict, chat, sheet; 0 console error after the hydration fix.
+- **Watch out**:
+  - The questions are chosen by the engine (`src/engine/followups.ts`: a question is asked when "yes" and "no" give a different card), not by the UI. `PatientInput` has no sex and the pregnancy rules carry no age limit, so pregnancy is asked for any age (seen with 88 and 5 years): to fix in the engine lane, with a sourced limit.
+  - The chat is an icon and an animated panel only: it sends nothing and answers nothing. What it may answer is a team decision (a model writing an answer breaks the rule "the LLM never explains").
+  - Booklet reading is still the facade's simulated reader (2 demo booklets, no name returned): the recap shows "not read" for the name until the real reader is merged.
+  - The light grey of secondary text on the page background is under the 4.5:1 contrast ratio (TO MEASURE and fix before the pitch).
+  - Small differences from the captures: the patient box, a recap of the questions (answer given or "not answered") and the contents are on the left as soon as the form is open or a booklet is read (not only on the answer); a discreet row of example booklets under the two buttons, named by number and canton; a "correct" link on every booklet row, short vaccine names on the pills, conflicts that do not change the answer folded behind a link.
+- **Analogy**: one counter form, then one answer sheet; the patient's card stays pinned on the left.
+- **Code**: `src/components/flow/`, `src/routes/index.tsx`, `src/components/app/AppHeader.tsx`, `src/styles.css`, `src/test/flow.test.tsx`, `docs/design/v3/` · **Partner quote**: —
+
+### D25 — Patient sheet as a PDF with our theme, QR code to an anonymous sheet (Sat 15:50, tech lead)
+- **Numbering**: written as D23 on the front branch; renumbered D25 at the merge of main.
+- **Question**: how does the patient leave with the explanation, in our visual identity, without any consultation data in a link?
+- **Alternatives**: browser print only (the result depends on the browser, no file to open on a phone); a PDF made on the server (the Cloudflare Worker runtime has no headless browser, and the consultation would leave the device); `@react-pdf/renderer` 4.9.2 in the browser, loaded on demand (chosen).
+- **Decision**:
+  - One model (`sheetModel.ts`) built only from facade output: `getPatientExplainers()` for the four blocks, `verdict.reasons` and `verdict.nextDoseDate` for the "for you" line. No sentence is written in a component.
+  - The same model is rendered as the screen sheet, as the PDF (page colour, check mark, serif headings, same order) and as the public page.
+  - The QR code encodes `/sheet/<vaccine ids>?lang=<de|fr>` and nothing else. The public page builds the model with no result: no "for you" line, no date.
+  - PDF fonts are the built-in Times and Helvetica, the closest to the screen fonts without embedding a font file.
+- **Measured**: lazy chunk `SheetPdf` 1,257,826 bytes (460,774 gzip), requested only on `/explain` and `/sheet/*`; PDF for 2 vaccines 4,980 bytes with the "for you" lines, 3,558 bytes for the anonymous sheet (browser, `fetch` of the blob, header `%PDF-`). 13 sheet tests: every text equals the facade text in DE and FR, the anonymous model has no date and no reason, every character of the DE and FR texts exists in the PDF fonts, the QR address holds only vaccine ids and the language.
+- **Watch out**:
+  - The QR code uses the address the app is opened with: on `localhost` a phone cannot reach it. For the demo, open the app through the laptop's network address, or deploy (T02).
+  - The explainer texts are still the facade's draft placeholders, for 3 vaccines; the sheet shows them as drafts.
+  - "Read aloud" still hands the reviewed text to a toast: the ElevenLabs call is not wired (`src/server/voice-token.ts`).
+- **Analogy**: the pharmacist prints the leaflet from the same master copy the screen shows; the QR code is the blank leaflet, without the patient's line.
+- **Code**: `src/components/patient/sheetModel.ts`, `SheetPdf.tsx`, `useSheetPdf.ts`, `SheetView.tsx`, `PublicSheet.tsx`, `PatientWorkspace.tsx`, `src/routes/sheet.$vaccineIds.tsx`, `src/test/patient.test.tsx` · **Partner quote**: —
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |

@@ -12,6 +12,18 @@ import {
 
 import { defaultSelectedVaccines } from "@/components/verdict/presentation";
 
+/** Optional identity typed by the pharmacist or read from the booklet. Memory only: never stored,
+ * never in a URL, never given to the engine or the server. */
+export interface PatientIdentity {
+  lastName: string;
+  firstName: string;
+  birthDate: string; // as typed (dd.mm.yyyy)
+}
+export const EMPTY_IDENTITY: PatientIdentity = { lastName: "", firstName: "", birthDate: "" };
+
+/** Answers given to follow-up questions, by question id (memory only). */
+export type RecordedAnswers = Record<string, string | number | null>;
+
 const LANG_KEY = "vn.lang";
 const CANTON_KEY = "vn.pharmacyCanton";
 
@@ -32,6 +44,10 @@ interface AppStateValue {
   setFollowUpQuestions: (questions: FollowUpQuestion[]) => void;
   selectedVaccines: VaccineId[];
   setSelectedVaccines: (v: VaccineId[]) => void;
+  identity: PatientIdentity;
+  setIdentity: (identity: PatientIdentity) => void;
+  answers: RecordedAnswers;
+  setAnswers: (answers: RecordedAnswers) => void;
   resetAll: () => void;
 }
 
@@ -50,6 +66,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [followUpQuestions, setFollowUpQuestions] = useState<FollowUpQuestion[]>([]);
   const [bookletReview, setBookletReview] = useState<BookletReview | null>(null);
   const [selectedVaccines, setSelectedVaccines] = useState<VaccineId[]>([]);
+  const [identity, setIdentity] = useState<PatientIdentity>(EMPTY_IDENTITY);
+  const [answers, setAnswers] = useState<RecordedAnswers>({});
 
   const setResult = useCallback((next: ConsultationResult | null) => {
     if (next && !result) setSelectedVaccines(defaultSelectedVaccines(next));
@@ -98,15 +116,18 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     setFollowUpQuestions([]);
     setBookletReview(null);
     setSelectedVaccines([]);
+    setIdentity(EMPTY_IDENTITY);
+    setAnswers({});
   }, []);
 
   const value = useMemo<AppStateValue>(
     () => ({
       lang, setLang, pharmacyCanton, setPharmacyCanton, pendingQuestion, setPendingQuestion,
       patientInput, setPatientInput, result, setResult, bookletReview, setBookletReview,
-      selectedVaccines, setSelectedVaccines, followUpQuestions, setFollowUpQuestions, resetAll,
+      selectedVaccines, setSelectedVaccines, followUpQuestions, setFollowUpQuestions,
+      identity, setIdentity, answers, setAnswers, resetAll,
     }),
-    [lang, setLang, pharmacyCanton, setPharmacyCanton, pendingQuestion, patientInput, result, setResult, bookletReview, selectedVaccines, followUpQuestions, resetAll],
+    [lang, setLang, pharmacyCanton, setPharmacyCanton, pendingQuestion, patientInput, result, setResult, bookletReview, selectedVaccines, followUpQuestions, identity, answers, resetAll],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

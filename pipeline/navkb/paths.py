@@ -5,6 +5,8 @@ deliberately broken seed without touching the real files:
   NAVKB_SEED_CONFLICTS     replaces pipeline/seeds/conflicts.json
   NAVKB_VALIDATION_REPORT  replaces pipeline/build/validation.json
   NAVKB_KNOWLEDGE_JSON     replaces src/knowledge/knowledge.json (output of `build`)
+  NAVKB_DATA_DIR           replaces docs/case/data (the knowledge-base agent checks a copy in its tests)
+  NAVKB_BUILD_DIR          replaces pipeline/build (the agent builds its candidate in its own folder)
 """
 
 import os
@@ -13,13 +15,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 # Data pack: READ-ONLY and internal (never copied elsewhere).
-DATA_DIR = ROOT / "docs" / "case" / "data"
+DATA_DIR = Path(os.environ.get("NAVKB_DATA_DIR") or ROOT / "docs" / "case" / "data")
 # NAVKB_CANTONAL_TABLE: a new version of the table for the update agent (T24); the pack file is never written.
 CANTONAL_TABLE = Path(os.environ.get("NAVKB_CANTONAL_TABLE") or DATA_DIR / "02_Cantonal_table.xlsx")
 SOURCES_METADATA = DATA_DIR / "04_Sources_metadata.xlsx"
 
 # Working outputs (gitignored).
-BUILD_DIR = ROOT / "pipeline" / "build"
+BUILD_DIR = Path(os.environ.get("NAVKB_BUILD_DIR") or ROOT / "pipeline" / "build")
 TEXT_DIR = BUILD_DIR / "text"
 VALIDATION_REPORT = Path(os.environ.get("NAVKB_VALIDATION_REPORT") or BUILD_DIR / "validation.json")
 

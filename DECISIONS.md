@@ -407,6 +407,23 @@
 - **Watch out**: the gate is the gold: 16 cases cannot cover every row of the table. Default stays the human apply (D8). The banner itself is front-lane work, not in this change.
 - **Code**: `pipeline/navkb/update.py` (`apply(..., auto=True)`), `src/lib/engine.ts` (`isUnreviewedVersion`)
 
+### D30 — Knowledge-base agent behind a button: sha256 against knowledge.json, proposes, a human applies (Sat 19:30, Anis843)
+- **Question**: how does the team check, when it decides to, whether a new or changed source file changes an established rule, and get the new rule without editing anything by hand?
+- **Alternatives**: a server route of the app (rejected: the server code must be Worker-safe, no `fs`, no `child_process`); a Vite dev plugin (rejected: `vite.config.ts` plugins must not be touched); a separate local page (rejected by the team: the button belongs in the app); a local Python service, called by a page of the app (chosen). For a changed PDF: a model proposing new rule rows (rejected: pipeline 1 calls no external API, and no model writes a rule) vs the validator and a page diff flagging the rules to re-read (chosen).
+- **Decision**:
+  - Page `/kb-agent` (not linked from the counter flow), button "Check the files". It calls `bun run kb:agent` (`pipeline/navkb/agent.py`), which listens on 127.0.0.1:8766 only and answers local origins only (CORS); it logs nothing.
+  - A file has changed when its sha256 differs from the one `knowledge.json` records (`sources[].sha256`; `sourcesSha256` for the metadata workbook): the knowledge base records the version of each file it was built from, so the agent keeps no state.
+  - On a change, the agent builds a candidate from the current files (same pipeline, own build folder) and answers one verdict: `unchanged` (nothing done), `no_rule_change` (a file changed, no permission, conflict or rule changes: `knowledge.json` untouched), `proposal` (diff + gold eval before and after, in the format of D8, applied by a human through `update.apply` with their name; refused on a safety error), `review_needed` (the validator no longer finds a quote or a cell, or a page cited by a rule changed: the rules are listed for a human, nothing is proposed).
+  - Changed pages of a PDF: page text hashes compared with a snapshot taken while the file still matched the knowledge base (`pipeline/build/agent/pages.json`).
+  - A PDF missing from `04_Sources_metadata.xlsx` is reported "new, not a source yet".
+- **Measured** (Windows laptop, real pack):
+  - No change: 9 files checked (7 PDFs, the cantonal table, the metadata workbook), verdict `unchanged` in 0.1 s.
+  - Demo, a copy of the table where NE pneumococcal = "Allowed" put in place of the pack file, then the original put back (sha256 identical): `T01` modified, 1 row changed (NE|pneumococcal: Not in cantonal list → Allowed), conflict `C-NE-pneumococcal-status` removed, 0 rule changed; gold 16/16 before, 15/16 after with 1 safety error (case 04 still expects the doctor), so applying is refused; 10.4 s.
+  - Tests: 7 pytest (`test_agent.py`: unchanged, NE demo proposed then applied by a named human, re-saved table with no row changed, quote removed from D05 p4 → RSV.REC.PREGNANCY to re-read, PDF missing from the metadata, foreign origin refused, pack and knowledge.json never written); 9 vitest (`kb-agent.test.tsx`, DE and FR). `kb:test` 183 passed, `bun run test` 356/356, `tsc` clean.
+- **Watch out**: a quote still found does not prove the rule is unchanged (D17), hence the page diff; without a snapshot (file changed before the agent first ran), only the validator check remains. After a human apply, `knowledge.json` changes in the working tree: it reaches `main` only through a pull request. The agent needs `pipeline/.venv` and `bun` on the laptop.
+- **Analogy**: the clerk compares each binder's seal with the one in the register; a broken seal triggers a re-read, and only a signed amendment changes the price list.
+- **Code**: `pipeline/navkb/agent.py`, `pipeline/run-python.mjs`, `pipeline/tests/test_agent.py`, `src/routes/kb-agent.tsx`, `src/components/kbagent/KbAgentPanel.tsx`, `src/test/kb-agent.test.tsx`
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |

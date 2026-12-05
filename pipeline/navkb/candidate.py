@@ -23,10 +23,10 @@ from .explainers import load_explainers
 from .proposals import rules_for_build
 
 
-def sources_fingerprint(sources: list[dict]) -> str:
+def sources_fingerprint(sources: list[dict], metadata: Path = SOURCES_METADATA) -> str:
     """One hash over every source file of the pack that the build read (id:sha256 lines, sorted)."""
     lines = sorted(f"{source['id']}:{source['sha256']}" for source in sources if source.get("sha256"))
-    lines.append(f"{SOURCES_METADATA.name}:{sha256_of(SOURCES_METADATA)}")
+    lines.append(f"{metadata.name}:{sha256_of(metadata)}")
     return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()
 
 

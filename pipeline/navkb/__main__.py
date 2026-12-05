@@ -16,6 +16,7 @@ COMMANDS = {
     "update": ("navkb.update", "new source version -> pipeline/updates/<date>-<doc>/ proposal (T24)"),
     "apply": ("navkb.update:apply_main", "apply a proposal to knowledge.json (a human only, --by <name>)"),
     "watch": ("navkb.watch", "fetch the official URLs, propose an update on a change, notify (T31)"),
+    "agent": ("navkb.agent", "check the source files against knowledge.json (sha256); --serve for the app button"),
     "candidate": ("navkb.update:candidate_main", "internal: build a candidate knowledge base to a file"),
 }
 

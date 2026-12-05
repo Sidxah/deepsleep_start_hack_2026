@@ -22,7 +22,7 @@ describe("parseQuestionWithFallback", () => {
     expect(parsed.vaccines).toEqual(["zoster"]);
     expect(parsed.ageYears).toBe(70);
     expect(parsed.canton).toBe("VD");
-    expect(parsed.situations.immunodeficiency).toBe("no");
+    expect(parsed.situations.immunodeficiency).toBeUndefined(); // the model's "false" is never kept: the engine still asks
   });
 
   it("the model asks for a brand: the refusal is the template, not model text", async () => {
@@ -35,6 +35,7 @@ describe("parseQuestionWithFallback", () => {
     const local = await parseQuestionWithFallback(text, "de", kb, vi.fn(async () => { throw new Error("offline"); }));
     expect(local.parser).toBe("local");
     expect((await parseQuestionWithFallback(text, "de", kb, answer({}, false))).parser).toBe("local");
+    expect((await parseQuestionWithFallback(text, "de", kb, answer({ unexpected: true }))).parser).toBe("local"); // malformed 200
     const empty = await parseQuestionWithFallback(text, "de", kb, answer({ fields: null, model: { ...meta, fallbackUsed: true, error: "timeout" } }));
     expect(empty.vaccines).toEqual([]);
     expect(empty.model.error).toBe("timeout");

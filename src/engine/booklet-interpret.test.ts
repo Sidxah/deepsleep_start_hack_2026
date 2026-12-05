@@ -140,13 +140,15 @@ describe("century of a two-digit year (#7 amendment b)", () => {
 
   it("the birth year places the year: a dose cannot predate birth", () => {
     expect(parseBookletDate("16.6.92", 2026, { birthYear: 1959 }).iso).toBe("1992-06-16");
-    expect(parseBookletDate("16.6.30", 2026, { birthYear: 1925 }).iso).toBe("1930-06-16");
+    expect(parseBookletDate("16.6.30", 2026, { birthYear: 1925 }).iso).toBe("1930-06-16"); // none in the window: the birth year decides
+    // A misread birth year (1995 for 1959) never removes the only candidate: the dose stays.
+    expect(parseBookletDate("16.6.92", 2026, { birthYear: 1995 }).iso).toBe("1992-06-16");
     expect(parseBookletDate("16.6.30", 2026).iso).toBeNull(); // no birth year: 1930 is before the window, 2030 after today
   });
 
   it("the label's expiry year decides when the birth year leaves two centuries open", () => {
     expect(parseBookletDate("16.6.20", 2026, { birthYear: 1915, expYear: 1922 }).iso).toBe("1920-06-16");
-    expect(parseBookletDate("16.6.20", 2026, { birthYear: 1915 }).iso).toBeNull();
+    expect(parseBookletDate("16.6.20", 2026, { birthYear: 1915 }).iso).toBe("2020-06-16"); // the window, the birth year does not remove it
   });
 
   it("expiry and birth year pointing to different centuries: no date, century_conflict", () => {
@@ -157,9 +159,9 @@ describe("century of a two-digit year (#7 amendment b)", () => {
   });
 
   it("interpretReading passes the booklet's birth year to every line", () => {
-    const reading = { ...unavailableReading([], null), status: "ok" as const, lines: [line({ dateRaw: "3.5.22" })] };
-    reading.header = { ...reading.header, birthDateRaw: "01.02.1915" };
-    expect(interpretReading(reading, TODAY).entries[0]?.dateIso).toBeNull(); // 1922 and 2022 both after 1915
+    const reading = { ...unavailableReading([], null), status: "ok" as const, lines: [line({ dateRaw: "3.5.30" })] };
+    reading.header = { ...reading.header, birthDateRaw: "01.02.1925" };
+    expect(interpretReading(reading, TODAY).entries[0]?.dateIso).toBe("1930-05-03"); // 1930 before the window, 2030 after today
   });
 });
 

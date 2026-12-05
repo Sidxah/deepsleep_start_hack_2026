@@ -327,7 +327,7 @@ const b2Entries: InterpretedBookletEntry[] = [
       productClass: null,
       dateIso: "1977",
       extra: {
-        documented: false, // legacy mock value; T07 counts it as documented (#7 amendment (c))
+        documented: true, // copied entries count, with their warning (#7 amendment (c), D29)
         needsPharmacistConfirmation: true,
         warnings: [...B2_01_LINE_WARNINGS, { field: "doseNote", reason: "copied_or_no_stamp" }],
         issues: [ref("booklet.copied_or_reported_entry", {})],

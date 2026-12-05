@@ -8,8 +8,8 @@ import { parseLocal, questionType, refusalFor } from "@/engine/parse-local";
 import type { ParseQuestionResponse } from "@/server/parse-question";
 
 export const PARSE_ROUTE = "/api/parse";
-/** The server's own deadline is 20 s per attempt (src/server/llm.ts); the bar never waits longer than this. */
-const TIMEOUT_MS = 25_000;
+/** The server makes at most two 20 s attempts (src/server/llm.ts, D22); 5 s more for the network. */
+const TIMEOUT_MS = 45_000;
 
 type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -18,8 +18,10 @@ export function mergeParsed(local: ParsedQuestion, server: ParseQuestionResponse
   const fields = server.fields;
   if (!fields) return { ...local, model: server.model };
   const situations: Partial<Record<SituationFlag, TriState>> = { ...local.situations };
+  // Only a stated "yes" is taken from the model: its "false" may be a default, and a guessed "no"
+  // would silence the engine's follow-up question on a safety fact.
   const fill = (flag: SituationFlag, value: boolean | null) => {
-    if (situations[flag] === undefined && value !== null) situations[flag] = value ? "yes" : "no";
+    if (situations[flag] === undefined && value === true) situations[flag] = "yes";
   };
   fill("pregnant", fields.pregnant);
   fill("immunodeficiency", fields.immunodeficiency);
@@ -58,7 +60,9 @@ export async function parseQuestionWithFallback(text: string, lang: Lang, kb: Kn
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!response.ok) return local;
-    return mergeParsed(local, (await response.json()) as ParseQuestionResponse, kb);
+    const body = (await response.json()) as Partial<ParseQuestionResponse> | null;
+    if (!body || typeof body !== "object" || !body.model || typeof body.model !== "object" || !("fields" in body)) return local;
+    return mergeParsed(local, body as ParseQuestionResponse, kb);
   } catch {
     return local; // the chips stay editable; nothing is guessed
   }

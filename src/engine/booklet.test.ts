@@ -21,7 +21,13 @@ const entry = (id: string, vaccine: VaccineId, dateIso: IsoDate): InterpretedBoo
 const review: BookletReview = {
   ...base,
   birthDate: "1996-02-01",
-  entries: [entry("pcv-baby", "pneumococcal", "1996-04-04"), entry("tbe-child", "tbe", "2000-05-04"), entry("dt-13", "dtp_booster", "2009-09-22"), entry("tbe-adult", "tbe", "2017-05-03")],
+  entries: [
+    entry("pcv-baby", "pneumococcal", "1996-04-04"),
+    entry("tbe-child", "tbe", "2000-05-04"),
+    entry("dt-13", "dtp_booster", "2009-09-22"),
+    { ...entry("hexa-baby", "pneumococcal", "1996-06-02"), vaccine: null, antigens: ["diphtheria", "tetanus", "pertussis"] },
+    entry("tbe-adult", "tbe", "2017-05-03"),
+  ],
 };
 const input = { birthDate: null, pharmacyCanton: null, residenceCanton: null } as unknown as PatientInput;
 
@@ -33,7 +39,7 @@ describe("childhood doses", () => {
   it("doses before that birthday are listed but not counted, except the dT booster", () => {
     const history = inputFromBooklet(review, input, adultAgeOf(officialKb)).history;
     const counted = Object.fromEntries(history.map((item) => [item.id, item.documented]));
-    expect(counted).toEqual({ "pcv-baby": false, "tbe-child": false, "dt-13": true, "tbe-adult": true });
+    expect(counted).toEqual({ "pcv-baby": false, "tbe-child": false, "dt-13": true, "hexa-baby": true, "tbe-adult": true });
   });
 
   it("without a birth date or an adult age, every dose counts", () => {

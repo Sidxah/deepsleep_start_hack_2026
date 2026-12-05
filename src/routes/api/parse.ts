@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ZodError } from "zod";
 import { parseQuestionOnServer } from "@/server/parse-question";
 
 // POST { text, uiLang } -> { fields, model } (fields null when the model failed). Nothing is logged.
@@ -14,8 +15,9 @@ export const Route = createFileRoute("/api/parse")({
         }
         try {
           return Response.json(await parseQuestionOnServer(body as never));
-        } catch {
-          return Response.json({ error: "expected { text, uiLang }" }, { status: 400 });
+        } catch (error) {
+          if (error instanceof ZodError) return Response.json({ error: "expected { text, uiLang }" }, { status: 400 });
+          return Response.json({ error: "parser unavailable" }, { status: 500 });
         }
       },
     },

@@ -157,22 +157,22 @@ export interface CenturyHints {
 }
 
 /**
- * The year of "yy" in [first, today], first = birth year or BOOKLET_FIRST_YEAR. When the label shows an
- * expiry year, the dose was given on or before it: the latest candidate not after it. `conflict` when
- * the expiry and the birth year point to different centuries (no year is chosen then).
+ * The year of "yy". With a label expiry year, the dose was given on or before it: the latest candidate
+ * not after it; if that is before the birth year, `conflict` (no year). Without one, the window
+ * [BOOKLET_FIRST_YEAR, today]; the birth year only breaks a tie (two candidates or none in the window)
+ * and never removes the only candidate, so a misread birth date cannot make a dose vanish.
  */
 export function centuryOf(yy: number, todayYear: number, hints: CenturyHints = {}): { year: number | null; conflict: boolean } {
   const all = [1900 + yy, 2000 + yy].filter((year) => year <= todayYear);
-  const first = hints.birthYear ?? BOOKLET_FIRST_YEAR;
-  const fromBirth = all.filter((year) => year >= first);
-  const byBirth = fromBirth.length === 1 ? (fromBirth[0] ?? null) : null;
+  const inWindow = all.filter((year) => year >= BOOKLET_FIRST_YEAR);
+  const birthYear = hints.birthYear ?? null;
+  const afterBirth = birthYear === null ? [] : all.filter((year) => year >= birthYear);
+  const fallback = inWindow.length === 1 ? (inWindow[0] ?? null) : afterBirth.length === 1 ? (afterBirth[0] ?? null) : null;
   const expYear = hints.expYear ?? null;
-  if (expYear === null) return { year: byBirth, conflict: false };
-  const beforeExp = all.filter((year) => year <= expYear);
-  const byExp = beforeExp.length > 0 ? Math.max(...beforeExp) : null;
-  if (byExp === null) return { year: byBirth, conflict: false };
-  if (hints.birthYear != null && byExp < hints.birthYear) return { year: null, conflict: true };
-  return { year: byExp, conflict: byBirth !== null && byBirth !== byExp };
+  const beforeExp = expYear === null ? [] : all.filter((year) => year <= expYear);
+  if (beforeExp.length === 0) return { year: fallback, conflict: false };
+  const byExp = Math.max(...beforeExp);
+  return birthYear !== null && byExp < birthYear ? { year: null, conflict: true } : { year: byExp, conflict: false };
 }
 
 export const MONTHS_PER_YEAR = 12;

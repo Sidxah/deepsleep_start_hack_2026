@@ -460,9 +460,9 @@ export function getFollowUpQuestions(input: PatientInput): FollowUpQuestion[] {
 
 // ───────────────────────────── Booklet ─────────────────────────────
 
-/** Ready-made booklet reviews for the demo (placeholder images, no personal data). */
+/** No demo booklet in the app, loading or not: only a photo is read (#7 amendment a, D29). */
 export function getDemoBooklets(): BookletReview[] {
-  return (active() ?? mockBackend).getDemoBooklets();
+  return active()?.getDemoBooklets() ?? [];
 }
 
 /** Booklet photos -> transcription + interpretation, to be confirmed by the pharmacist. */

@@ -584,7 +584,7 @@ export const sentences = {
     fr: () => "Information manquante : aucune règle vérifiée n'est encore saisie pour ce vaccin.",
     en: () => "Information missing: no verified rule is recorded for this vaccine yet.",
   }),
-  "reason.undocumented_entries_ignored": s<{ count: number }>({
+  "reason.childhood_entries_ignored": s<{ count: number }>({
     de: (p) =>
       `${p.count} ${plural("de", p.count, "Eintrag", "Einträge")} aus der Kindheit für die Empfehlung im Erwachsenenalter nicht mitgezählt.`,
     fr: (p) =>

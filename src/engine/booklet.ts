@@ -62,7 +62,8 @@ export function adultAgeOf(kb: KnowledgeBase): number | null {
  * booster is the exception: its next date follows from a dose given at 11-15 years (D01 p14, CASE test 6).
  */
 function isChildhoodDose(entry: HistoryEntry, adultFrom: IsoDate): boolean {
-  if (entry.vaccine === "dtp_booster") return false;
+  // By antigen too: the dT card counts every tetanus or diphtheria dose, whatever product carried it.
+  if (entry.vaccine === "dtp_booster" || entry.antigens.some((antigen) => antigen === "tetanus" || antigen === "diphtheria")) return false;
   const days = entry.date !== null ? [entry.date] : entry.dateAlternatives;
   const latest = days.map((day) => (isIsoDay(day) ? day : (partialBounds(day)?.latest ?? null)));
   return latest.length > 0 && latest.every((day) => day !== null && day < adultFrom);

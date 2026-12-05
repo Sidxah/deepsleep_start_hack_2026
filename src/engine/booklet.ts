@@ -3,7 +3,18 @@
  * Precedence: the pharmacist's correction wins over the reading. Entries marked unreadable are left
  * out. Nothing is interpreted here: antigens and dates come from the review as confirmed on screen.
  */
-import type { BookletReview, DatePrecision, HistoryEntry, PartialIsoDate, PatientInput } from "@/lib/contracts";
+import type {
+  BookletReview,
+  BookletSectionType,
+  ConsultationResult,
+  DatePrecision,
+  HistoryEntry,
+  PartialIsoDate,
+  PatientInput,
+  VaccineId,
+  VaccineVerdict,
+} from "@/lib/contracts";
+import { ref } from "@/i18n/answers";
 
 function precisionOf(date: PartialIsoDate | null): DatePrecision {
   if (date === null) return "unknown";
@@ -49,4 +60,41 @@ export function inputFromBooklet(review: BookletReview, input: PatientInput): Pa
     history: historyFromReview(review),
     fromBookletId: review.reading.bookletId,
   };
+}
+
+/** Booklet sections that hold the doses of one of the eight vaccines. */
+const SECTION_VACCINE: Partial<Record<BookletSectionType, VaccineId>> = {
+  tbe: "tbe",
+  influenza: "influenza",
+  dtp_polio: "dtp_booster",
+};
+
+/**
+ * A section that was not photographed is "not shown", not "empty": when no dose of its vaccine was
+ * read anywhere else in the booklet, the card says "information missing" instead of computing a
+ * schedule from zero doses. A card the rules leave without indication (not_indicated) stays as is.
+ */
+export function withUnphotographedSections(result: ConsultationResult, review: BookletReview): ConsultationResult {
+  const missing = new Set(
+    review.reading.sectionsNotPhotographed.flatMap((section) => {
+      const vaccine = SECTION_VACCINE[section];
+      return vaccine ? [vaccine] : [];
+    }),
+  );
+  if (missing.size === 0) return result;
+  const history = historyFromReview(review);
+  const verdicts = result.verdicts.map((card): VaccineVerdict => {
+    if (!missing.has(card.vaccine) || card.status === "not_indicated") return card;
+    if (history.some((entry) => entry.vaccine === card.vaccine)) return card;
+    const tbe = card.vaccine === "tbe";
+    return {
+      ...card,
+      status: "information_missing",
+      nextDoseDate: null,
+      nextDoseDateAlternatives: [],
+      reasons: [ref(tbe ? "reason.tbe_section_not_photographed" : "reason.booklet_section_not_photographed", {}), ...card.reasons],
+      whereToCheck: ref(tbe ? "check.tbe_status_and_exposure" : "check.booklet_section_not_photographed", {}),
+    };
+  });
+  return { ...result, verdicts };
 }

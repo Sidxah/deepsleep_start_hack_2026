@@ -247,6 +247,24 @@ export const sentences = {
         ? "Vaccination annuelle recommandée."
         : `Vaccination annuelle recommandée dès ${yearsFr(p.minAge)}.`,
   }),
+  "reason.zoster_recommended_from_age": s<{ minAge: number | null; maxAge: number | null }>({
+    de: (p) =>
+      p.minAge === null
+        ? "Impfung gegen Herpes Zoster empfohlen (ergänzende Impfung)."
+        : `Impfung gegen Herpes Zoster ab ${yearsDeDative(p.minAge)} empfohlen (ergänzende Impfung, immunkompetente Personen).`,
+    fr: (p) =>
+      p.minAge === null
+        ? "Vaccination contre le zona recommandée (vaccination complémentaire)."
+        : `Vaccination contre le zona recommandée dès ${yearsFr(p.minAge)} (vaccination complémentaire, personnes immunocompétentes).`,
+  }),
+  "reason.zoster_recommended_risk_group": s<{ situations: string }>({
+    de: (p) => `Impfung gegen Herpes Zoster empfohlen wegen erhöhtem Risiko: ${situationList(p.situations, "de")}.`,
+    fr: (p) => `Vaccination contre le zona recommandée en raison d'un risque accru : ${situationList(p.situations, "fr")}.`,
+  }),
+  "rule.dose_series": s({
+    de: () => "Impfschema laut Quelle (siehe Passage).",
+    fr: () => "Schéma vaccinal selon la source (voir le passage).",
+  }),
   "reason.flu_recommended_risk_group": s<{ situations: string }>({
     de: (p) =>
       `Jährliche Impfung empfohlen wegen erhöhtem Komplikationsrisiko: ${situationList(p.situations, "de")}.`,

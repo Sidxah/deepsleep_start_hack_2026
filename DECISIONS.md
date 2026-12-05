@@ -153,6 +153,13 @@
 - **Measured**: 56/56 tests passed, including 13 consultation tests; seven content URLs returned HTTP 200 with page-specific metadata. Tests cover example 1 in DE/FR, unknown answers, editing, chip removal, refusal without partial prefill, retry, language switching during parsing, age zero and limits, birth-date syntax, result failure, and private navigation.
 - **Watch out**: live tablet screenshots and browser console checks remain unverified: Playwright could not launch because the sandbox's preset executable is missing. The facade remains mock-backed, not clinically validated.
 
+### D13 — Result presentation preserves the deterministic boundary (front end)
+- **Question**: how to show conflicting sources and let pharmacists edit facts without introducing UI medical logic?
+- **Alternatives**: UI-authored verdicts or copied source summaries (rejected); render the stored facade output, show full citation payloads in popovers, and re-evaluate sheet edits through the facade (chosen).
+- **Decision**: requested flags only partition the engine order; status/permission code comparisons alone drive changed feedback. The four specified patient-sheet statuses determine selection defaults, while fact edits preserve intentional selections. Previously exported follow-up questions remain in React memory so answered questions can be edited. The shell updates browser titles from the UI language; every leaf keeps distinct initial head metadata. Doctor banners use the explicitly requested purple safety token and conflict banners use amber.
+- **Measured**: 73/73 tests passed (17 result-specific tests). All seven content URLs returned HTTP 200 with distinct page titles. Focused UI tests cover the exact age-67 NE question, ZH sheet reevaluation with changed feedback, checkbox selection, source passage integrity across DE/FR, popover Escape dismissal, language-aware browser titles, refusal and private navigation.
+- **Watch out**: these are mock-backed results, not clinically validated answers. Live tablet layout, screenshots and console checks remain blocked because the sandbox’s preset Chromium executable is missing; no substitute browser was installed.
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |

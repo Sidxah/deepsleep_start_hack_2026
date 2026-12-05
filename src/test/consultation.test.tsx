@@ -89,6 +89,8 @@ describe("Consultation form rules", () => {
     expect(state().result?.input.ageYears).toBe(55);
     expect(state().result?.input.situations.immunodeficiency).toBe("unknown");
     expect(state().result?.knowledgeVersion).toMatch(/-mock$/);
+    expect(screen.getAllByRole("article")).toHaveLength(2);
+    fireEvent.click(screen.getByRole("button", { name: translate(switched, "result.otherVaccines", { count: 6 }) }));
     expect(screen.getAllByRole("article")).toHaveLength(state().result?.verdicts.length ?? 0);
     expect(router.state.location.searchStr).toBe("");
     expect(router.state.location.hash).toBe("");

@@ -7,6 +7,7 @@ import { useT } from "@/i18n/ui";
 import type { ConsultationResult, FollowUpQuestion, Lang, ParsedQuestion, PatientInput, SituationFlag, TemplateRef, TriState } from "@/lib/contracts";
 import { BasicFactsForm } from "./BasicFactsForm";
 import { FollowUpRow } from "./FollowUpRow";
+import { defaultSelectedVaccines } from "@/components/verdict/presentation";
 import { hasRequiredFacts, type BasicFacts } from "./facts";
 
 /** Presentation dependency only; production supplies the protected facade, tests may inject failures. */
@@ -24,7 +25,7 @@ type RecordedAnswer = { question: FollowUpQuestion; value: string | number | nul
 export function ConsultationWorkspace({ operations, knowledgeVersion }: { operations: ConsultationOperations; knowledgeVersion?: string }) {
   const t = useT();
   const navigate = useNavigate();
-  const { lang, pharmacyCanton, setPharmacyCanton, patientInput, setPatientInput, setResult, pendingQuestion, setPendingQuestion } = useAppState();
+  const { lang, pharmacyCanton, setPharmacyCanton, patientInput, setPatientInput, setResult, setSelectedVaccines, followUpQuestions, setFollowUpQuestions, pendingQuestion, setPendingQuestion } = useAppState();
   const langRef = useRef(lang);
   langRef.current = lang;
   const [input, setInput] = useState<PatientInput>(() => {
@@ -42,7 +43,8 @@ export function ConsultationWorkspace({ operations, knowledgeVersion }: { operat
   const facts = input;
   const followUps = useMemo(() => operations.getFollowUpQuestions(input), [input, operations]);
   const currentIds = new Set(followUps.map((q) => q.id));
-  const questions = [...followUps, ...Object.values(answers).filter(({ question }) => !currentIds.has(question.id)).map(({ question }) => question)];
+  const retained = [...followUpQuestions, ...Object.values(answers).map(({ question }) => question)];
+  const questions = [...followUps, ...retained.filter((q, i) => !currentIds.has(q.id) && retained.findIndex((item) => item.id === q.id) === i)];
 
   useEffect(() => {
     setInput((current) => current.pharmacyCanton !== pharmacyCanton ? { ...current, pharmacyCanton } : current);
@@ -106,7 +108,9 @@ export function ConsultationWorkspace({ operations, knowledgeVersion }: { operat
     try {
       const result = operations.evaluateConsultation(input);
       setPatientInput(input);
+      setFollowUpQuestions(questions);
       setResult(result);
+      setSelectedVaccines(defaultSelectedVaccines(result));
       void navigate({ to: "/result" });
     } catch { setEvaluationFailed(true); }
   }

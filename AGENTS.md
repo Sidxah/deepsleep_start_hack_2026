@@ -37,3 +37,6 @@ use the editor.
 - Serve IBM Plex font files locally and expose typography, control sizing and layout through shared CSS tokens/components. Why: all screens inherit the counter-interface design without third-party runtime requests.
 - Use the shared DeepSleep SVG wordmark in the shell and an outlined DS monogram for the favicon. Why: product identity remains bilingual while team branding stays minimal.
 - Consultation presentation receives operations exported by the protected facade; result screens only render its stored output. Why: UI-authored questions or verdicts would break the deterministic boundary.
+
+- Result presentation groups only by engine-provided requested flags, compares only status/permission codes for change feedback, and keeps sheet selection and previously exported follow-up questions in AppState memory. Why: editable facts remain traceable to the facade without UI-owned medical decisions or lost answered questions.
+- Content-route heads provide page-specific initial metadata; the shell updates the browser title from in-memory UI language and current route. Why: DE/FR title changes require no reload or patient URL parameters.

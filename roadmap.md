@@ -19,8 +19,9 @@
 
 # Complete Prompt 4
 
-- [ ] Approve the result-page completion plan.
-- [ ] Complete citation popovers, conflict/doctor banners, verdict details and requested grouping.
-- [ ] Add fact-editing Sheet, facade reevaluation, changed tags and patient-sheet selection.
-- [ ] Remove duplicate follow-up explanation and make content-page titles follow DE/FR.
-- [ ] Run focused tests and verify the NE → ZH mock flow and both tablet layouts.
+- [x] Approve the result-page completion plan.
+- [x] Complete citation popovers, conflict/doctor banners, verdict details and requested grouping.
+- [x] Add fact-editing Sheet, facade reevaluation, changed tags and patient-sheet selection.
+- [x] Remove duplicate follow-up explanation and make content-page titles follow DE/FR.
+- [x] Run focused tests and verify the exact age-67 NE question → ZH sheet flow in the simulated UI.
+- [ ] Verify live tablet layouts, screenshots and console at 1024×768 and 768×1024 — blocked: the preset Chromium executable is absent; no live browser verification completed.

@@ -37,7 +37,7 @@ export function FollowUpRow({ question, value, answered, editing, renderText, on
       <Button type="button" variant="link" onClick={onEdit} aria-label={`${t("common.edit")} — ${title}`} className="shrink-0 px-2">{t("common.edit")}</Button>
     </div> : <>
       <p id={labelId} className="font-medium">{title}</p>
-      <p className="mt-1 text-sm text-muted-foreground">{t("consult.askedBecause")} {question.affectsVaccines.map((v) => t(`vaccine.${v}`)).join(", ")} · {renderText(question.whyAsked)}</p>
+      <p className="mt-1 text-sm text-muted-foreground">{renderText(question.whyAsked)}</p>
       <div className="mt-3">
         {question.answerType === "yes_no_unknown" && <div role="group" aria-labelledby={labelId} className="flex flex-wrap gap-2">{(["yes", "no", "unknown"] as const).map((answer) => <Button key={answer} type="button" aria-pressed={answered && value === answer} variant={answered && value === answer ? "default" : "outline"} onClick={() => onAnswer(answer)}>{t(`answer.${answer}`)}</Button>)}</div>}
         {(question.answerType === "number" || question.answerType === "date") && <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); if (question.answerType === "number" && numericValid) onAnswer(Number(text)); if (question.answerType === "date" && date) onAnswer(date); }}>

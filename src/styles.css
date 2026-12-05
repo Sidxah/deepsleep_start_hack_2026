@@ -199,10 +199,10 @@
   --status-not-yet: oklch(0.474780103 0.000000018 89.875563247);
   --perm-allowed: oklch(0.471754290 0.097554009 154.721339265);
   --perm-followup: oklch(0.487527854 0.099715502 86.937065913);
-  --perm-doctor: oklch(0.480612545 0.159657018 25.562112068);
-  --perm-order: oklch(0.480612545 0.159657018 25.562112068);
+  --perm-doctor: oklch(0.43 0.14 305);
+  --perm-order: oklch(0.43 0.14 305);
   --conflict: oklch(0.487527854 0.099715502 86.937065913);
-  --doctor: oklch(0.480612545 0.159657018 25.562112068);
+  --doctor: oklch(0.43 0.14 305);
   --chart-1: oklch(0.486651196 0.081659332 189.198320683);
   --chart-2: oklch(0.486651196 0.081659332 189.198320683);
   --chart-3: oklch(0.486651196 0.081659332 189.198320683);
@@ -257,3 +257,7 @@ button, a, input, [role="combobox"] { transition: none; }
   .app-header-bar > div:last-child { margin-left: 0; width: 100%; justify-content: space-between; }
   .header-canton { width: 160px; }
 }
+
+.verdict-changed { animation: verdict-change 2s ease-out; }
+@keyframes verdict-change { from { outline: 2px solid var(--primary); outline-offset: 2px; } to { outline: 2px solid transparent; outline-offset: 2px; } }
+@media (prefers-reduced-motion: reduce) { .verdict-changed { animation: none; outline: 2px solid var(--primary); } }

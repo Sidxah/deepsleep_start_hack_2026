@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppStateProvider } from "../components/app/AppState";
 import { AppHeader } from "../components/app/AppHeader";
+import { LanguagePageTitle } from "../components/app/LanguagePageTitle";
 import { AppFooter } from "../components/app/AppFooter";
 
 function NotFoundComponent() {
@@ -127,6 +128,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AppStateProvider>
         <div className="flex min-h-screen flex-col">
+          <LanguagePageTitle />
           <AppHeader />
           <main className="flex-1">
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}

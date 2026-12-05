@@ -198,7 +198,7 @@ function scoreBooklet(gold: Gold, run: BookletRun, t: Tally, details: string[]) 
     if (g.columns) {
       const marked = line.markedColumnsRaw.map((c) => c.toLowerCase());
       const ok = marked.length === g.columns.length && g.columns.every((c) => marked.some((m) => m.includes(c)));
-      checks.push(["columns", ok, false]);
+      checks.push(["columns", ok, warned(line, "product")]); // column disagreements are flagged on the product field
     }
     if (g.mustFlag) checks.push(["mustFlag", warned(line, "date"), false]);
     for (const [field, correct, flagged] of checks) {

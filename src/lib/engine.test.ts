@@ -2,11 +2,11 @@
  * The facade as the UI uses it since B3: the real engine answers influenza and the dT booster,
  * the six other cards are still the mock ones (MOCK badge). Patients are fictional.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { narrowKb, officialKb } from "@/engine/__fixtures__/test-kb";
 import { knowledgeBaseSchema } from "@/knowledge/schema";
-import type { PatientInput, VaccineId } from "@/lib/contracts";
+import type { AgeRangeRule, InsuranceCoverageRule, KnowledgeBase, PatientInput, Rule, VaccineId } from "@/lib/contracts";
 import { mockBackend } from "@/mocks";
 import {
   createRealBackend,
@@ -20,9 +20,22 @@ import {
   lastEvaluationMs,
   mergeKnowledge,
   newPatientInput,
-  REAL_VACCINES,
+  createHybridBackend,
+  realVaccines,
   render,
 } from "./engine";
+
+const REAL_VACCINES = realVaccines(getKnowledgeBase());
+
+/** A rule row for one vaccine, built in the test (citation borrowed from a real fixture row). */
+function row<T extends Rule>(fields: Pick<T, "id" | "type" | "vaccine" | "layer" | "params">): T {
+  const citation = narrowKb.rules[0]?.citations[0];
+  if (!citation) throw new Error("fixture without citation");
+  return { validFrom: null, validTo: null, citations: [citation], templateKey: "rule.generic", reviewStatus: "validated", reviewedBy: null, reviewedAt: null, notes: null, ...fields } as T;
+}
+const zosterFrom65 = row<AgeRangeRule>({ id: "T.ZOS.AGE", type: "age_range", vaccine: "zoster", layer: "recommendation", params: { minAgeYears: 65, maxAgeYearsExclusive: null, level: "basic", scope: "recommendation" } });
+const zosterCoverage = row<InsuranceCoverageRule>({ id: "T.ZOS.OKP", type: "insurance_coverage", vaccine: "zoster", layer: "coverage", params: { setting: "pharmacy_without_order", whenAll: [], schedule: null, limitations: [], slCheckRequired: false } });
+const withRules = (kb: KnowledgeBase, rules: Rule[]): KnowledgeBase => ({ ...kb, rules: [...kb.rules, ...rules] });
 
 const patient = (overrides: Partial<PatientInput>): PatientInput => ({ ...newPatientInput(), ...overrides });
 const card = (input: PatientInput, vaccine: VaccineId) => {
@@ -51,13 +64,28 @@ describe("facade: knowledge", () => {
     expect(newPatientInput().referenceDate).toBe(officialKb.defaultReferenceDate);
   });
 
-  it("drops the narrow rule rows as soon as the official knowledge base has rules", () => {
-    const firstRule = narrowKb.rules[0];
-    if (!firstRule) throw new Error("fixture without rules");
-    expect(mergeKnowledge(officialKb, narrowKb).rules).toHaveLength(narrowKb.rules.length);
-    const withRules = mergeKnowledge({ ...officialKb, rules: [firstRule] }, narrowKb);
-    expect(withRules.rules).toEqual([firstRule]);
-    expect(withRules.knowledgeVersion).toBe(officialKb.knowledgeVersion);
+  it("official zoster rows do not hide the influenza fixture rows (rule source chosen per vaccine)", () => {
+    const merged = mergeKnowledge({ ...officialKb, rules: [zosterFrom65] }, narrowKb);
+    const vaccines = new Set(merged.rules.map((item) => item.vaccine));
+    expect(vaccines.has("zoster")).toBe(true);
+    expect(vaccines.has("influenza")).toBe(true);
+    expect(vaccines.has("dtp_booster")).toBe(true);
+    expect(vaccines.has("*")).toBe(true);
+    expect(merged.rules.filter((item) => item.vaccine === "zoster")).toEqual([zosterFrom65]);
+  });
+
+  it("an official row for a vaccine replaces every fixture row of that vaccine", () => {
+    const officialFlu = narrowKb.rules.find((item) => item.vaccine === "influenza");
+    if (!officialFlu) throw new Error("fixture without influenza row");
+    const changed = { ...officialFlu, id: "OFFICIAL.FLU" };
+    const merged = mergeKnowledge({ ...officialKb, rules: [changed] }, narrowKb);
+    expect(merged.rules.filter((item) => item.vaccine === "influenza")).toEqual([changed]);
+  });
+
+  it("real vaccines are those with a recommendation row; a vaccine with coverage rows only is not", () => {
+    expect(realVaccines(officialKb)).toEqual(["dtp_booster", "influenza"]);
+    expect(realVaccines(withRules(officialKb, [zosterCoverage]))).not.toContain("zoster");
+    expect(realVaccines(withRules(officialKb, [zosterFrom65]))).toContain("zoster");
   });
 
   it("still serves the patient explainers", () => {
@@ -155,5 +183,45 @@ describe("realBackend (all eight vaccines on the engine, active from B5)", () =>
     expect(result.verdicts.filter((item) => item.status === "information_missing").map((item) => item.vaccine)).toEqual(
       expect.arrayContaining(["covid19", "zoster", "pneumococcal", "tbe", "rsv", "meningococcal"]),
     );
+  });
+});
+
+describe("per-vaccine real/mock split (T12)", () => {
+  it("no mock card for a vaccine that has recommendation rows", () => {
+    const input = patient({ ageYears: 67, pharmacyCanton: "ZH", hasVaccinationRecord: "yes" });
+    const backend = createHybridBackend(withRules(mergeKnowledge(officialKb, narrowKb), [zosterFrom65]));
+    const zoster = backend.evaluateConsultation(input).verdicts.find((item) => item.vaccine === "zoster");
+    const mockZoster = mockBackend.evaluateConsultation(input).verdicts.find((item) => item.vaccine === "zoster");
+    expect(zoster).toBeDefined();
+    expect({ ...zoster, followUpIds: [] }).not.toEqual({ ...mockZoster, followUpIds: [] });
+    // The engine card cites the real cantonal row (the mock cards do not carry table provenance).
+    expect(zoster?.citations.some((item) => item.docId === "T01" && item.provenance?.sheet === "Rules")).toBe(true);
+  });
+
+  it("a vaccine with coverage rows only stays information_missing, never pharmacy_may_vaccinate", () => {
+    const backend = createRealBackend(withRules(getKnowledgeBase(), [zosterCoverage]));
+    const result = backend.evaluateConsultation(patient({ ageYears: 67, pharmacyCanton: "ZH" }));
+    const zoster = result.verdicts.find((item) => item.vaccine === "zoster");
+    expect(zoster?.status).toBe("information_missing");
+    expect(zoster?.permission).not.toBe("pharmacy_may_vaccinate");
+  });
+
+  it("drops the MOCK suffix once all eight vaccines have recommendation rows", () => {
+    const all = (["influenza", "covid19", "tbe", "zoster", "dtp_booster", "pneumococcal", "meningococcal", "rsv"] as const).map((vaccine) =>
+      row<AgeRangeRule>({ id: `T.${vaccine}.AGE`, type: "age_range", vaccine, layer: "recommendation", params: { minAgeYears: 65, maxAgeYearsExclusive: null, level: "basic", scope: "recommendation" } }),
+    );
+    const backend = createHybridBackend(withRules(mergeKnowledge(officialKb, narrowKb), all));
+    expect(backend.knowledgeBase.knowledgeVersion).not.toMatch(/mock/);
+  });
+
+  it("evaluation before the knowledge chunk loads does not throw to the page", async () => {
+    vi.resetModules();
+    const fresh = await import("./engine");
+    expect(fresh.isKnowledgeLoaded()).toBe(false);
+    const input = { ...fresh.newPatientInput(), ageYears: 67, pharmacyCanton: "NE" as const };
+    expect(() => fresh.evaluateConsultation(input)).toThrow(fresh.KnowledgeLoadingError);
+    const result = await fresh.evaluateConsultationWhenReady(input);
+    expect(result.verdicts).toHaveLength(8);
+    expect(fresh.isKnowledgeLoaded()).toBe(true);
   });
 });

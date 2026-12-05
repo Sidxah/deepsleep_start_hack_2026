@@ -21,7 +21,7 @@ import { applyConflicts } from "./conflicts";
 import { evaluateCoverage } from "./coverage";
 import { ageOn, isIsoDay } from "./dates";
 import { buildFollowUps, linkFollowUps } from "./followups";
-import { evaluatePermission } from "./permission";
+import { evaluatePermission, mostRestrictive } from "./permission";
 import { evaluateStatus } from "./recommendation";
 import { evaluateCoadministration } from "./rules/coadministration";
 import { CARD_ORDER, isActive, numbered, uniqueCitations, type EngineContext } from "./types";
@@ -50,7 +50,10 @@ function evaluateCard(vaccine: VaccineId, context: EngineContext): VaccineVerdic
   const { kb, input } = context;
   const status = evaluateStatus(vaccine, context);
   const coverageResult = evaluateCoverage(vaccine, status.status, context);
-  const permission = evaluatePermission(vaccine, coverageResult.indicationMatched, status.referToDoctor, context);
+  const evaluated = evaluatePermission(vaccine, coverageResult.indicationMatched, status.referToDoctor, context);
+  // No recommendation row for this vaccine: "allowed here" cannot stand without "due" (Review Focus 4).
+  // The most restrictive of the cantonal answer and "unknown" is kept (a "doctor needed" row still shows).
+  const permission = status.ruleMissing ? { ...evaluated, permission: mostRestrictive(evaluated.permission, "unknown") } : evaluated;
 
   let coverage = coverageResult.coverage;
   if (coverage.status === "covered" && permission.medicalOrderCitations.length > 0) {

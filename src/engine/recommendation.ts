@@ -29,6 +29,8 @@ export interface StatusResult {
   nextDoseDate: IsoDate | null;
   nextDoseDateAlternatives: IsoDate[];
   whereToCheck: TemplateRef | null;
+  /** True when no recommendation row is encoded for this vaccine (the status is a placeholder). */
+  ruleMissing?: boolean;
   /** Set when the rows send the person to a doctor whatever the canton (e.g. unknown status). */
   referToDoctor: { reason: TemplateRef; citation: Citation | null } | null;
 }
@@ -51,6 +53,7 @@ function result(status: VerdictStatus, reasons: TemplateRef[], extra: Partial<St
 function notEncoded(): StatusResult {
   return result("information_missing", [ref("reason.no_rule_encoded", {})], {
     whereToCheck: ref("check.official_documents", {}),
+    ruleMissing: true,
   });
 }
 

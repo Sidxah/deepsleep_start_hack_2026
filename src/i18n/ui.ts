@@ -353,6 +353,8 @@ const base = {
   "v3.years": { de: "{n} Jahre", fr: "{n} ans" },
   "v3.vaccinesAsked": { de: "Gewünschte Impfungen", fr: "Vaccins demandés" },
   "v3.questions": { de: "Fragen, die die Antwort ändern", fr: "Questions qui changent la réponse" },
+  "v3.questionsShort": { de: "Fragen", fr: "Questions" },
+  "v3.answeredCount": { de: "{n} von {total} beantwortet", fr: "{n} sur {total} répondues" },
   "v3.showAnswer": { de: "Antwort anzeigen", fr: "Afficher la réponse" },
   "v3.showStatus": { de: "Status anzeigen", fr: "Afficher le statut" },
   "v3.sameDay": { de: "Am selben Tag?", fr: "Le même jour ?" },

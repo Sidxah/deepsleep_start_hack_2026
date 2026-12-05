@@ -9,8 +9,8 @@ import type { BookletReview, ConsultationResult, FollowUpQuestion, VaccineId } f
 import { render } from "@/lib/engine";
 import { ChatLauncher } from "./ChatLauncher";
 import { card, primaryBtn } from "./classes";
-import { ContentsRail, type ContentsItem } from "./ContentsRail";
-import { ProfileBox } from "./ProfileBox";
+import type { ContentsItem } from "./ContentsRail";
+import { SideColumn } from "./SideColumn";
 import { SourceList } from "./SourceLine";
 import { StatusList } from "./StatusList";
 import { VerdictBlock } from "./VerdictBlock";
@@ -47,10 +47,16 @@ export function AnswerView({ result, review, identity, questions, answers, examp
   ];
   return (
     <div data-answer className="mx-auto flex w-full max-w-[1080px] flex-1 items-stretch gap-8 px-6 pb-6 pt-8">
-      <div className="sticky top-6 flex max-h-[calc(100vh-48px)] w-[240px] flex-none flex-col gap-5 self-start overflow-y-auto">
-        <ProfileBox input={result.input} review={review} identity={identity} questions={questions} answers={answers} onEdit={onEdit} />
-        <ContentsRail items={contents} onGo={(id) => { if (asList) setOpenRow(id.slice(2) as VaccineId); }} />
-      </div>
+      <SideColumn
+        input={result.input}
+        review={review}
+        identity={identity}
+        questions={questions}
+        answers={answers}
+        contents={contents}
+        onEdit={onEdit}
+        onGo={(id) => { if (asList) setOpenRow(id.slice(2) as VaccineId); }}
+      />
       <div className="flex min-w-0 flex-[0_1_760px] flex-col gap-5">
         <div className={`${card} ${asList ? "p-[20px_24px_20px]" : "px-6 pb-5 pt-1"}`}>
           {sameDay && (

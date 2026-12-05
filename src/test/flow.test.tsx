@@ -287,12 +287,49 @@ describe("V3 form, then the answer (questions of case 1)", () => {
     const contents = within(screen.getByRole("navigation", { name: translate("fr", "v3.contents") }));
     expect(contents.getByText(translate("fr", "v3.entriesTitle"))).toBeTruthy();
     expect(contents.queryByText(translate("fr", "v3.questions")) !== null).toBe(all("[data-question]").length > 0);
+    expect(all("[data-recap]").map((row) => row.dataset["recap"])).toEqual(all("[data-question]").map((row) => row.dataset["question"]));
     // Still there on the answer, now with "Edit".
     confirmAll("fr");
     fireEvent.click(screen.getByRole("button", { name: translate("fr", "v3.showStatus") }));
     await waitFor(() => one("[data-answer]"));
     expect(within(one("[data-profile]")).getByRole("button", { name: translate("fr", "common.edit") })).toBeTruthy();
     expect(screen.getByRole("navigation", { name: translate("fr", "v3.contents") })).toBeTruthy();
+  });
+
+  it.each(["fr", "de"] as const)("shows the patient recap and the questions recap on the left while the form is filled, before any answer (%s)", async (lang) => {
+    await openHome(lang, "NE", { form: false });
+    expect(document.querySelector("[data-side]")).toBeNull(); // nothing to recap on the two buttons
+    fireEvent.click(screen.getByRole("button", { name: translate(lang, "v3.fillForm") }));
+    fireEvent.change(screen.getByLabelText(translate(lang, "v3.lastName")), { target: { value: "Zzyzxname" } });
+    fireEvent.change(screen.getByLabelText(translate(lang, "v3.age")), { target: { value: "55" } });
+    for (const vaccine of ["influenza", "zoster"] as const) fireEvent.click(screen.getByRole("button", { name: translate(lang, `v3.short.${vaccine}`) }));
+    expect(document.querySelector("[data-answer]")).toBeNull();
+    const profile = one("[data-profile]");
+    expect(text(profile)).toContain("Zzyzxname");
+    expect(text(profile)).toContain(translate(lang, "v3.years", { n: 55 }));
+    expect(text(profile)).toContain("(NE)");
+    expect(text(profile)).toContain(translate(lang, "v3.short.zoster"));
+    expect(within(profile).queryByRole("button", { name: translate(lang, "common.edit") })).toBeNull();
+
+    // One recap line per question on the form, "not answered" until the pharmacist answers.
+    const asked = all("[data-question]").map((row) => row.dataset["question"]);
+    expect(asked.length).toBeGreaterThan(0);
+    expect(all("[data-recap]").map((row) => row.dataset["recap"])).toEqual(asked);
+    for (const row of all("[data-recap]")) expect(text(row)).toContain(translate(lang, "v3.notAnswered"));
+    expect(text(one("[data-questions-recap]"))).toContain(translate(lang, "v3.answeredCount", { n: 0, total: asked.length }));
+    const first = asked[0]!;
+    fireEvent.click(within(one(`[data-question="${first}"]`)).getByRole("button", { name: translate(lang, "answer.no") }));
+    expect(text(one(`[data-recap="${first}"]`))).toContain(translate(lang, "answer.no"));
+    expect(text(one(`[data-recap="${first}"]`))).not.toContain(translate(lang, "v3.notAnswered"));
+    expect(memory().input).not.toHaveProperty("lastName");
+    expect(JSON.stringify(memory().input)).not.toContain("Zzyzxname");
+
+    // The same two boxes stay on the answer.
+    fireEvent.click(screen.getByRole("button", { name: translate(lang, "v3.showAnswer") }));
+    await waitFor(() => one("[data-answer]"));
+    expect(text(one("[data-profile]"))).toContain("Zzyzxname");
+    expect(text(one(`[data-recap="${first}"]`))).toContain(translate(lang, "answer.no"));
+    expect(screen.getByRole("navigation", { name: translate(lang, "v3.contents") })).toBeTruthy();
   });
 
   it("goes from the two buttons to the booklet without opening the form", async () => {

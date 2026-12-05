@@ -28,9 +28,9 @@ import {
 } from "@/lib/engine";
 import { AnswerView } from "./AnswerView";
 import { BookletForm } from "./BookletForm";
-import { ContentsRail, type ContentsItem } from "./ContentsRail";
+import type { ContentsItem } from "./ContentsRail";
 import { PatientForm } from "./PatientForm";
-import { ProfileBox } from "./ProfileBox";
+import { SideColumn } from "./SideColumn";
 import { ScanZone } from "./ScanZone";
 
 const READ_TIMEOUT_MS = 20_000;
@@ -273,10 +273,7 @@ export function NewPatientPage() {
     ];
     return (
       <div data-form className="mx-auto flex w-full max-w-[1128px] flex-1 items-stretch gap-8 px-6 pb-8 pt-10">
-        <div className="sticky top-6 flex max-h-[calc(100vh-48px)] w-[240px] flex-none flex-col gap-5 self-start overflow-y-auto">
-          <ProfileBox input={bookletInput} review={review} identity={identity} questions={questions} answers={answers} />
-          <ContentsRail items={contents} />
-        </div>
+        <SideColumn input={bookletInput} review={review} identity={identity} questions={questions} answers={answers} contents={contents} />
         <section className="flex min-w-0 flex-[0_1_808px] flex-col gap-[18px]">
           <h1 className="m-0">{t("v3.newPatient")}</h1>
           <BookletForm
@@ -297,19 +294,19 @@ export function NewPatientPage() {
     );
   }
 
-  return (
-    <section data-form className="mx-auto flex w-full max-w-[808px] flex-1 flex-col gap-[18px] px-6 pb-8 pt-10">
-      <h1 className="m-0">{t("v3.newPatient")}</h1>
-      <ScanZone
-        state={scan}
-        demoBooklets={demoBooklets}
-        formOpen={formOpen}
-        onOpenForm={() => { setPatientInput({ ...blank }); setFailed(false); }}
-        onFiles={(files) => void readFiles(files)}
-        onDemo={startBooklet}
-      />
-      {formOpen && (
-        <>
+  if (formOpen) {
+    // The form is open: the patient box fills in on the left as the pharmacist types, before anything is submitted.
+    const contents: ContentsItem[] = [
+      { id: "form-patient", label: t("v3.patient"), sub: t("v3.optional"), token: null },
+      { id: "form-situation", label: t("v3.situation"), sub: null, token: null },
+      ...(questions.length > 0 ? [{ id: "form-questions", label: t("v3.questions"), sub: null, token: null }] : []),
+    ];
+    return (
+      <div data-form className="mx-auto flex w-full max-w-[1128px] flex-1 items-stretch gap-8 px-6 pb-8 pt-10">
+        <SideColumn input={manualInput} review={null} identity={identity} questions={questions} answers={answers} contents={contents} />
+        <section className="flex min-w-0 flex-[0_1_808px] flex-col gap-[18px]">
+          <h1 className="m-0">{t("v3.newPatient")}</h1>
+          <ScanZone state={scan} demoBooklets={demoBooklets} formOpen onOpenForm={() => undefined} onFiles={(files) => void readFiles(files)} onDemo={startBooklet} />
           <div className="flex items-center gap-[14px] text-[13px] text-faint">
             <span className="h-px flex-1 bg-border" />{t("v3.orForm")}<span className="h-px flex-1 bg-border" />
           </div>
@@ -327,8 +324,22 @@ export function NewPatientPage() {
             onSubmit={() => void submitForm()}
             example={untouched ? { label: t("home.ex1"), onFill: () => void fillExample() } : null}
           />
-        </>
-      )}
+        </section>
+      </div>
+    );
+  }
+
+  return (
+    <section data-form className="mx-auto flex w-full max-w-[808px] flex-1 flex-col gap-[18px] px-6 pb-8 pt-10">
+      <h1 className="m-0">{t("v3.newPatient")}</h1>
+      <ScanZone
+        state={scan}
+        demoBooklets={demoBooklets}
+        formOpen={false}
+        onOpenForm={() => { setPatientInput({ ...blank }); setFailed(false); }}
+        onFiles={(files) => void readFiles(files)}
+        onDemo={startBooklet}
+      />
     </section>
   );
 }

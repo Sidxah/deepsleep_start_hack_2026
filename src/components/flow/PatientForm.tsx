@@ -57,7 +57,7 @@ export function PatientForm({ identity, onIdentity, input, onInput, questions, a
       className={`${card} flex flex-col gap-6 px-6 pb-[18px] pt-[22px]`}
       onSubmit={(event) => { event.preventDefault(); if (canSubmit) onSubmit(); }}
     >
-      <div>
+      <div id="form-patient" className="scroll-mt-6">
         <div className="mb-3 flex items-baseline gap-[10px]">
           <p className="text-[15px] font-semibold">{t("v3.patient")}</p>
           <span className="text-[13px] text-faint">{t("v3.optional")}</span>
@@ -68,7 +68,7 @@ export function PatientForm({ identity, onIdentity, input, onInput, questions, a
           {identityField("birthDate", t("v3.birthDate"), t("v3.birthDatePh"), birthInvalid)}
         </div>
       </div>
-      <div>
+      <div id="form-situation" className="scroll-mt-6">
         <p className="mb-3 text-[15px] font-semibold">{t("v3.situation")}</p>
         <div className="grid grid-cols-[140px_minmax(0,1fr)] items-start gap-x-4 gap-y-3">
           <label>
@@ -104,7 +104,9 @@ export function PatientForm({ identity, onIdentity, input, onInput, questions, a
           </div>
         </div>
       </div>
-      <Questions questions={questions} answers={answers} onAnswer={onAnswer} />
+      {questions.length > 0 && (
+        <div id="form-questions" className="scroll-mt-6"><Questions questions={questions} answers={answers} onAnswer={onAnswer} /></div>
+      )}
       <div className="flex items-center gap-3 border-t border-hair pt-4">
         {example && (
           <button type="button" className="v3-ctl min-w-0 flex-1 cursor-pointer truncate border-0 bg-transparent p-0 text-left text-[14px] text-muted-foreground" title={example.label} onClick={example.onFill}>

@@ -305,6 +305,21 @@ export const sentences = {
         ? `Vaccination contre le VRS recommandée pendant la grossesse dès la semaine ${p.fromWeek} (une seule fois).`
         : `Vaccination contre le VRS recommandée pendant la grossesse entre les semaines ${p.fromWeek} et ${p.toWeek} (une seule fois).`,
   }),
+  // maxAge = last year of age included (19), so the catch-up ends at the birthday maxAge + 1 (D01 p19: 20th).
+  "reason.meningococcal_catch_up_until": s<{ minAge: number | null; maxAge: number | null }>({
+    de: (p) =>
+      p.maxAge === null
+        ? "Nachholimpfung gegen Meningokokken empfohlen."
+        : `Nachholimpfung gegen Meningokokken empfohlen, bis zum ${p.maxAge + 1}. Geburtstag.`,
+    fr: (p) =>
+      p.maxAge === null
+        ? "Vaccination de rattrapage contre les méningocoques recommandée."
+        : `Vaccination de rattrapage contre les méningocoques recommandée, jusqu'au ${p.maxAge + 1}e anniversaire.`,
+  }),
+  "reason.meningococcal_recommended_risk_group": s<{ situations: string }>({
+    de: (p) => `Impfung gegen Meningokokken empfohlen wegen erhöhtem Risiko: ${situationList(p.situations, "de")}.`,
+    fr: (p) => `Vaccination contre les méningocoques recommandée en raison d'un risque accru : ${situationList(p.situations, "fr")}.`,
+  }),
   "reason.zoster_recommended_risk_group": s<{ situations: string }>({
     de: (p) => `Impfung gegen Herpes Zoster empfohlen wegen erhöhtem Risiko: ${situationList(p.situations, "de")}.`,
     fr: (p) => `Vaccination contre le zona recommandée en raison d'un risque accru : ${situationList(p.situations, "fr")}.`,

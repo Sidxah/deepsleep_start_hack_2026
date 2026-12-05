@@ -11,7 +11,7 @@ import type { ConsultationResult, PatientInput, TemplateRef } from "@/lib/contra
 import { mockDemoBooklets } from "@/mocks/booklets";
 import { cardOf, dose, input, kb, narrowKb, officialKb, SENIOR_BIRTH, TODAY } from "./__fixtures__/test-kb";
 import { historyFromReview, inputFromBooklet } from "./booklet";
-import { citeFromSourceDocument, sourceLabel } from "./conflicts";
+import { sourceLabel } from "./conflicts";
 import { evaluate } from "./evaluate";
 import { buildRefusal } from "./refusals";
 
@@ -235,18 +235,15 @@ describe("canton permission", () => {
   });
 
   it("cites the pharmaSuisse side of a conflict from the pharmaSuisse document, not from the table cell", () => {
-    const stored = kb.conflicts.find((item) => item.id === "C-NE-pneumococcal-status");
-    if (!stored) throw new Error("conflict missing");
-    const storedSide = stored.values.find((item) => item.sourceId === "D04");
-    expect(storedSide?.citation?.docId).toBe("T01");
-    const shown = citeFromSourceDocument(stored, kb);
-    const side = shown.values.find((item) => item.sourceId === "D04");
+    const card = cardOf(run({ ...patient, pharmacyCanton: "NE", requestedVaccines: ["pneumococcal"] }).verdicts, "pneumococcal");
+    const shown = card.conflicts.find((item) => item.conflict.id === "C-NE-pneumococcal-status");
+    if (!shown) throw new Error("conflict missing on the card");
+    const side = shown.conflict.values.find((item) => item.sourceId === "D04");
     expect(side?.value).toBe("Allowed");
     expect(side?.citation).toMatchObject({ docId: "D04", page: 1, quote: "erlaubt" });
     expect(side?.citation?.url).toContain("pharmasuisse.org");
-    // The cantonal side and the stored conflict are untouched.
-    expect(shown.values.find((item) => item.sourceId === "CANTON_NE")).toEqual(stored.values.find((item) => item.sourceId === "CANTON_NE"));
-    expect(stored.values.find((item) => item.sourceId === "D04")?.citation?.docId).toBe("T01");
+    // The card shows the conflict exactly as stored: the knowledge base itself cites D04.
+    expect(shown.conflict).toEqual(kb.conflicts.find((item) => item.id === "C-NE-pneumococcal-status"));
   });
 
   it("says so when the canton is missing", () => {

@@ -1,6 +1,6 @@
 /** The pure engine. The UI never imports this folder: it goes through src/lib/engine.ts. */
 export { historyFromReview, inputFromBooklet } from "./booklet";
-export { applyConflicts, citeFromSourceDocument, sourceLabel } from "./conflicts";
+export { applyConflicts, sourceLabel } from "./conflicts";
 export {
   buildContext,
   coverageEvaluationDate,

@@ -166,6 +166,9 @@ describe("dT booster", () => {
     expect(card.needsDoctor).toBe(true);
     expect(card.doctorReasons.map((item) => item.reason.key)).toEqual(["doctor.dtp_unknown_status_refer", "doctor.unknown_status_medical_order"]);
     expect(pages(card.citations)).toEqual(expect.arrayContaining(["D01 p21", "D03 p3"]));
+    // The referral sentence appears once: in the doctor block, not also as a status reason.
+    const doctorKeys = card.doctorReasons.map((item) => item.reason.key);
+    expect(card.reasons.map((item) => item.key).filter((key) => doctorKeys.includes(key))).toEqual([]);
   });
 
   it("without an answer about the booklet, says what is missing and where to look, without sending to a doctor", () => {

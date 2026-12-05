@@ -408,7 +408,8 @@ function noDocumentedDose(vaccine: VaccineId, context: EngineContext, extraReaso
   const readStep = step("read_input", ref("calc.no_documented_dose", {}));
   if (catchup && catchup.applies === true && catchup.value.referByDefault) {
     const citation = catchup.citations[0] ?? null;
-    return result("information_missing", [catchup.value.reason, ...extraReasons], {
+    // The referral sentence is shown once, in the doctor block (with its passage), not as a status reason too.
+    return result("information_missing", [ref("reason.no_documented_dose", {}), ...extraReasons], {
       citations: catchup.citations,
       ruleIdsFired: [catchup.ruleId],
       whereToCheck: ref("check.doctor", {}),

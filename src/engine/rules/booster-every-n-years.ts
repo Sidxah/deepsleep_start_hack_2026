@@ -89,13 +89,14 @@ export function evaluateBooster(
       step(
         "compare",
         sentence(reached ? "calc.date_reached" : "calc.date_not_reached", { date: next, today: context.today }),
+        { result: reached ? 1 : 0 },
       ),
     );
   }
 
   return {
     ruleId: rule.id,
-    applies: years === null ? "unknown" : true,
+    applies: years === null ? -1 : 1,
     value: { years, next, reached, missing, intervalSentence },
     steps,
     citations: rule.citations,

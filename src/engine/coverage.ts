@@ -38,7 +38,7 @@ export function evaluateCoverage(vaccine: VaccineId, status: VerdictStatus, cont
   );
   if (outcomes.length === 0) return unknown(context, "coverage.unknown");
 
-  const excluded = outcomes.find((item) => item.value.setting === "not_covered" && item.applies === true);
+  const excluded = outcomes.find((item) => item.value.setting === "not_covered" && item.applies === 1);
   if (excluded) {
     return {
       coverage: {
@@ -54,7 +54,7 @@ export function evaluateCoverage(vaccine: VaccineId, status: VerdictStatus, cont
     };
   }
 
-  const matched = outcomes.filter((item) => item.value.setting !== "not_covered" && item.applies === true);
+  const matched = outcomes.filter((item) => item.value.setting !== "not_covered" && item.applies === 1);
   const first = matched[0];
   if (!first) {
     return {

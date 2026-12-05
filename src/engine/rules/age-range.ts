@@ -23,7 +23,7 @@ export function evaluateAgeRange(rule: AgeRangeRule, context: EngineContext): Ru
   });
   const needsAge = minAgeYears !== null || maxAgeYearsExclusive !== null;
   const steps =
-    applies === true && needsAge && context.age !== null
+    applies === 1 && needsAge && context.age !== null
       ? [
           step("read_input", sentence("calc.age_on_reference_date", { age: context.age, today: context.today })),
           step("select_rule", reason, { ruleId: rule.id, citation: rule.citations[0] ?? null }),

@@ -119,7 +119,7 @@ export function evaluatePermission(
     // General conditions of the canton.
     for (const rule of rulesOf(context.kb, vaccine, "pharmacy_permission", context.today)) {
       const outcome = evaluatePharmacyPermission(rule, context);
-      if (outcome.applies !== true) continue;
+      if (outcome.applies !== 1) continue;
       ruleIdsFired.push(rule.id);
       const citation = outcome.citations[0] ?? null;
       if (citation) citations.push(citation);
@@ -134,7 +134,7 @@ export function evaluatePermission(
   // Contraindications and specialist cases written as rule rows.
   for (const rule of rulesOf(context.kb, vaccine, "refer_to_doctor", context.today)) {
     const outcome = evaluateReferToDoctor(rule, context);
-    if (outcome.applies !== true) continue;
+    if (outcome.applies !== 1) continue;
     ruleIdsFired.push(rule.id);
     doctorReasons.push({ reason: outcome.value.reason, citation: outcome.citations[0] ?? null });
     citations.push(...outcome.citations);
@@ -151,7 +151,7 @@ export function evaluatePermission(
   if (coverageIndicationMatched || referral) {
     for (const rule of rulesOf(context.kb, vaccine, "medical_order_required", context.coverageDate)) {
       const outcome = evaluateMedicalOrder(rule, context);
-      if (outcome.applies !== true) continue;
+      if (outcome.applies !== 1) continue;
       ruleIdsFired.push(rule.id);
       doctorReasons.push({ reason: outcome.value.reason, citation: outcome.citations[0] ?? null });
       citations.push(...outcome.citations);

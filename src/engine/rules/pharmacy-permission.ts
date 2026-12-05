@@ -35,6 +35,6 @@ export function evaluatePharmacyPermission(
       });
     }
   }
-  const applies: Tri = excluded.length > 0 ? true : unknown ? "unknown" : false;
+  const applies: Tri = excluded.length > 0 ? 1 : unknown ? -1 : 0;
   return { ruleId: rule.id, applies, value: { excluded, assumedByTableAuthor }, steps: [], citations: rule.citations };
 }

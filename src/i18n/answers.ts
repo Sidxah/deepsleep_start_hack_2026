@@ -448,6 +448,10 @@ export const sentences = {
     fr: (p) =>
       `Le ${formatDate(p.date)} est postérieur au ${formatDate(p.today)} (aujourd'hui) : pas encore dû.`,
   }),
+  "calc.tri": s<{ value: number }>({
+    de: (p) => (p.value === 1 ? "ja" : p.value === 0 ? "nein" : "unbekannt"),
+    fr: (p) => (p.value === 1 ? "oui" : p.value === 0 ? "non" : "inconnu"),
+  }),
   "calc.ambiguous_date": s<{ a: string; b: string }>({
     de: (p) =>
       `Datum der letzten Dosis nicht eindeutig lesbar: ${formatDate(p.a)} oder ${formatDate(p.b)}.`,

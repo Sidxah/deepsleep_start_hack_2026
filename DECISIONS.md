@@ -229,6 +229,15 @@
 - **Analogy**: two counters are already staffed by the real clerk; the six others still show a sample form, and a sign says so.
 - **Code**: `src/engine/`, `src/lib/engine.ts` (`createRealBackend`, `createHybridBackend`, `loadKnowledge`), `src/i18n/answers.ts`, `src/i18n/cantons.ts`, `eval/kb_min.py`, `eval/demo-b2.ts` · **Partner quote**: —
 
+### D19 — Rules are tri-state functions: -1 undefined, 0 false, 1 true (Sat 10:40, tech lead, T04)
+- **Numbering**: next free number on `main` when written; renumber at merge time if another entry took D19.
+- **Question**: how does a rule say "I cannot decide, a fact is missing" without the engine turning it into "no"?
+- **Alternatives**: booleans (a missing fact silently becomes false: rejected); `true | false | "unknown"` (what the night engine used: works, but the UI and the pipeline had no shared, numeric type); `Tri = -1 | 0 | 1` in `src/lib/contracts.ts` with explicit AND/OR (chosen, decision of Sat 09:20).
+- **Decision**: every evaluator returns `applies: Tri`. AND: any 0 gives 0, else any -1 gives -1, else 1. OR: any 1 gives 1, else any -1 gives -1, else 0. Every calculation step carries `result: Tri`, rendered "ja / nein / unbekannt" and "oui / non / inconnu" by the template `calc.tri`. Rule rows keep their parameters and citations unchanged: `knowledge.json` and its zod gate do not change.
+- **Measured**: `bun run test` 184/184 (174 before + 10 new: 6 for the tri-state logic, 4 for step results). `tsc --noEmit` clean.
+- **Watch out**: the "Show calculation" panel (`src/components/verdict/VerdictCard.tsx`, front lane) does not display `result` yet. `result` is optional in the contract so the mocks still type-check; the engine always sets it.
+- **Code**: `src/lib/contracts.ts` (`Tri`, `triOf`, `CalculationStep.result`), `src/engine/conditions.ts` (`triAnd`, `triOr`), `src/engine/rules/*.ts`, `src/i18n/answers.ts` (`calc.tri`)
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |

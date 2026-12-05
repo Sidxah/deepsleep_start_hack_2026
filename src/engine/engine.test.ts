@@ -471,3 +471,39 @@ describe("languages, determinism, speed", () => {
     expect(elapsed).toBeLessThan(50);
   });
 });
+
+describe("tri-state calculation steps (T04)", () => {
+  it("every calculation step has a result of -1, 0 or 1", () => {
+    const results = [
+      frenchBooklet(),
+      run({ ageYears: 55, pharmacyCanton: "ZH", requestedVaccines: ["influenza"] }),
+      run({}),
+    ];
+    let count = 0;
+    for (const result of results) {
+      for (const card of result.verdicts) {
+        for (const item of card.calculation) {
+          count += 1;
+          expect([-1, 0, 1]).toContain(item.result);
+        }
+      }
+    }
+    expect(count).toBeGreaterThan(0);
+  });
+
+  it("a date not yet reached is a step whose result is 0", () => {
+    const card = cardOf(run({ birthDate: "1992-03-14", pharmacyCanton: "ZH", history: [dose("dtp_booster", "2017-05-22")] }).verdicts, "dtp_booster");
+    const compare = card.calculation.find((item) => item.operation === "compare");
+    expect(compare?.result).toBe(0);
+  });
+
+  it("unknown immunodeficiency leaves the card undecided and asks the question (55, influenza)", () => {
+    const result = run({ ageYears: 55, pharmacyCanton: "ZH", requestedVaccines: ["influenza"] });
+    expect(result.followUps.map((item) => item.field)).toContain("immunodeficiency");
+  });
+
+  it("renders a step result as yes / no / unknown in DE and FR", () => {
+    expect([1, 0, -1].map((value) => render({ key: "calc.tri", params: { value } }, "de"))).toEqual(["ja", "nein", "unbekannt"]);
+    expect([1, 0, -1].map((value) => render({ key: "calc.tri", params: { value } }, "fr"))).toEqual(["oui", "non", "inconnu"]);
+  });
+});

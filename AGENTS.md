@@ -32,3 +32,7 @@ use the editor.
 ## Front-end shell
 - All UI labels live in `src/i18n/ui.ts` with both `de` and `fr` (`satisfies` enforces it); components use `useT()`. Why: DE/FR must switch instantly and stay identical.
 - Only the UI language and pharmacy canton persist (localStorage, read in `AppState` after mount). Why: privacy guardrail 6, and no SSR hydration mismatch.
+- Home examples use router links and set the current translated question in AppState on click, never in search parameters. Why: navigation stays accessible and patient-like input stays in memory only.
+
+- Serve IBM Plex font files locally and expose typography, control sizing and layout through shared CSS tokens/components. Why: all screens inherit the counter-interface design without third-party runtime requests.
+- Use the shared DeepSleep SVG wordmark in the shell and an outlined DS monogram for the favicon. Why: product identity remains bilingual while team branding stays minimal.

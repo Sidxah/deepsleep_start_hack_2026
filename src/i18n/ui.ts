@@ -40,9 +40,15 @@ const cantonKeys = Object.fromEntries(
 const base = {
   "app.name": { de: "Impf-Navigator", fr: "Navigateur vaccinal" },
   "app.demoNotice": {
-    de: "Demo mit fiktiven Daten – nichts wird gespeichert",
-    fr: "Démo avec données fictives – rien n'est enregistré",
+    de: "Demo mit fiktiven Daten, nicht für den klinischen Einsatz",
+    fr: "Démo avec données fictives, non destinée à un usage clinique",
   },
+  "brand.signature": { de: "by DeepSleep", fr: "by DeepSleep" },
+  "brand.teamName": { de: "DeepSleep", fr: "DeepSleep" },
+  "brand.by": { de: "by", fr: "by" },
+  "brand.event": { de: "START Hack Zurich 2026", fr: "START Hack Zurich 2026" },
+  "home.start": { de: "Start", fr: "Démarrer" },
+  "home.scan": { de: "Scannen", fr: "Scanner" },
   "app.newConsultation": { de: "Neue Beratung", fr: "Nouvelle consultation" },
   "header.canton": { de: "Kanton der Apotheke", fr: "Canton de la pharmacie" },
   "header.canton.none": { de: "Kanton wählen", fr: "Choisir le canton" },
@@ -62,6 +68,38 @@ const base = {
   "page.howItWorks": { de: "So funktioniert es", fr: "Comment ça marche" },
   "page.info": { de: "Information zur Impfung", fr: "Information sur le vaccin" },
   "page.placeholder": { de: "Diese Seite folgt.", fr: "Cette page arrive bientôt." },
+  "home.title": {
+    de: "Wer ist heute fällig – und darf die Apotheke impfen?",
+    fr: "Qui doit être vacciné aujourd'hui – et la pharmacie peut-elle le faire ?",
+  },
+  "home.subtitle": { de: "Antwort mit Quelle, Version und Datum.", fr: "Réponse avec source, version et date." },
+  "home.scan.title": { de: "Impfausweis scannen", fr: "Scanner le carnet de vaccination" },
+  "home.scan.desc": {
+    de: "Foto aufnehmen, Einträge prüfen, Status pro Impfung",
+    fr: "Prendre une photo, vérifier les entrées, statut par vaccin",
+  },
+  "home.new.title": { de: "Neue Beratung", fr: "Nouvelle consultation" },
+  "home.new.desc": {
+    de: "Alter, Kanton, Situation – nur die nötigen Fragen",
+    fr: "Âge, canton, situation – seulement les questions utiles",
+  },
+  "home.examples": { de: "Beispielfragen", fr: "Exemples de questions" },
+  "home.ex1": {
+    de: "Patientin, 55 Jahre, möchte heute Grippe- und Gürtelrose-Impfung. Zusammen möglich? Bezahlt? Darf ich im Kanton ZH?",
+    fr: "Patiente de 55 ans, veut aujourd'hui les vaccins contre la grippe et le zona. Ensemble ? Remboursés ? Puis-je le faire dans le canton de Zurich ?",
+  },
+  "home.ex2": {
+    de: "Ist eine Auffrischung gegen Starrkrampf fällig? Letzte Dosis 2004, Patient 67 Jahre, Kanton NE.",
+    fr: "Un rappel contre le tétanos est-il dû ? Dernière dose en 2004, patient de 67 ans, canton NE.",
+  },
+  "home.ex3": {
+    de: "Darf die Apotheke im Kanton NE gegen Pneumokokken impfen?",
+    fr: "La pharmacie peut-elle vacciner contre les pneumocoques dans le canton NE ?",
+  },
+  "home.noCanton": {
+    de: "Bitte zuerst den Kanton der Apotheke wählen (oben rechts).",
+    fr: "Choisissez d'abord le canton de la pharmacie (en haut à droite).",
+  },
   "status.due": { de: "Fällig", fr: "À faire" },
   "status.up_to_date": { de: "Aktuell", fr: "À jour" },
   "status.booster_due": { de: "Auffrischung fällig", fr: "Rappel à faire" },

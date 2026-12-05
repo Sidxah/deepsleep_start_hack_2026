@@ -79,12 +79,11 @@ def test_ne_conflicts(kb):
         ("D04", "Allowed"),
     ]
     assert pneumo["values"][0]["citation"]["quote"].startswith("Not on the cantonal list (arrêté 05.09.2023)")
-    assert pneumo["values"][1]["citation"]["provenance"] == {
-        "file": "02_Cantonal_table.xlsx",
-        "sheet": "Rules",
-        "row": 103,
-        "page": None,
-    }
+    # The pharmaSuisse side is cited from the pharmaSuisse document (its legend), not from the table cell.
+    side = pneumo["values"][1]["citation"]
+    assert (side["docId"], side["page"], side["section"], side["quote"]) == ("D04", 1, "Legende", "erlaubt")
+    assert "pharmasuisse.org" in side["url"] and side["provenance"] is None
+    assert pneumo["provenance"]["row"] == 103
     assert "cantonal rules prevail" in pneumo["resolutionRule"] and "row 16" in pneumo["resolutionRule"]
     assert pneumo["whereToCheck"]["key"] == "check.cantonal_text"
     assert pneumo["whereToCheck"]["params"]["url"].startswith("https://www.ne.ch/")
@@ -232,3 +231,17 @@ def test_where_to_check_keys_exist_or_are_listed_to_add(kb):
             assert set(params) == {"canton"}
         else:
             assert set(params) == {"title", "url"} and params["url"].startswith("http")
+
+
+LEGEND_QUOTES = {"Allowed": "erlaubt", "Not in cantonal list": "nicht erlaubt", "Follow-up doses only": "* Nur Folgeimpfungen erlaubt"}
+
+
+def test_every_pharmasuisse_permission_value_is_cited_from_the_d04_legend(kb):
+    seen = 0
+    for conflict in kb["conflicts"]:
+        for value in conflict["values"]:
+            if value["sourceId"] == "D04" and value["value"] in LEGEND_QUOTES:
+                seen += 1
+                citation = value["citation"]
+                assert (citation["docId"], citation["page"], citation["quote"]) == ("D04", 1, LEGEND_QUOTES[value["value"]]), conflict["id"]
+    assert seen > 0

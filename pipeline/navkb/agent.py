@@ -55,6 +55,7 @@ from .validate import Evidence, rule_citations
 
 PDF_FOLDER = "01_Official_documents"
 METADATA_FILE = "04_Sources_metadata.xlsx"
+CANTONAL_FILE = "02_Cantonal_table.xlsx"
 SNAPSHOT = BUILD_DIR / "agent" / "pages-text.json"
 DEFAULT_PORT = 8766
 LOCAL_ORIGIN = re.compile(r"^https?://(localhost|127\.0\.0\.1)(:\d+)?$")
@@ -85,6 +86,12 @@ def _cited_by(kb: dict) -> dict[str, list[dict]]:
     return cited
 
 
+def source_path(file: str, data_dir: Path = DATA_DIR) -> Path:
+    """A source file of the pack is relative to the data folder; a source kept in the repo (e.g. the Swissmedic
+    list of authorised vaccines, `pipeline/sources/...`) is relative to the repo root."""
+    return ROOT / file if file.startswith("pipeline/") else data_dir / file
+
+
 def scan(data_dir: Path = DATA_DIR, knowledge: Path = KNOWLEDGE_JSON) -> dict:
     """Status of every tracked file: unchanged / modified / missing / new (a PDF that is not a source)."""
     kb = _load(knowledge)
@@ -92,15 +99,15 @@ def scan(data_dir: Path = DATA_DIR, knowledge: Path = KNOWLEDGE_JSON) -> dict:
     files = []
     sources = [source for source in kb["sources"] if source.get("file") and source.get("sha256")]
     for source in sorted(sources, key=lambda item: item["file"]):
-        path = data_dir / source["file"]
+        path = source_path(source["file"], data_dir)
         current = sha256_of(path) if path.exists() else None
         status = "missing" if current is None else "unchanged" if current == source["sha256"] else "modified"
-        is_table = source["file"].endswith(".xlsx")
+        is_table = source["file"] == CANTONAL_FILE
         files.append(
             {
                 "file": source["file"],
                 "sourceId": source["id"],
-                "kind": "table" if is_table else "pdf",
+                "kind": "table" if source["file"].endswith(".xlsx") else "pdf",
                 "status": status,
                 "sha256": current,
                 "knownSha256": source["sha256"],

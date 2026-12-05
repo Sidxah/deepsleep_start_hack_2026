@@ -1,6 +1,6 @@
 # ARCHITECTURE — Trusted Vaccine Navigator (cas GSK)
 
-> Pour l'équipe. Produit : `CASE.md`. Types (source de vérité) : `src/lib/contracts.ts`. Données : `docs/case/DATA_MAP.md`. Prompts : `docs/case/FABLE_KICKOFF.md`, `docs/case/LOVABLE_PROMPTS.md`.
+> Pour l'équipe. Produit : `CASE.md`. Types (source de vérité) : `src/lib/contracts.ts`. Données : `docs/case/DATA_MAP.md`.
 > Règle d'or : **le LLM lit (écriture manuscrite, question libre), il ne décide jamais et n'explique jamais.** Verdicts, dates et phrases viennent
 > de règles vérifiées + d'un moteur déterministe + de gabarits écrits à la main (`src/i18n/answers.ts`).
 > **À VÉRIFIER** = non confirmé : ne jamais le présenter comme un fait (UI, pitch, défense).
@@ -99,7 +99,7 @@ Dates : chaînes `YYYY-MM-DD`, pas d'objet `Date` ; `addMonths`/`addYears` avec 
 ## 4. Façade UI `src/lib/engine.ts`
 
 Seule porte d'entrée de l'UI : `getKnowledgeBase`, `render`, `describeRule`, `newPatientInput`, `applyAnswer`, `parseQuestion`, `getFollowUpQuestions`,
-`evaluateConsultation`, `getDemoBooklets`, `readBooklet`, `evaluateBooklet`, `getPatientExplainers` (signatures : `LOVABLE_PROMPTS.md`, annexe A).
+`evaluateConsultation`, `getDemoBooklets`, `readBooklet`, `evaluateBooklet`, `getPatientExplainers` (signatures : `src/lib/engine.ts`).
 Phase mock : renvoie `src/mocks/*.ts` (`knowledgeVersion` finissant par `-mock` → badge MOCK). Phase réelle : appelle `src/engine/` et les server functions.
 Jamais de repli silencieux d'un verdict réel vers un mock.
 

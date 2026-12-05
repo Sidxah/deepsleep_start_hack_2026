@@ -101,7 +101,7 @@ Reference date 05.12.2026. "expected per X" = read in the pack; "TO VERIFY" = me
 3. **Neutral**: generic names only (e.g. "adjuvanted subunit vaccine", "PCV"); brands in booklets are shown only as "read as written" and mapped to antigens; brand questions refused.
 4. **General information**: no diagnosis; "doctor needed" when sources say so (medical-order triggers D03, canton exclusions); the pharmacist confirms everything.
 5. **Multilingual**: one engine result (`TemplateRef` only), rendered by `src/i18n/answers.ts`, where DE and FR are mandatory at compile time; Swiss formats; EN/IT bonus.
-6. **Private by design**: fictional data only; engine runs in the browser; nothing stored (memory only, reset button); server functions stateless, no payload logs.
+6. **Private by design**: fictional data only; engine runs in the browser; nothing stored (memory only, reset button); server functions stateless, no payload logs; the booklet reader transcribes name and address only to prefill the review screen, memory only, never stored or logged (D20).
    Open: does sending the booklet photo to a cloud vision model break "nothing leaves the device"? (mentor question below).
 
 ## Open questions for mentors (ask at the Sat 10:00 slot; answers go to DECISIONS.md)

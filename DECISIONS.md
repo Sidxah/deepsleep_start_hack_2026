@@ -259,6 +259,8 @@
 | When | What | Value | How it was measured (script / command / sample) |
 |---|---|---|---|
 | Sat 11:30 | Accuracy on the gold cases | 10/16 cases, 29/38 fields, 0 safety errors, DE/FR 16/16 | `bun run eval`, N = 16 (D20) |
+| Sat 11:28 | Accuracy on the gold cases, all 8 vaccines encoded (T16-T19) | 16/16 cases, 38/38 fields, 0 safety errors, DE/FR 16/16 | `bun run eval`, N = 16, knowledge 2026-12-05.1 with 65 validated rules |
+| Sat 11:28 | Client chunks with 65 rules | main 312.77 kB (95.21 gzip); knowledge 454.38 kB (34.56 gzip), lazy | `bun run build` |
 | Sat 11:30 | Engine latency, 100 runs over the gold cases | p50 1.19 ms, p95 10.08 ms | `bun run eval` (D20) |
 | Sat 04:35 | Engine time, first cold evaluation (booklet B2, 8 cards) | 16.84 ms | `bun run eval/demo-b2.ts`, 1 run, laptop (D18) |
 | Sat 04:35 | Client chunks after the engine | main 651.89 kB (204.71 gzip); knowledge 343.27 kB (23.11 gzip), lazy | `bun run build` (D18) |

@@ -1,0 +1,45 @@
+"""Paths used by the pipeline. Everything is relative to the repository root.
+
+Two paths can be redirected with an environment variable, for tests that run the command line on a
+deliberately broken seed without touching the real files:
+  NAVKB_SEED_CONFLICTS     replaces pipeline/seeds/conflicts.json
+  NAVKB_VALIDATION_REPORT  replaces pipeline/build/validation.json
+  NAVKB_KNOWLEDGE_JSON     replaces src/knowledge/knowledge.json (output of `build`)
+"""
+
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+# Data pack: READ-ONLY and internal (never copied elsewhere).
+DATA_DIR = ROOT / "docs" / "case" / "data"
+CANTONAL_TABLE = DATA_DIR / "02_Cantonal_table.xlsx"
+SOURCES_METADATA = DATA_DIR / "04_Sources_metadata.xlsx"
+
+# Working outputs (gitignored).
+BUILD_DIR = ROOT / "pipeline" / "build"
+TEXT_DIR = BUILD_DIR / "text"
+VALIDATION_REPORT = Path(os.environ.get("NAVKB_VALIDATION_REPORT") or BUILD_DIR / "validation.json")
+
+# Hand-written inputs (versioned).
+SEEDS_DIR = ROOT / "pipeline" / "seeds"
+SEED_CONFLICTS = Path(os.environ.get("NAVKB_SEED_CONFLICTS") or SEEDS_DIR / "conflicts.json")
+SEED_RELEASE = SEEDS_DIR / "release.json"
+PROPOSALS_DIR = ROOT / "pipeline" / "proposals"
+
+# The only pipeline output that the app imports.
+KNOWLEDGE_JSON = Path(os.environ.get("NAVKB_KNOWLEDGE_JSON") or ROOT / "src" / "knowledge" / "knowledge.json")
+
+
+def display(path: Path) -> str:
+    """Path as shown in messages: relative to the repository when it is inside it."""
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(path)
+
+
+def data_relative(path: Path) -> str:
+    """Path of a data-pack file as written in knowledge.json (relative to docs/case/data/)."""
+    return path.resolve().relative_to(DATA_DIR.resolve()).as_posix()

@@ -4,10 +4,13 @@ import {
   type BookletReview,
   type CantonCode,
   type ConsultationResult,
+  type FollowUpQuestion,
   type MandatoryLang,
   type PatientInput,
   type VaccineId,
 } from "@/lib/contracts";
+
+import { defaultSelectedVaccines } from "@/components/verdict/presentation";
 
 const LANG_KEY = "vn.lang";
 const CANTON_KEY = "vn.pharmacyCanton";
@@ -25,6 +28,8 @@ interface AppStateValue {
   setResult: (r: ConsultationResult | null) => void;
   bookletReview: BookletReview | null;
   setBookletReview: (b: BookletReview | null) => void;
+  followUpQuestions: FollowUpQuestion[];
+  setFollowUpQuestions: (questions: FollowUpQuestion[]) => void;
   selectedVaccines: VaccineId[];
   setSelectedVaccines: (v: VaccineId[]) => void;
   resetAll: () => void;
@@ -41,9 +46,15 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const [pharmacyCanton, setCantonState] = useState<CantonCode | null>(null);
   const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
   const [patientInput, setPatientInput] = useState<PatientInput | null>(null);
-  const [result, setResult] = useState<ConsultationResult | null>(null);
+  const [result, setResultState] = useState<ConsultationResult | null>(null);
+  const [followUpQuestions, setFollowUpQuestions] = useState<FollowUpQuestion[]>([]);
   const [bookletReview, setBookletReview] = useState<BookletReview | null>(null);
   const [selectedVaccines, setSelectedVaccines] = useState<VaccineId[]>([]);
+
+  const setResult = useCallback((next: ConsultationResult | null) => {
+    if (next && !result) setSelectedVaccines(defaultSelectedVaccines(next));
+    setResultState(next);
+  }, [result]);
 
   // Only the UI language and the pharmacy canton are persisted.
   useEffect(() => {
@@ -83,7 +94,8 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   const resetAll = useCallback(() => {
     setPendingQuestion(null);
     setPatientInput(null);
-    setResult(null);
+    setResultState(null);
+    setFollowUpQuestions([]);
     setBookletReview(null);
     setSelectedVaccines([]);
   }, []);
@@ -92,9 +104,9 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     () => ({
       lang, setLang, pharmacyCanton, setPharmacyCanton, pendingQuestion, setPendingQuestion,
       patientInput, setPatientInput, result, setResult, bookletReview, setBookletReview,
-      selectedVaccines, setSelectedVaccines, resetAll,
+      selectedVaccines, setSelectedVaccines, followUpQuestions, setFollowUpQuestions, resetAll,
     }),
-    [lang, setLang, pharmacyCanton, setPharmacyCanton, pendingQuestion, patientInput, result, bookletReview, selectedVaccines, resetAll],
+    [lang, setLang, pharmacyCanton, setPharmacyCanton, pendingQuestion, patientInput, result, setResult, bookletReview, selectedVaccines, followUpQuestions, resetAll],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

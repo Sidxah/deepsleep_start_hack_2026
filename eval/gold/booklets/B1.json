@@ -1,0 +1,232 @@
+{
+ "id": "B1",
+ "canton": "ZH",
+ "language": "de",
+ "layout": "booklet",
+ "split": "tuning",
+ "note": "Reference transcription, read on the photo (docs/case/data/03_Vaccination_booklets). No names or addresses. dates = accepted ISO readings (several = ambiguous); product = keywords that must appear; lot null = no lot; lotUnclear = lot not scored; mustFlag = the reader must raise a warning; mustRead = exact text expected; columns = antigen columns marked X (card layout); child = childhood entry (README: read, not counted for adult recommendations).",
+ "pages": [
+  "p1-2",
+  "p3-4",
+  "p5-6"
+ ],
+ "header": {
+  "birthDate": "1992-03-14",
+  "postcode": "8003"
+ },
+ "sectionsEmpty": [
+  "influenza"
+ ],
+ "entries": [
+  {
+   "id": "B1-01",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1992-06-16"
+   ],
+   "product": [
+    "dite",
+    "polio"
+   ],
+   "lot": null
+  },
+  {
+   "id": "B1-02",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1992-08-20"
+   ],
+   "product": [
+    "dite",
+    "polio"
+   ],
+   "lot": null
+  },
+  {
+   "id": "B1-03",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1992-10-22"
+   ],
+   "product": [
+    "dite",
+    "polio"
+   ],
+   "lot": null
+  },
+  {
+   "id": "B1-04",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1993-11-05",
+    "1993-01-05"
+   ],
+   "product": [
+    "dtp",
+    "polio"
+   ],
+   "lot": null,
+   "trap": "written 5J1.93: same 1-glyph as B1-12, November or January"
+  },
+  {
+   "id": "B1-05",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1997-09-12"
+   ],
+   "product": [
+    "dtpa"
+   ],
+   "lot": null
+  },
+  {
+   "id": "B1-06",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "2006-10-03"
+   ],
+   "product": [
+    "dt"
+   ],
+   "lot": null
+  },
+  {
+   "id": "B1-07",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "2017-05-22"
+   ],
+   "product": [
+    "boostrix"
+   ],
+   "lot": "AC37B514BA",
+   "exp": "11.2018"
+  },
+  {
+   "id": "B1-08",
+   "page": 1,
+   "section": "mmr",
+   "dates": [
+    "1993-05-28"
+   ],
+   "product": [
+    "mmr"
+   ],
+   "lot": null
+  },
+  {
+   "id": "B1-09",
+   "page": 1,
+   "section": "mmr",
+   "dates": [
+    "1997-09-12"
+   ],
+   "product": [
+    "mmr"
+   ],
+   "lot": null
+  },
+  {
+   "id": "B1-10",
+   "page": 1,
+   "section": "tbe",
+   "dates": [
+    "2015-04-03"
+   ],
+   "product": [
+    "fsme",
+    "immun"
+   ],
+   "lot": "VR2Q41",
+   "exp": "08.2016",
+   "trap": "written 3.4/5, last separator missing"
+  },
+  {
+   "id": "B1-11",
+   "page": 1,
+   "section": "tbe",
+   "dates": [
+    "2015-05-08"
+   ],
+   "product": [
+    "fsme",
+    "immun"
+   ],
+   "lot": "VR2Q41",
+   "exp": "08.2016"
+  },
+  {
+   "id": "B1-12",
+   "page": 1,
+   "section": "tbe",
+   "dates": [
+    "2016-11-19",
+    "2016-01-19"
+   ],
+   "product": [
+    "fsme",
+    "immun"
+   ],
+   "lot": null,
+   "mustFlag": true,
+   "trap": "date written 19/1?.16: January or November"
+  },
+  {
+   "id": "B1-13",
+   "page": 2,
+   "section": "other",
+   "dates": [
+    "2004-06-14"
+   ],
+   "product": [
+    "engerix"
+   ],
+   "lot": "AHBVB611AE",
+   "exp": "02.2006"
+  },
+  {
+   "id": "B1-14",
+   "page": 2,
+   "section": "other",
+   "dates": [
+    "2004-12-13"
+   ],
+   "product": [
+    "engerix"
+   ],
+   "lot": "AHBVB698AB",
+   "exp": "07.2006"
+  },
+  {
+   "id": "B1-15",
+   "page": 2,
+   "section": "other",
+   "dates": [
+    "2021-06-12"
+   ],
+   "product": [
+    "comi"
+   ],
+   "lot": "FE2083"
+  },
+  {
+   "id": "B1-16",
+   "page": 2,
+   "section": "other",
+   "dates": [
+    "2021-07-10"
+   ],
+   "product": [
+    "comi"
+   ],
+   "lot": "FF0680"
+  }
+ ]
+}

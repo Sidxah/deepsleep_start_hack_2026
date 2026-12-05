@@ -1,0 +1,297 @@
+{
+ "id": "B11",
+ "canton": "BS",
+ "language": "de",
+ "layout": "booklet",
+ "split": "held-out",
+ "note": "Reference transcription, read on the photo (docs/case/data/03_Vaccination_booklets). No names or addresses. dates = accepted ISO readings (several = ambiguous); product = keywords that must appear; lot null = no lot; lotUnclear = lot not scored; mustFlag = the reader must raise a warning; mustRead = exact text expected; columns = antigen columns marked X (card layout); child = childhood entry (README: read, not counted for adult recommendations).",
+ "pages": [
+  "p1-2",
+  "p3-4",
+  "p5-6"
+ ],
+ "header": {
+  "birthDate": "1944-01-25",
+  "postcode": "4055"
+ },
+ "sectionsEmpty": [
+  "tbe"
+ ],
+ "entries": [
+  {
+   "id": "B11-01",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1975"
+   ],
+   "product": [
+    "tetanus"
+   ],
+   "lot": null,
+   "note": "spital",
+   "trap": "year only, no stamp"
+  },
+  {
+   "id": "B11-02",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "2002-11-09",
+    "2002-11-04"
+   ],
+   "product": [
+    "td-pur"
+   ],
+   "lot": null,
+   "trap": "first digit 9 or 4"
+  },
+  {
+   "id": "B11-03",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "2019-03-11"
+   ],
+   "product": [
+    "revaxis"
+   ],
+   "lot": "S8E220V",
+   "exp": "07.2020"
+  },
+  {
+   "id": "B11-04",
+   "page": 1,
+   "section": "influenza",
+   "dates": [
+    "2019-10-22"
+   ],
+   "product": [
+    "fluad"
+   ],
+   "lot": null
+  },
+  {
+   "id": "B11-05",
+   "page": 1,
+   "section": "influenza",
+   "dates": [
+    "2020-10-27"
+   ],
+   "product": [
+    "fluad",
+    "tetra"
+   ],
+   "lot": null
+  },
+  {
+   "id": "B11-06",
+   "page": 1,
+   "section": "influenza",
+   "dates": [
+    "2021-10-26"
+   ],
+   "product": [
+    "efluelda"
+   ],
+   "lot": "V3K18",
+   "exp": "06.2022"
+  },
+  {
+   "id": "B11-07",
+   "page": 1,
+   "section": "influenza",
+   "dates": [
+    "2022-10-25"
+   ],
+   "product": [
+    "efluelda"
+   ],
+   "lot": "W2L05",
+   "exp": "06.2023"
+  },
+  {
+   "id": "B11-08",
+   "page": 1,
+   "section": "influenza",
+   "dates": [
+    "2023-10-24"
+   ],
+   "product": [
+    "efluelda"
+   ],
+   "lot": "X1D71",
+   "exp": "06.2024"
+  },
+  {
+   "id": "B11-09",
+   "page": 1,
+   "section": "influenza",
+   "dates": [
+    "2024-10-29"
+   ],
+   "product": [
+    "efluelda"
+   ],
+   "lot": "X9F02",
+   "exp": "06.2025"
+  },
+  {
+   "id": "B11-10",
+   "page": 1,
+   "section": "influenza",
+   "dates": [
+    "2025-10-21"
+   ],
+   "product": [
+    "efluelda"
+   ],
+   "lot": "Y4A66",
+   "exp": "06.2026"
+  },
+  {
+   "id": "B11-11",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2010-11-18"
+   ],
+   "product": [
+    "pneumovax"
+   ],
+   "lot": "K004193",
+   "exp": "02.2012"
+  },
+  {
+   "id": "B11-12",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2016-10-15"
+   ],
+   "product": [
+    "prevenar"
+   ],
+   "lot": "R61072",
+   "exp": "04.2018"
+  },
+  {
+   "id": "B11-13",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2021-10-04"
+   ],
+   "product": [
+    "shingrix"
+   ],
+   "lot": "AZOSE09AC",
+   "exp": "02.2024"
+  },
+  {
+   "id": "B11-14",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2021-12-06"
+   ],
+   "product": [
+    "shingrix"
+   ],
+   "lot": "AZOSE12AA",
+   "exp": "05.2024"
+  },
+  {
+   "id": "B11-15",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2024-10-12"
+   ],
+   "product": [
+    "arexvy"
+   ],
+   "lot": "AREXA117AB",
+   "exp": "08.2026"
+  },
+  {
+   "id": "B11-16",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2024-10-07"
+   ],
+   "product": [
+    "comi"
+   ],
+   "lot": null,
+   "mustRead": "jn",
+   "trap": "written after a later entry (not in date order)"
+  },
+  {
+   "id": "B11-17",
+   "page": 2,
+   "section": "other",
+   "dates": [
+    "2021-01-19"
+   ],
+   "product": [
+    "comi"
+   ],
+   "lot": null,
+   "note": "1."
+  },
+  {
+   "id": "B11-18",
+   "page": 2,
+   "section": "other",
+   "dates": [
+    "2021-02-09"
+   ],
+   "product": [
+    "comi"
+   ],
+   "lot": null,
+   "note": "2."
+  },
+  {
+   "id": "B11-19",
+   "page": 2,
+   "section": "other",
+   "dates": [
+    "2021-10-28"
+   ],
+   "product": [
+    "comi"
+   ],
+   "lot": null,
+   "note": "booster"
+  },
+  {
+   "id": "B11-20",
+   "page": 2,
+   "section": "other",
+   "dates": [
+    "2022-10-14"
+   ],
+   "product": [
+    "comi"
+   ],
+   "lot": null,
+   "mustRead": "ba.4/5"
+  },
+  {
+   "id": "B11-21",
+   "page": 2,
+   "section": "other",
+   "dates": [
+    "2023-10-24"
+   ],
+   "product": [
+    "comi"
+   ],
+   "lot": null,
+   "mustRead": "xbb.1.5"
+  }
+ ]
+}

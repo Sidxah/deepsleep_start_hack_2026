@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 # Data pack: READ-ONLY and internal (never copied elsewhere).
 DATA_DIR = ROOT / "docs" / "case" / "data"
-CANTONAL_TABLE = DATA_DIR / "02_Cantonal_table.xlsx"
+# NAVKB_CANTONAL_TABLE: a new version of the table for the update agent (T24); the pack file is never written.
+CANTONAL_TABLE = Path(os.environ.get("NAVKB_CANTONAL_TABLE") or DATA_DIR / "02_Cantonal_table.xlsx")
 SOURCES_METADATA = DATA_DIR / "04_Sources_metadata.xlsx"
 
 # Working outputs (gitignored).
@@ -30,6 +31,9 @@ PROPOSALS_DIR = ROOT / "pipeline" / "proposals"
 
 # Written by `bun run eval` (T26), read by the next build as KnowledgeBase.testScore.
 TEST_SCORE = ROOT / "eval" / "out" / "test-score.json"
+
+# Update proposals (T24), gitignored: they hold a copy of the new source file.
+UPDATES_DIR = ROOT / "pipeline" / "updates"
 
 # The only pipeline output that the app imports.
 KNOWLEDGE_JSON = Path(os.environ.get("NAVKB_KNOWLEDGE_JSON") or ROOT / "src" / "knowledge" / "knowledge.json")

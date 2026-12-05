@@ -14,7 +14,7 @@ import { createRealBackend, mergeKnowledge } from "@/lib/engine";
 import { exitCode, loadCases, reportMarkdown, runCases, testScoreOf } from "./runner";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const outDir = join(root, "eval", "out");
+const outDir = process.env["EVAL_OUT_DIR"] ?? join(root, "eval", "out"); // the update agent (T24) writes elsewhere
 const latencyRuns = Number(process.env["EVAL_LATENCY_RUNS"] ?? 100);
 
 const base: KnowledgeBase = process.env["KB_PATH"]
@@ -23,7 +23,7 @@ const base: KnowledgeBase = process.env["KB_PATH"]
 const knowledge = mergeKnowledge(base, fixture as unknown as KnowledgeBase);
 const backend = createRealBackend(knowledge);
 
-const cases = loadCases();
+const cases = loadCases(process.env["EVAL_CASES_DIR"] || undefined); // the update agent (T24) can pass updated gold cases
 const report = await runCases(cases, backend, { latencyRuns });
 const runAt = new Date().toISOString().slice(0, 10);
 const markdown = reportMarkdown(report, { knowledgeVersion: knowledge.knowledgeVersion, runAt });

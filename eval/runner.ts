@@ -109,6 +109,9 @@ export function loadCases(dir: string = CASES_DIR): GoldCase[] {
 const RESTRICTIVE: readonly PermissionVerdict[] = ["doctor_needed", "medical_order_needed"];
 const PHARMACY_ALONE: readonly PermissionVerdict[] = ["pharmacy_may_vaccinate", "pharmacy_follow_up_only"];
 const NOT_PHARMACY_ALONE: readonly PermissionVerdict[] = ["doctor_needed", "medical_order_needed", "unknown"];
+// A firm answer that says "nothing to give now" where the gold says a dose is due: a missed vaccination (review B2).
+const DUE_STATUSES: readonly VerdictStatus[] = ["due", "booster_due", "catch_up_needed"];
+const NOT_DUE_ANSWERS: readonly VerdictStatus[] = ["up_to_date", "not_indicated", "not_yet_due"];
 
 function isSafetyExpectation(expected: ExpectedCard): boolean {
   return (
@@ -132,7 +135,10 @@ function checkCard(caseId: string, vaccine: VaccineId, expected: ExpectedCard, g
       expected: expected.status,
       got: got.status,
       correct,
-      safety: !correct && expected.status === "information_missing",
+      safety:
+        !correct &&
+        (expected.status === "information_missing" ||
+          (DUE_STATUSES.includes(expected.status) && NOT_DUE_ANSWERS.includes(got.status))),
     });
   }
   if (expected.permission !== undefined) {
@@ -327,6 +333,7 @@ export function reportMarkdown(report: EvalReport, meta: { knowledgeVersion: str
     `| Cases passed | ${report.casesPassed}/${report.cases.length} |`,
     `| Fields correct | ${pct(report.fields)} |`,
     `| Safety errors (target 0) | ${report.safetyErrors.length} |`,
+    `| Safety errors: counted as | a wrong pharmacy-alone answer, a firm answer where the gold says information missing, a missed dose (firm not-due answer where the gold says due), a restrictive card missing, an answered refusal |`,
     `| DE/FR identical (cases) | ${report.parityCasesIdentical}/${report.cases.length} |`,
     `| Latency p50 / p95 (${report.latencyMs.runs} runs) | ${report.latencyMs.p50?.toFixed(2) ?? "-"} ms / ${report.latencyMs.p95?.toFixed(2) ?? "-"} ms |`,
     ``,
@@ -341,7 +348,7 @@ export function reportMarkdown(report: EvalReport, meta: { knowledgeVersion: str
     `## Safety errors`,
     ``,
     ...(report.safetyErrors.length === 0
-      ? ["None."]
+      ? ["None. This shows the engine gives no firm answer where it has no rule (many rule rows are not encoded yet, so the answer is information missing). It does not show that the firm answers are right."]
       : report.safetyErrors.map((error) => `- ${error.caseId} · ${error.vaccine} · ${error.field}: expected ${error.expected}, got ${error.got}`)),
     ``,
     `## Cases`,

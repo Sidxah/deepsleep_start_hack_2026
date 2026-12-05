@@ -67,7 +67,8 @@ def _eval(kb_path: Path, out_dir: Path, cases_dir: Path | None = None) -> dict:
     env = {**os.environ, "KB_PATH": str(kb_path), "EVAL_OUT_DIR": str(out_dir), "EVAL_LATENCY_RUNS": "0"}
     if cases_dir is not None:
         env["EVAL_CASES_DIR"] = str(cases_dir)
-    subprocess.run(["bun", "eval/run.ts"], cwd=ROOT, env=env, capture_output=True, text=True)
+    # shutil.which: on Windows, bun installed through npm is bun.cmd, which subprocess cannot find by name.
+    subprocess.run([shutil.which("bun") or "bun", "eval/run.ts"], cwd=ROOT, env=env, capture_output=True, text=True)
     report_path = out_dir / "report.json"
     if not report_path.exists():
         raise UpdateError(f"the eval did not run on {display(kb_path)}")

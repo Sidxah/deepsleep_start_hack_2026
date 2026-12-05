@@ -91,7 +91,7 @@ def test_first_fetch_records_a_baseline_without_notifying(tmp_path, site):
     watchlist = write_watchlist(tmp_path, [entry("D01", f"{site.url}/d01.pdf")])
     report = run(tmp_path, watchlist, site)
     assert report["baseline"] == ["D01"] and site.posts == []
-    assert json.loads(watchlist.read_text())[0]["sha256"] == hashlib.sha256(b"plan 2026").hexdigest()
+    assert json.loads(watchlist.read_text(encoding="utf-8"))[0]["sha256"] == hashlib.sha256(b"plan 2026").hexdigest()
 
 
 def test_changed_source_creates_a_proposal_and_one_notification(tmp_path, site, text_index):
@@ -104,13 +104,13 @@ def test_changed_source_creates_a_proposal_and_one_notification(tmp_path, site, 
     assert report["changed"] == ["T01"] and report["errors"] == []
     downloaded = tmp_path / "incoming" / "T01" / "02_Cantonal_table.xlsx"
     assert downloaded.read_bytes() == new_table
-    proposal = json.loads((tmp_path / "updates" / "2026-12-05-T01" / "proposal.json").read_text())
+    proposal = json.loads((tmp_path / "updates" / "2026-12-05-T01" / "proposal.json").read_text(encoding="utf-8"))
     assert proposal["status"] == "proposed"
 
     assert len(site.posts) == 1
     text = site.posts[0]["text"]
     assert "T01" in text and "1 permission" in text and "kb:apply" in text
-    assert json.loads(watchlist.read_text())[0]["sha256"] == hashlib.sha256(new_table).hexdigest()
+    assert json.loads(watchlist.read_text(encoding="utf-8"))[0]["sha256"] == hashlib.sha256(new_table).hexdigest()
     assert hashlib.sha256(KNOWLEDGE_JSON.read_bytes()).hexdigest() == before
 
 
@@ -133,7 +133,7 @@ def test_fetch_error_is_reported_not_treated_as_a_change(tmp_path, site):
     assert report["changed"] == []
     assert [error["id"] for error in report["errors"]] == ["D02", "D03"]
     assert site.posts == []
-    stored = json.loads(watchlist.read_text())
+    stored = json.loads(watchlist.read_text(encoding="utf-8"))
     assert [item["sha256"] for item in stored] == [hashlib.sha256(b"klv").hexdigest(), hashlib.sha256(b"x").hexdigest()]
 
 

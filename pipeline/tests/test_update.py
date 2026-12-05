@@ -45,7 +45,7 @@ def updated_gold(tmp_path):
     """The gold cases, with the NE pneumococcal case rewritten for the new table (pharmacy allowed)."""
     cases = tmp_path / "cases"
     shutil.copytree(ROOT / "eval" / "cases", cases)
-    case = json.loads((cases / GOLD_NE_PNEUMO).read_text())
+    case = json.loads((cases / GOLD_NE_PNEUMO).read_text(encoding="utf-8"))
     case["expect"]["cards"]["pneumococcal"]["permission"] = "pharmacy_may_vaccinate"
     (cases / GOLD_NE_PNEUMO).write_text(json.dumps(case))
     return cases
@@ -67,9 +67,9 @@ def proposal(proposals):
 
 
 def test_a_gold_case_written_on_the_old_table_is_a_safety_error_and_blocks_apply(proposals, tmp_path):
-    data = json.loads((proposals["stale"] / "proposal.json").read_text())
+    data = json.loads((proposals["stale"] / "proposal.json").read_text(encoding="utf-8"))
     assert data["testsAfter"]["safetyErrors"] == 1
-    assert "04-b2-ne-67" in (proposals["stale"] / "PROPOSAL.md").read_text()
+    assert "04-b2-ne-67" in (proposals["stale"] / "PROPOSAL.md").read_text(encoding="utf-8")
     target = tmp_path / "knowledge.json"
     shutil.copy(KNOWLEDGE_JSON, target)
     with pytest.raises(update.UpdateError):
@@ -78,13 +78,13 @@ def test_a_gold_case_written_on_the_old_table_is_a_safety_error_and_blocks_apply
 
 def test_demo_update_flips_ne_pneumococcal(proposal):
     folder, _ = proposal
-    data = json.loads((folder / "proposal.json").read_text())
+    data = json.loads((folder / "proposal.json").read_text(encoding="utf-8"))
     assert data["status"] == "proposed" and data["sourceId"] == "T01"
     changed = {item["key"]: item for item in data["details"]["permissions"]}
     assert changed["NE|pneumococcal"]["before"] == "N" and changed["NE|pneumococcal"]["after"] == "Y"
     assert "C-NE-pneumococcal-status" in data["details"]["conflictsRemoved"]
     assert data["testsAfter"]["safetyErrors"] == 0
-    assert "NE|pneumococcal" in (folder / "PROPOSAL.md").read_text()
+    assert "NE|pneumococcal" in (folder / "PROPOSAL.md").read_text(encoding="utf-8")
 
 
 def test_pack_and_knowledge_json_untouched_until_apply(proposal):
@@ -97,9 +97,9 @@ def test_apply_bumps_version_and_logs_the_change(proposal, tmp_path):
     folder, _ = proposal
     target = tmp_path / "knowledge.json"
     shutil.copy(KNOWLEDGE_JSON, target)
-    current = json.loads(target.read_text())
+    current = json.loads(target.read_text(encoding="utf-8"))
     update.apply(folder, approved_by="pharmacist-in-charge", target=target)
-    applied = json.loads(target.read_text())
+    applied = json.loads(target.read_text(encoding="utf-8"))
     assert applied["cantonPermissions"]["NE|pneumococcal"]["code"] == "Y"
     assert applied["knowledgeVersion"] != current["knowledgeVersion"]
     entry = applied["changeLog"][-1]
@@ -111,7 +111,7 @@ def test_apply_refuses_a_proposal_with_a_safety_error(proposal, tmp_path):
     folder, _ = proposal
     bad = tmp_path / "bad"
     shutil.copytree(folder, bad)
-    data = json.loads((bad / "proposal.json").read_text())
+    data = json.loads((bad / "proposal.json").read_text(encoding="utf-8"))
     data["testsAfter"]["safetyErrors"] = 1
     (bad / "proposal.json").write_text(json.dumps(data))
     with pytest.raises(update.UpdateError):
@@ -129,7 +129,7 @@ def test_only_the_cantonal_table_can_be_updated_for_now(tmp_path):
 def copy_of(folder, tmp_path, name="copy"):
     target = tmp_path / name
     shutil.copytree(folder, target)
-    data = json.loads((target / "proposal.json").read_text())
+    data = json.loads((target / "proposal.json").read_text(encoding="utf-8"))
     data["status"] = "proposed"
     (target / "proposal.json").write_text(json.dumps(data))
     return target
@@ -145,7 +145,7 @@ def test_auto_mode_refuses_a_candidate_with_a_safety_error(proposals, tmp_path):
 
 def test_auto_mode_refuses_a_candidate_whose_tests_are_not_all_green(proposal, tmp_path):
     folder = copy_of(proposal[0], tmp_path)
-    data = json.loads((folder / "proposal.json").read_text())
+    data = json.loads((folder / "proposal.json").read_text(encoding="utf-8"))
     data["testsAfter"]["passed"] = data["testsAfter"]["total"] - 1
     (folder / "proposal.json").write_text(json.dumps(data))
     with pytest.raises(update.UpdateError, match="green"):
@@ -157,12 +157,12 @@ def test_auto_applied_version_carries_auto_and_approved_by_null(proposal, tmp_pa
     target = tmp_path / "knowledge.json"
     shutil.copy(KNOWLEDGE_JSON, target)
     version = update.apply(folder, approved_by=None, target=target, date="2026-12-05", auto=True)
-    applied = json.loads(target.read_text())
+    applied = json.loads(target.read_text(encoding="utf-8"))
     assert version.endswith("+auto") and applied["knowledgeVersion"] == version
     entry = applied["changeLog"][-1]
     assert entry["approvedBy"] is None and entry["version"] == version
     assert "nicht geprüft" in entry["summary"]["de"] and "non vérifiée" in entry["summary"]["fr"]
-    assert json.loads((folder / "proposal.json").read_text())["autoApproved"] is True
+    assert json.loads((folder / "proposal.json").read_text(encoding="utf-8"))["autoApproved"] is True
 
 
 def test_version_after_an_auto_version_keeps_counting(tmp_path):
@@ -172,17 +172,17 @@ def test_version_after_an_auto_version_keeps_counting(tmp_path):
 def test_auto_mode_marks_changed_rules_validated_not_approved(proposal, tmp_path):
     folder = copy_of(proposal[0], tmp_path)
     candidate_path = folder / "candidate" / "knowledge.json"
-    candidate = json.loads(candidate_path.read_text())
+    candidate = json.loads(candidate_path.read_text(encoding="utf-8"))
     rule = candidate["rules"][0]
     rule["reviewStatus"], rule["reviewedBy"] = "approved", "someone"
     candidate_path.write_text(json.dumps(candidate))
-    data = json.loads((folder / "proposal.json").read_text())
+    data = json.loads((folder / "proposal.json").read_text(encoding="utf-8"))
     data["diff"] = [{"ruleId": rule["id"], "before": None, "after": rule}]
     (folder / "proposal.json").write_text(json.dumps(data))
     target = tmp_path / "knowledge.json"
     shutil.copy(KNOWLEDGE_JSON, target)
     update.apply(folder, approved_by=None, target=target, auto=True)
-    applied = {item["id"]: item for item in json.loads(target.read_text())["rules"]}
+    applied = {item["id"]: item for item in json.loads(target.read_text(encoding="utf-8"))["rules"]}
     assert applied[rule["id"]]["reviewStatus"] == "validated" and applied[rule["id"]]["reviewedBy"] is None
 
 

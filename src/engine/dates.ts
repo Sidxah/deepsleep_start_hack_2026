@@ -146,3 +146,17 @@ export function lastYearlyMark(monthDay: string, on: IsoDate): IsoDate | null {
   if (!isIsoDay(thisYear)) return null;
   return thisYear <= on ? thisYear : `${pad(day.y - 1, 4)}-${monthDay}`;
 }
+
+/** Earliest year a booklet date can be read in (two-digit years are placed inside [FIRST, today]). */
+export const BOOKLET_FIRST_YEAR = 1950;
+
+/**
+ * A two-digit year ("16") placed in the window [BOOKLET_FIRST_YEAR, today]. Inside such a window each
+ * two-digit year has at most one century, so this never has to choose; null when none or both fit.
+ */
+export function centuryOfTwoDigitYear(yy: number, todayYear: number): number | null {
+  const years = [1900 + yy, 2000 + yy].filter((year) => year >= BOOKLET_FIRST_YEAR && year <= todayYear);
+  return years.length === 1 ? (years[0] ?? null) : null;
+}
+
+export const MONTHS_PER_YEAR = 12;

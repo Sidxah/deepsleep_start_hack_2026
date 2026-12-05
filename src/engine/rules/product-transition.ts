@@ -30,10 +30,15 @@ function priorKeys(doses: HistoryEntry[]): string[] | null {
   return keys;
 }
 
+/**
+ * `reading` picks the day of an unclear date that counts for the interval: the latest (default) or
+ * the earliest possible day. The caller compares both and asks the pharmacist when they disagree.
+ */
 export function evaluateProductTransition(
   rule: ProductTransitionRule,
   context: EngineContext,
   doses: HistoryEntry[],
+  reading: "earliest" | "latest" = "latest",
 ): RuleOutcome<ProductTransitionValue> {
   const keys = priorKeys(doses);
   const unknown = (prior: string | null): RuleOutcome<ProductTransitionValue> => ({
@@ -47,7 +52,8 @@ export function evaluateProductTransition(
   const transition = keys.map((key) => rule.params.transitions.find((item) => item.prior === key)).find((item) => item !== undefined);
   if (!transition) return unknown(keys[0] ?? null);
 
-  const lastDay = doses.flatMap((entry) => readings(entry)).sort().at(-1) ?? null;
+  const days = doses.flatMap((entry) => readings(entry)).sort();
+  const lastDay = (reading === "latest" ? days.at(-1) : days[0]) ?? null;
   const earliest = transition.minInterval !== null && lastDay !== null ? addDuration(lastDay, transition.minInterval) : null;
   const steps: StepDraft[] = [
     step("read_input", sentence("calc.prior_product", { product: transition.prior })),

@@ -10,7 +10,7 @@ export function pendingEntries(review: BookletReview): InterpretedBookletEntry[]
 }
 
 export function confirmHighConfidence(review: BookletReview): BookletReview {
-  return { ...review, entries: review.entries.map((entry) => entry.line.confidence.overall === "high" && entry.confirmation === "pending" && entry.dateAlternatives.length === 0 ? { ...entry, confirmation: "confirmed" } : entry) };
+  return { ...review, entries: review.entries.map((entry) => entry.line.confidence.overall === "high" && !entry.needsPharmacistConfirmation && entry.confirmation === "pending" && entry.dateAlternatives.length === 0 ? { ...entry, confirmation: "confirmed" } : entry) };
 }
 
 export function orderedEntries(entries: InterpretedBookletEntry[]): InterpretedBookletEntry[] {

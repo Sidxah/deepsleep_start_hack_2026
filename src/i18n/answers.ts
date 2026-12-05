@@ -145,6 +145,12 @@ function durationText(lang: MandatoryLang, p: { years: number; months: number; w
   return joinList(lang, parts.filter((part): part is string => part !== null));
 }
 
+/** "PCV20,PCV21" -> "PCV20 oder PCV21" / "PCV20 ou PCV21" (the source lists equivalent options). */
+function classOptions(lang: MandatoryLang, classes: string): string {
+  const items = classes.split(",").map((item) => item.trim()).filter((item) => item.length > 0);
+  return items.join(lang === "de" ? " oder " : " ou ");
+}
+
 /** Product classes are generic codes from the rule rows (e.g. "PCV"); "none" is the only translated one. */
 function productText(lang: MandatoryLang, product: string): string {
   if (product === "none") return lang === "de" ? "keine Dosis" : "aucune dose";
@@ -338,12 +344,12 @@ export const sentences = {
     fr: () => "Selon la règle, pas d'autre dose après les types de vaccin reçus.",
   }),
   "reason.next_product": s<{ classes: string }>({
-    de: (p) => `Empfohlen: eine Dosis ${p.classes}.`,
-    fr: (p) => `Recommandé : une dose ${p.classes}.`,
+    de: (p) => `Empfohlen: eine Dosis ${classOptions("de", p.classes)}.`,
+    fr: (p) => `Recommandé : une dose ${classOptions("fr", p.classes)}.`,
   }),
   "reason.next_product_from": s<{ classes: string; date: string }>({
-    de: (p) => `Noch nicht fällig: Dosis ${p.classes} ab ${formatDate(p.date)}.`,
-    fr: (p) => `Pas encore dû : dose ${p.classes} à partir du ${formatDate(p.date)}.`,
+    de: (p) => `Noch nicht fällig: Dosis ${classOptions("de", p.classes)} ab ${formatDate(p.date)}.`,
+    fr: (p) => `Pas encore dû : dose ${classOptions("fr", p.classes)} à partir du ${formatDate(p.date)}.`,
   }),
   "reason.series_start": s<{ doses: number }>({
     de: (p) => `Keine Dosis dokumentiert: Grundimmunisierung mit ${p.doses} Dosen beginnen.`,
@@ -574,8 +580,8 @@ export const sentences = {
     fr: () => "Type de vaccin d'une dose antérieure non lu : calcul impossible.",
   }),
   "calc.next_product": s<{ classes: string }>({
-    de: (p) => (p.classes ? `Nächster Impfstofftyp laut Regel: ${p.classes}.` : "Laut Regel keine weitere Dosis."),
-    fr: (p) => (p.classes ? `Prochain type de vaccin selon la règle : ${p.classes}.` : "Selon la règle, pas d'autre dose."),
+    de: (p) => (p.classes ? `Nächster Impfstofftyp laut Regel: ${classOptions("de", p.classes)}.` : "Laut Regel keine weitere Dosis."),
+    fr: (p) => (p.classes ? `Prochain type de vaccin selon la règle : ${classOptions("fr", p.classes)}.` : "Selon la règle, pas d'autre dose."),
   }),
   "calc.pregnancy_week": s<{ week: number }>({
     de: (p) => `Schwangerschaftswoche ${p.week}.`,

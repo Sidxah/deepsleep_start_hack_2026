@@ -78,7 +78,7 @@ function ignoredEntryReasons(undocumented: number, withoutDate: number): Templat
 
 interface Indication {
   /** "none" = the vaccine has no indication rows: the schedule alone decides. */
-  state: "indicated" | "not_indicated" | "age_missing" | "none";
+  state: "indicated" | "not_indicated" | "information_missing" | "age_missing" | "none";
   reason: TemplateRef | null;
   /** Lines added to a "not indicated" card (e.g. pregnancy not entered). */
   extraReasons?: TemplateRef[];
@@ -127,10 +127,23 @@ function evaluateIndication(vaccine: VaccineId, context: EngineContext): Indicat
   const ageUndecided = context.age === null && positiveAge.some((item) => item.value.needsAge);
   if (ageUndecided) return { state: "age_missing", reason: null, steps: [], citations: [], ruleIds: [] };
 
-  // No recommendation applies to the entered facts. A "may be considered" row supplies the sentence.
-  const optional = ageRules.find((item) => item.value.level === "not_recommended" && item.applies === 1);
   // Pregnancy is never asked automatically: when it was not entered, the card says so instead of a silent "no".
   const pregnancyOpen = pregnancyRules.some((item) => item.applies === -1);
+  // An unknown fact may still turn the answer into "indicated": "not indicated" needs every indication rule at 0.
+  const unknownFact = [...positiveAge, ...riskRules, ...exposureRules, ...pregnancyRules].some((item) => item.applies === -1);
+  if (unknownFact) {
+    return {
+      state: "information_missing",
+      reason: ref("reason.indication_facts_missing", {}),
+      extraReasons: pregnancyOpen ? [ref("reason.pregnancy_not_entered", {})] : [],
+      steps: [],
+      citations: [],
+      ruleIds: [],
+    };
+  }
+
+  // No recommendation applies to the entered facts. A "may be considered" row supplies the sentence.
+  const optional = ageRules.find((item) => item.value.level === "not_recommended" && item.applies === 1);
   return {
     state: "not_indicated",
     reason: optional ? optional.value.reason : ref("reason.not_indicated_from_inputs", {}),
@@ -485,6 +498,28 @@ function productTransitionStatus(vaccine: VaccineId, context: EngineContext, ind
       whereToCheck: ref("check.booklet_or_enter_dose", {}),
     });
   }
+  // An unclear date is computed with its earliest and with its latest reading; the answer stands only if both agree.
+  // The answer is the same when the class is the same and the dose is due (or not yet due) under both readings.
+  const earliestOutcome = evaluateProductTransition(rule, context, doses.counted, "earliest");
+  const answerOf = (item: typeof outcome) => ({
+    applies: item.applies,
+    next: item.value.next.join(","),
+    notYetDue: item.value.earliest !== null && item.value.earliest > context.today,
+  });
+  const latestAnswer = answerOf(outcome);
+  const earliestAnswer = answerOf(earliestOutcome);
+  const disagree =
+    earliestAnswer.applies !== latestAnswer.applies ||
+    earliestAnswer.next !== latestAnswer.next ||
+    earliestAnswer.notYetDue !== latestAnswer.notYetDue;
+  if (disagree) {
+    const days = doses.counted.flatMap((entry) => readings(entry)).sort();
+    return result("information_missing", withIndication(indication, [ref("reason.confirm_date", { a: days[0] ?? "", b: days.at(-1) ?? "" }), ...extraReasons]), {
+      ...extra,
+      whereToCheck: ref("check.booklet_or_enter_dose", {}),
+      steps: [...extra.steps, step("conclude", ref("calc.readings_disagree", { today: context.today }), { isResult: true, result: -1 })],
+    });
+  }
   if (outcome.applies === 0) return result("up_to_date", withIndication(indication, [ref("reason.no_further_product", {}), ...extraReasons]), extra);
   const earliest = outcome.value.earliest;
   const classes = outcome.value.next.join(",");
@@ -636,6 +671,11 @@ export function evaluateStatus(vaccine: VaccineId, context: EngineContext): Stat
       ruleIdsFired: indication.ruleIds,
     });
   }
+  if (indication.state === "information_missing") {
+    return result("information_missing", [...(indication.reason ? [indication.reason] : []), ...(indication.extraReasons ?? [])], {
+      whereToCheck: ref("check.answer_follow_ups", {}),
+    });
+  }
 
   const scheduled = scheduleStatus(vaccine, rules, context, indication);
   const refer = indication.referToDoctor;
@@ -654,26 +694,6 @@ function scheduleStatus(vaccine: VaccineId, rules: readonly Rule[], context: Eng
   if (rules.some((rule) => rule.type === "dose_count")) return seriesStatus(vaccine, context, indication);
   if (rules.some((rule) => rule.type === "interval")) return intervalStatus(vaccine, context, indication);
   if (rules.some((rule) => rule.type === "booster_every_n_years")) return boosterStatus(vaccine, context, indication);
-  if (indication.state === "indicated") return singleDoseStatus(vaccine, context, indication);
+  // Indicated but no schedule row: no answer without a rule. A single dose (e.g. RSV, D05) needs its own dose_count row.
   return notEncoded();
-}
-
-/** Indicated, and the rows give no schedule: one dose (e.g. a single RSV dose, D05). */
-function singleDoseStatus(vaccine: VaccineId, context: EngineContext, indication: Indication): StatusResult {
-  const doses = dosesFor(vaccine, context.input.history);
-  const extraReasons = ignoredEntryReasons(doses.undocumented, doses.withoutDate);
-  const lastReadings = lastDoseReadings(doses.counted);
-  const extra = { ...indicationBase(indication, [], []), steps: indication.steps };
-  const last = lastReadings[lastReadings.length - 1];
-  if (last !== undefined) {
-    return result("up_to_date", withIndication(indication, [ref("reason.single_dose_recorded", { date: last }), ...extraReasons]), {
-      ...extra,
-      steps: [...indication.steps, step("read_input", ref("calc.last_documented_dose", { vaccine, date: last }), { inputDate: last, isResult: true })],
-    });
-  }
-  if (!recordKnown(context)) return noDocumentedDose(vaccine, context, extraReasons);
-  return result("due", withIndication(indication, [ref("reason.no_documented_dose", {}), ...extraReasons]), {
-    ...extra,
-    steps: [...indication.steps, step("read_input", ref("calc.no_documented_dose", {}), { result: 0, isResult: true })],
-  });
 }

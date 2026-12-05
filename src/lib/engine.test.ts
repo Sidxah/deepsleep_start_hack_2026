@@ -4,7 +4,7 @@
  */
 import { describe, expect, it, vi } from "vitest";
 
-import { narrowKb, officialKb } from "@/engine/__fixtures__/test-kb";
+import { narrowKb, officialKb, ruleById } from "@/engine/__fixtures__/test-kb";
 import { knowledgeBaseSchema } from "@/knowledge/schema";
 import type { AgeRangeRule, InsuranceCoverageRule, KnowledgeBase, PatientInput, Rule, VaccineId } from "@/lib/contracts";
 import { mockBackend } from "@/mocks";
@@ -137,16 +137,23 @@ describe("facade: hybrid consultation", () => {
   it("first sample question (55 years, ZH, influenza + zoster): three questions, citing requested vaccines only", () => {
     const input = patient({ ageYears: 55, pharmacyCanton: "ZH", requestedVaccines: ["influenza", "zoster"] });
     const questions = getFollowUpQuestions(input);
-    // Since T14 zoster is answered by the engine: the ZH exclusion of autoimmune disease now changes a requested card.
-    expect(questions.map((item) => item.field)).toEqual(["immunodeficiency", "hasVaccinationRecord", "autoimmune_disease"]);
+    // Pregnancy changes the ZH permission (excluded unless prescribed), so it is asked first (PR #37 fix 1).
+    expect(questions.map((item) => item.field)).toEqual(["pregnant", "immunodeficiency", "hasVaccinationRecord"]);
     expect(questions.map((item) => item.affectsVaccines)).toEqual([["influenza", "zoster"], ["influenza", "zoster"], ["influenza", "zoster"]]);
+    // Unanswered risk facts are unknown, not "no" (PR #37 fix 1): the healthy answers come first.
+    const healthy = Object.fromEntries(
+      ruleById("FLU.REC.RISK_COMPLICATIONS", "risk_group").params.tiers.flatMap((tier) =>
+        tier.anyOf === "all" ? [] : tier.anyOf.map((item) => [item.fact, "no"]),
+      ),
+    );
+    expect(card(input, "influenza").status).toBe("information_missing");
     for (const question of questions) {
       for (const lang of ["de", "fr"] as const) {
         const why = render(question.whyAsked, lang);
         expect(why).not.toMatch(/Pneumo|pneumo|Covid|COVID|RSV|VRS|FSME|Tetanus|tétanos/);
       }
     }
-    const influenza = card(input, "influenza");
+    const influenza = card({ ...input, situations: healthy }, "influenza");
     expect(influenza.status).toBe("not_indicated");
     expect(influenza.insuranceCoverage.status).toBe("not_covered");
     expect(influenza.permission).toBe("pharmacy_may_vaccinate");

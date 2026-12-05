@@ -175,12 +175,12 @@ describe("answer templates", () => {
     expect(render(unknown, "fr")).toContain("Information manquante");
   });
 
-  it("falls back to German for English and Italian", () => {
+  it("English is written; Italian falls back to German", () => {
     const sentence: TemplateRef = {
       key: "reason.booster_due_since",
       params: { date: "2024-09-07" },
     };
-    expect(render(sentence, "en")).toBe(render(sentence, "de"));
+    expect(render(sentence, "en")).toBe("Booster due since 07.09.2024.");
     expect(render(sentence, "it")).toBe(render(sentence, "de"));
     expect(render(sentence, "de")).toContain("07.09.2024");
   });

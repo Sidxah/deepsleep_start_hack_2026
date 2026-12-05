@@ -203,9 +203,9 @@ describe("Result interactions", () => {
     const apply = vi.spyOn(facade, "applyAnswer");
     fireEvent.click(screen.getByRole("button", { name: translate("de", "result.changeFact") }));
     const sheet = await screen.findByRole("dialog");
-    const yes = within(sheet).getAllByRole("button", { name: translate("de", "answer.yes") })[0];
-    if (!yes) throw new Error("No follow-up answer");
-    fireEvent.click(yes);
+    const immunoGroup = within(sheet).getAllByRole("group").find((element) => element.getAttribute("aria-labelledby") === "followup-fu.immunodeficiency");
+    if (!immunoGroup) throw new Error("No immunodeficiency question");
+    fireEvent.click(within(immunoGroup).getByRole("button", { name: translate("de", "answer.yes") }));
     expect(apply).toHaveBeenCalledTimes(1);
     fireEvent.click(within(sheet).getByRole("button", { name: translate("de", "common.apply") }));
     expect(state().input?.situations.immunodeficiency).toBe("yes");

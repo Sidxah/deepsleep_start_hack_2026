@@ -7,7 +7,7 @@ from collections import Counter
 import pytest
 
 from navkb import build
-from navkb.candidate import assemble
+from navkb.candidate import assemble, load_test_score
 from navkb.models import KnowledgeBase
 from navkb.paths import KNOWLEDGE_JSON, ROOT
 
@@ -42,7 +42,8 @@ def test_knowledge_base_matches_the_pydantic_mirror(kb):
     KnowledgeBase.model_validate(kb)
     assert kb["schemaVersion"] == 1
     assert kb["dataFreezeDate"] == "2026-12-02" and kb["defaultReferenceDate"] == "2026-12-05"
-    assert kb["testScore"] is None  # not measured yet: never a made-up score
+    # the score of the last `bun run eval` (eval/out/test-score.json), or None: never a made-up score
+    assert kb["testScore"] == load_test_score()
     assert re.fullmatch(r"[0-9a-f]{64}", kb["sourcesSha256"])
     assert kb["changeLog"][-1]["version"] == kb["knowledgeVersion"]
     assert not kb["knowledgeVersion"].endswith("-mock")

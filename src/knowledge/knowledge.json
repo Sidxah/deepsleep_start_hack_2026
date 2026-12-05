@@ -18791,5 +18791,10 @@
     }
   ],
   "sourcesSha256": "019b7386417fd619fcda63affbfb8ac12496de0f91d0bc7458258b93851b6c89",
-  "testScore": null
+  "testScore": {
+    "deFrIdentical": 16,
+    "passed": 10,
+    "runAt": "2026-12-05",
+    "total": 16
+  }
 }

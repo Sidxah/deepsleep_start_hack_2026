@@ -9,18 +9,20 @@ import { getPatientExplainers, render } from "@/lib/engine";
 import type { MandatoryLang } from "@/lib/contracts";
 import type { ReadAloud } from "./PatientExplainerSection";
 import { PatientLanguageSwitch } from "./PatientLanguageSwitch";
-import { buildSheet, sheetReadAloudText, sheetUrl } from "./sheetModel";
+import { buildSheet, sheetUrl } from "./sheetModel";
 import { SheetView } from "./SheetView";
 import { useSheetPdf } from "./useSheetPdf";
-import { voicePlaceholder } from "./voice";
+import { useReadAloud } from "./voice";
 
 /**
  * "Explain to patient": the sheet for the selected vaccines, its PDF and a QR code.
  * Every text comes from the facade through the SheetModel. The QR code carries vaccine ids and the
  * language only; the sheet it opens has no personal line.
  */
-export function PatientWorkspace({ onReadAloud = voicePlaceholder }: { onReadAloud?: ReadAloud }) {
+export function PatientWorkspace({ onReadAloud }: { onReadAloud?: ReadAloud }) {
   const state = useAppState();
+  const voice = useReadAloud();
+  const read = onReadAloud ?? voice.toggle;
   // Local choice is never written to AppState, storage or the consultation URL.
   const [choice, setChoice] = useState<MandatoryLang | null>(null);
   const lang = choice ?? state.lang;
@@ -30,6 +32,9 @@ export function PatientWorkspace({ onReadAloud = voicePlaceholder }: { onReadAlo
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [state.selectedVaccines, state.result, lang]);
   const pdf = useSheetPdf(model);
+  // Another language is another audio: stop the one that is playing.
+  const stopVoice = voice.stop;
+  useEffect(() => { stopVoice(); }, [lang, stopVoice]);
   const [origin, setOrigin] = useState<string | null>(null);
   useEffect(() => { setOrigin(window.location.origin); }, []);
   const qr = origin && model.sections.length > 0 ? sheetUrl(origin, model.sections.map((section) => section.vaccine), lang) : null;
@@ -52,7 +57,9 @@ export function PatientWorkspace({ onReadAloud = voicePlaceholder }: { onReadAlo
         <PatientLanguageSwitch lang={lang} onChange={setChoice} />
         {model.sections.length > 0 && (
           <>
-            <button type="button" className={pill} onClick={() => onReadAloud(sheetReadAloudText(model), lang)}>{t("patient.readAloud")}</button>
+            <button type="button" className={pill} data-voice={voice.state} aria-busy={voice.state === "loading"} onClick={() => read(model.sections.map((section) => section.vaccine), lang)}>
+              {t(voice.state === "loading" ? "patient.voiceLoading" : voice.state === "playing" ? "patient.voiceStop" : "patient.readAloud")}
+            </button>
             <button type="button" className={pill} onClick={() => window.print()}>{t("patient.print")}</button>
             {pdf.status === "ready" ? (
               <a className={`${pill} no-underline`} href={pdf.url} target="_blank" rel="noopener" data-pdf="ready">{t("v3.openPdf")}</a>

@@ -79,8 +79,3 @@ export function sheetVaccines(param: string): VaccineId[] {
   const parts = param.split("-");
   return VACCINE_IDS.filter((id) => parts.includes(id));
 }
-
-/** Every reviewed sentence of the sheet, unchanged, for read-aloud. */
-export function sheetReadAloudText(model: SheetModel): string {
-  return model.sections.map((section) => [section.title, ...section.blocks.map((block) => block.text)].join("\n\n")).join("\n\n");
-}

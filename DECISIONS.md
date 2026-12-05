@@ -548,6 +548,23 @@
 - **Analogy**: a clerk marks the changed lines of the new edition and drafts the amended page; the proof-reader checks every quotation against the new edition, and only a signed amendment changes the price list.
 - **Code**: `pipeline/navkb/llm.py`, `pipeline/navkb/agent_llm.py`, `pipeline/navkb/agent.py`, `pipeline/navkb/paths.py`, `pipeline/navkb/update.py` (`details.summary`), `pipeline/run-python.mjs`, `pipeline/tests/test_agent.py`, `pipeline/tests/test_llm.py`, `src/components/kbagent/KbAgentPanel.tsx`, `src/i18n/ui.ts`, `src/test/kb-agent.test.tsx`
 
+### D39 — Read-aloud of the patient explainer: ElevenLabs text-to-speech behind a server route that receives no text (Sat 23:20, tech lead, T10 #10)
+- **Question**: how does the patient hear the explanation in German or French without a key in the browser, without patient data leaving the device and without a voice saying anything but the stored text?
+- **Alternatives**: a single-use token minted by the server and a call from the browser (the browser would choose the text to speak); the browser sends the sheet text to a server route (free text again, and the "for you" line of the sheet holds consultation facts); the browser sends vaccine ids and the language, the server reads the text in `knowledge.json` and calls ElevenLabs (chosen). A conversational agent was never an option (CLAUDE.md: no agent that decides).
+- **Decision**:
+  - `POST /api/tts` with `{ vaccines, lang }` only (strict: known vaccine ids, each once, `de` or `fr`, no other field). `src/server/voice.ts` speaks the stored `protectsAgainst`, `whyRecommended` and `nextStep` of each vaccine, in the order asked, exactly as stored. The "for you" line, the dates and the side-effects line ("ask your pharmacist") are not spoken.
+  - One call to `POST https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128` with the header `xi-api-key`, body `{ text, model_id, language_code }` (ElevenLabs API reference read through Context7 on 05.12). Model `eleven_flash_v2_5` (32 languages, about 100 ms latency and half the price per character according to the ElevenLabs model page; it accepts `language_code`, which `eleven_multilingual_v2` does not). Voice: `ELEVENLABS_VOICE_ID`, default the voice of the API reference example; model: `ELEVENLABS_MODEL`. 20 s limit, no retry (no second paid generation for one click).
+  - The key is read from `process.env.ELEVENLABS_API_KEY` in the server function, sent in that one header, never returned, logged or copied into an error (the upstream error body is dropped). No key → 503 `no_key`, no call.
+  - Screen: the button of the patient sheet shows "loading", then "stop"; one audio at a time; changing the sheet language stops it. Any failure shows "read-aloud is not available" and leaves the sheet as it is.
+- **Measured**: 6 server tests with a stubbed `fetch` (the request text equals the stored fields joined; unknown vaccine, extra `text` field or another language → 400 without a call; the key is in no answer; no key → no call; voice and model from the environment) and 3 screen tests (the page posts only `{ vaccines, lang }`, plays, a second press stops and frees the audio; a 503 shows the notice). `bun run test` 427/427, `tsc` clean, build OK. Route on the dev server without a key: 503 `{"error":"no_key"}`; with a `text` field: 400. Time to first audio: TO MEASURE (this laptop has no ElevenLabs key: **no real audio was generated or heard yet**).
+- **Watch out**:
+  - Not verified with a real key: the default voice id, the German and French pronunciation, the time to audio. To check on a laptop that has the key before the demo, with one short vaccine.
+  - The explainer texts are still drafts ("not reviewed yet" badge): the voice reads the draft, word for word.
+  - The audio is generated again at every press (no cache, by design: nothing is stored); each press costs characters.
+  - `ELEVENLABS_VOICE_ID` and `ELEVENLABS_MODEL` are optional and not yet listed in `.env.example`.
+- **Analogy**: the reader is handed the printed leaflet number and the language, fetches the leaflet from the shelf and reads it aloud; nobody can slip another page into their hands.
+- **Code**: `src/server/voice.ts`, `src/routes/api/tts.ts`, `src/lib/voice-client.ts`, `src/lib/engine.ts` (`readAloud`), `src/components/patient/voice.ts` (`useReadAloud`), `PatientWorkspace.tsx`, `PatientExplainerSection.tsx`, `PublicVaccineInfo.tsx`, `src/i18n/ui.ts`, `src/server/voice.test.ts`, `src/test/patient.test.tsx` · **Partner quote**: —
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |
@@ -562,7 +579,7 @@
 | Sat 15:37 | Booklet read time p50 / p95, photos in parallel | 14.8 / 20.0 s, 19.0 / 20.0 s, 15.8 / 20.0 s, 20.0 / 20.0 s | same runs (D6) |
 | Sat 15:47 | Valid JSON rate (strict zod), per model call answered in time | Kimi 14/14, Inkling 11/11 | run 3 (D6) |
 | Sat 15:37 | Cost per photo (Kimi-K3 + Inkling-2-Small) | ≥ 3.6 US ct | same runs, catalog prices of 05.12 (D6) |
-|  | Time to first audio (voice) |  |  |
+|  | Time to first audio (voice) | TO MEASURE (no key on the laptop that built it, D39) |  |
 |  | Time per unit: baseline vs our product |  |  |
 |  | Cost per call / per user per month |  |  |
 

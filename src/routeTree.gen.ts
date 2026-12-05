@@ -19,6 +19,7 @@ import { Route as ResultRouteImport } from './routes/result'
 import { Route as ApiBookletRouteImport } from './routes/api/booklet'
 import { Route as ApiParseRouteImport } from './routes/api/parse'
 import { Route as ApiPingRouteImport } from './routes/api/ping'
+import { Route as ApiTtsRouteImport } from './routes/api/tts'
 import { Route as InfoVaccineIdRouteImport } from './routes/info/$vaccineId'
 import { Route as SheetVaccineIdsRouteImport } from './routes/sheet.$vaccineIds'
 
@@ -72,6 +73,11 @@ const ApiPingRoute = ApiPingRouteImport.update({
   path: '/api/ping',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTtsRoute = ApiTtsRouteImport.update({
+  id: '/api/tts',
+  path: '/api/tts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InfoVaccineIdRoute = InfoVaccineIdRouteImport.update({
   id: '/info/$vaccineId',
   path: '/info/$vaccineId',
@@ -94,6 +100,7 @@ export interface FileRoutesByFullPath {
   '/api/booklet': typeof ApiBookletRoute
   '/api/parse': typeof ApiParseRoute
   '/api/ping': typeof ApiPingRoute
+  '/api/tts': typeof ApiTtsRoute
   '/info/$vaccineId': typeof InfoVaccineIdRoute
   '/sheet/$vaccineIds': typeof SheetVaccineIdsRoute
 }
@@ -108,6 +115,7 @@ export interface FileRoutesByTo {
   '/api/booklet': typeof ApiBookletRoute
   '/api/parse': typeof ApiParseRoute
   '/api/ping': typeof ApiPingRoute
+  '/api/tts': typeof ApiTtsRoute
   '/info/$vaccineId': typeof InfoVaccineIdRoute
   '/sheet/$vaccineIds': typeof SheetVaccineIdsRoute
 }
@@ -123,6 +131,7 @@ export interface FileRoutesById {
   '/api/booklet': typeof ApiBookletRoute
   '/api/parse': typeof ApiParseRoute
   '/api/ping': typeof ApiPingRoute
+  '/api/tts': typeof ApiTtsRoute
   '/info/$vaccineId': typeof InfoVaccineIdRoute
   '/sheet/$vaccineIds': typeof SheetVaccineIdsRoute
 }
@@ -139,6 +148,7 @@ export interface FileRouteTypes {
     | '/api/booklet'
     | '/api/parse'
     | '/api/ping'
+    | '/api/tts'
     | '/info/$vaccineId'
     | '/sheet/$vaccineIds'
   fileRoutesByTo: FileRoutesByTo
@@ -153,6 +163,7 @@ export interface FileRouteTypes {
     | '/api/booklet'
     | '/api/parse'
     | '/api/ping'
+    | '/api/tts'
     | '/info/$vaccineId'
     | '/sheet/$vaccineIds'
   id:
@@ -167,6 +178,7 @@ export interface FileRouteTypes {
     | '/api/booklet'
     | '/api/parse'
     | '/api/ping'
+    | '/api/tts'
     | '/info/$vaccineId'
     | '/sheet/$vaccineIds'
   fileRoutesById: FileRoutesById
@@ -182,6 +194,7 @@ export interface RootRouteChildren {
   ApiBookletRoute: typeof ApiBookletRoute
   ApiParseRoute: typeof ApiParseRoute
   ApiPingRoute: typeof ApiPingRoute
+  ApiTtsRoute: typeof ApiTtsRoute
   InfoVaccineIdRoute: typeof InfoVaccineIdRoute
   SheetVaccineIdsRoute: typeof SheetVaccineIdsRoute
 }
@@ -258,6 +271,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/tts': {
+      id: '/api/tts'
+      path: '/api/tts'
+      fullPath: '/api/tts'
+      preLoaderRoute: typeof ApiTtsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/info/$vaccineId': {
       id: '/info/$vaccineId'
       path: '/info/$vaccineId'
@@ -286,6 +306,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiBookletRoute: ApiBookletRoute,
   ApiParseRoute: ApiParseRoute,
   ApiPingRoute: ApiPingRoute,
+  ApiTtsRoute: ApiTtsRoute,
   InfoVaccineIdRoute: InfoVaccineIdRoute,
   SheetVaccineIdsRoute: SheetVaccineIdsRoute,
 }

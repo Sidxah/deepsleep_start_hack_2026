@@ -59,6 +59,8 @@ import { parseQuestionWithFallback } from "@/lib/question-client";
 import { mockBackend } from "@/mocks";
 import { readBookletViaServer } from "@/lib/booklet-client";
 export { bookletReadBudgetMs } from "@/lib/booklet-client";
+/** Read-aloud of the stored patient explainer: the browser sends vaccine ids and the language only (T10). */
+export { requestReadAloud as readAloud, type ReadAloudResult } from "@/lib/voice-client";
 
 export { render } from "@/i18n/answers";
 

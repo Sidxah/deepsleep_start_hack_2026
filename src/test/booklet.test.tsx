@@ -59,6 +59,12 @@ describe("Booklet review rules", () => {
     expect(ambiguous(review).confirmation).toBe("pending");
     expect(original.entries.every((entry) => entry.confirmation === "pending")).toBe(true);
   });
+  it("bulk confirm never confirms a high-confidence row that needs the pharmacist", () => {
+    const original = demo();
+    const flagged = { ...original.entries[0]!, needsPharmacistConfirmation: true, line: { ...original.entries[0]!.line, confidence: { ...original.entries[0]!.line.confidence, overall: "high" as const } } };
+    const review = confirmHighConfidence({ ...original, entries: [flagged, ...original.entries.slice(1)] });
+    expect(review.entries[0]?.confirmation).toBe("pending");
+  });
   it("lists known non-target antigens separately but does not hide unresolved unknown entries", () => {
     const entry = ambiguous();
     expect(isOther({ ...entry, vaccine: null, antigens: ["measles", "mumps", "rubella"] })).toBe(true);

@@ -90,8 +90,8 @@ describe("dT booster", () => {
     expect(card.insuranceCoverage.evaluatedAt).toBe("2027-01-01");
     expect(pages(card.insuranceCoverage.citations)).toContain("D02 p4");
     expect(card.unreviewedRules).toBe(true);
-    // The copied entry of 1977 is listed, never counted.
-    expect(card.reasons.map((item) => item.key)).toContain("reason.undocumented_entries_ignored");
+    // The copied entry of 1977 counts (D29) but is older than 2004: it changes nothing, no childhood note.
+    expect(card.reasons.map((item) => item.key)).not.toContain("reason.childhood_entries_ignored");
   });
 
   it("takes 'today' as a parameter", () => {
@@ -353,20 +353,19 @@ describe("influenza", () => {
 describe("follow-up questions", () => {
   it("cites only requested vaccines and drops questions that change no requested card", () => {
     const result = run({ ageYears: 55, pharmacyCanton: "ZH", requestedVaccines: ["influenza"] });
-    // For influenza at 55yo, questions that affect the verdict are asked.
-    // The specific questions depend on which conditions could change the status/permission.
-    const fields = result.followUps.map((item) => item.field);
-    // At least pregnant and immunodeficiency should be asked (they affect verdicts).
-    expect(fields).toContain("pregnant");
-    expect(fields).toContain("immunodeficiency");
-    // At most 3 questions per batch
-    expect(fields.length).toBeLessThanOrEqual(3);
+    expect(result.followUps.map((item) => item.field)).toEqual(["immunodeficiency", "chronic_lung_disease", "pregnant"]);
     for (const question of result.followUps) {
       expect(question.affectsVaccines).toEqual(["influenza"]);
       expect(question.whyAsked.params).toEqual({ vaccines: "influenza" });
     }
     expect(cardOf(result.verdicts, "influenza").followUpIds).toEqual(result.followUps.map((item) => item.id));
     expect(cardOf(result.verdicts, "dtp_booster").followUpIds).toEqual([]);
+  });
+
+  it("pregnancy, when asked, comes after the other questions of the batch (67 years, NE)", () => {
+    const fields = run({ ageYears: 67, pharmacyCanton: "NE", residenceCanton: "NE" }).followUps.map((item) => item.field);
+    expect(fields).toContain("pregnant");
+    expect(fields.at(-1)).toBe("pregnant");
   });
 
   it("does not ask about a chronic condition when the card cannot change", () => {
@@ -376,7 +375,7 @@ describe("follow-up questions", () => {
     expect(result.followUps.map((item) => item.field)).toEqual(["pregnant"]);
     // In ZH the general conditions exclude pregnancy, immunodeficiency and autoimmune disease: these three are asked, nothing else.
     const zurich = run({ ageYears: 70, pharmacyCanton: "ZH", hasVaccinationRecord: "yes", requestedVaccines: ["influenza"], history: [dose("influenza", "2026-11-10")] });
-    expect(zurich.followUps.map((item) => item.field)).toEqual(["pregnant", "immunodeficiency", "autoimmune_disease"]);
+    expect(zurich.followUps.map((item) => item.field)).toEqual(["immunodeficiency", "autoimmune_disease", "pregnant"]);
   });
 
   it("asks for age and canton first, at most three other questions at a time, and stops once answered", () => {

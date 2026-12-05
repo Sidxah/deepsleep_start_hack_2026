@@ -69,7 +69,7 @@ function notEncoded(): StatusResult {
 /** Extra reason lines about entries that were read but not counted. */
 function ignoredEntryReasons(undocumented: number, withoutDate: number): TemplateRef[] {
   const reasons: TemplateRef[] = [];
-  if (undocumented > 0) reasons.push(ref("reason.undocumented_entries_ignored", { count: undocumented }));
+  if (undocumented > 0) reasons.push(ref("reason.childhood_entries_ignored", { count: undocumented }));
   if (withoutDate > 0) reasons.push(ref("reason.entries_without_date_ignored", { count: withoutDate }));
   return reasons;
 }
@@ -127,7 +127,7 @@ function evaluateIndication(vaccine: VaccineId, context: EngineContext): Indicat
   const ageUndecided = context.age === null && positiveAge.some((item) => item.value.needsAge);
   if (ageUndecided) return { state: "age_missing", reason: null, steps: [], citations: [], ruleIds: [] };
 
-  // Pregnancy is never asked automatically: when it was not entered, the card says so instead of a silent "no".
+  // Pregnancy not entered: the card says so instead of a silent "no" (followups.ts asks it last).
   const pregnancyOpen = pregnancyRules.some((item) => item.applies === -1);
   // An unknown fact may still turn the answer into "indicated": "not indicated" needs every indication rule at 0.
   const unknownFact = [...positiveAge, ...riskRules, ...exposureRules, ...pregnancyRules].some((item) => item.applies === -1);

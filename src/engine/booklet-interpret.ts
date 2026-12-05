@@ -25,7 +25,7 @@ import type {
   PartialIsoDate,
   VaccineId,
 } from "@/lib/contracts";
-import { centuryOfTwoDigitYear, daysInMonth, MONTHS_PER_YEAR, parseIso, toIso } from "./dates";
+import { centuryOf, type CenturyHints, daysInMonth, MONTHS_PER_YEAR, parseIso, toIso } from "./dates";
 
 const NO_MODEL: LlmCallMeta = { provider: "none", model: null, latencyMs: null, retries: 0, fallbackUsed: true, error: null };
 
@@ -36,8 +36,18 @@ function isoDay(day: number, month: number, year: number): IsoDate | null {
   return toIso(year, month, day);
 }
 
+/** A four-digit year written on the label's expiry ("EXP 03/2018"); a two-digit one fixes nothing. */
+function expYearOf(raw: string | null | undefined): number | null {
+  const match = /(?:^|\D)(\d{4})(?:\D|$)/.exec(raw ?? "");
+  return match ? Number(match[1]) : null;
+}
+
 /** One printed date -> the day, month or year it stands for ("[?]" and unreadable forms give null). */
-export function parseBookletDate(raw: string | null, todayYear: number): { iso: PartialIsoDate | null; precision: DatePrecision } {
+export function parseBookletDate(
+  raw: string | null,
+  todayYear: number,
+  hints: CenturyHints = {},
+): { iso: PartialIsoDate | null; precision: DatePrecision; centuryConflict?: true } {
   if (raw === null || raw.includes("[?]")) return { iso: null, precision: "unknown" };
   const text = raw.trim();
   const day4 = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(text);
@@ -47,9 +57,9 @@ export function parseBookletDate(raw: string | null, todayYear: number): { iso: 
   }
   const day2 = /^(\d{1,2})[./-](\d{1,2})[./-](\d{2})$/.exec(text);
   if (day2) {
-    const year = centuryOfTwoDigitYear(Number(day2[3]), todayYear);
+    const { year, conflict } = centuryOf(Number(day2[3]), todayYear, hints);
     const iso = year === null ? null : isoDay(Number(day2[1]), Number(day2[2]), year);
-    return { iso, precision: iso ? "day" : "unknown" };
+    return conflict ? { iso: null, precision: "unknown", centuryConflict: true } : { iso, precision: iso ? "day" : "unknown" };
   }
   const month = /^(\d{1,2})[./-](\d{4})$/.exec(text);
   if (month) {
@@ -181,7 +191,7 @@ function uniqueWarnings(list: BookletFieldWarning[]): BookletFieldWarning[] {
   });
 }
 
-export function interpretLine(line: BookletLine, todayYear: number, brands: BrandMapping[] = []): InterpretedBookletEntry {
+export function interpretLine(line: BookletLine, todayYear: number, brands: BrandMapping[] = [], birthYear: number | null = null): InterpretedBookletEntry {
   const text = productText(line);
   const sectionVaccine = SECTION_VACCINE[line.sectionType] ?? null;
   const named = [line.productRaw, line.label?.brandRaw, line.label?.descriptorRaw].filter(Boolean).join(" ").trim();
@@ -211,7 +221,9 @@ export function interpretLine(line: BookletLine, todayYear: number, brands: Bran
 
   // Several readings of the date: both are kept, and the pharmacist chooses.
   const readings = line.dateReadingsRaw.length > 1 ? line.dateReadingsRaw : [line.dateRaw];
-  const parsed = readings.map((raw) => parseBookletDate(raw, todayYear));
+  const hints = { expYear: expYearOf(line.label?.expRaw), birthYear };
+  const parsed = readings.map((raw) => parseBookletDate(raw, todayYear, hints));
+  if (parsed.some((item) => item.centuryConflict)) warnings.push({ field: "date", reason: "century_conflict" });
   const dateAlternatives = parsed.map((item) => item.iso).filter((iso): iso is IsoDate => iso !== null && parseIso(iso) !== null);
   const ambiguous = line.dateReadingsRaw.length > 1;
   const single = parsed[0] ?? { iso: null, precision: "unknown" as DatePrecision };
@@ -220,7 +232,8 @@ export function interpretLine(line: BookletLine, todayYear: number, brands: Bran
 
   const dose = /(\d)/.exec(line.doseNoteRaw ?? "");
   const doseNumber = dose ? Number(dose[1]) : null;
-  const documented = !copied;
+  // Copied, patient-reported or unstamped entries count, with the warning above (#7 amendment c, D29).
+  const documented = true;
   const antigens = contradiction ? [] : brand ? [...(brand.antigens ?? [])] : vaccine ? antigensOf(vaccine, text) : [];
   // Class codes of the pneumococcal product-transition rule (PCV13, PCV15, PCV20, PCV21, PPV23); a bare "PCV" is unknown.
   const productClass = contradiction ? null : (brand?.productClass ?? (vaccine === "pneumococcal" ? pneumococcalClass(text, brands) : null));
@@ -248,10 +261,12 @@ export function interpretLine(line: BookletLine, todayYear: number, brands: Bran
 
 export function interpretReading(reading: BookletReading, today: IsoDate, brands: BrandMapping[] = []): BookletReview {
   const todayYear = Number(today.slice(0, 4));
+  const birthDate = birthDateOf(reading.header.birthDateRaw, todayYear);
+  const birthYear = birthDate ? Number(birthDate.slice(0, 4)) : null;
   return {
     reading,
-    entries: reading.lines.map((line) => interpretLine(line, todayYear, brands)),
-    birthDate: birthDateOf(reading.header.birthDateRaw, todayYear),
+    entries: reading.lines.map((line) => interpretLine(line, todayYear, brands, birthYear)),
+    birthDate,
   };
 }
 
@@ -273,6 +288,9 @@ export function unavailableReading(images: string[], error: LlmCallMeta["error"]
   };
 }
 
+/** Booklet tables that hold doses of the eight vaccines (MMR holds none of them). */
+const BOOKLET_TABLES: BookletSectionType[] = ["dtp_polio", "tbe", "influenza", "other"];
+
 /** The reading of one booklet from its pages (one call per photo). Header: the first value found. */
 export function mergeReadings(readings: BookletReading[]): BookletReading {
   if (readings.length === 0) return unavailableReading([], null);
@@ -291,7 +309,11 @@ export function mergeReadings(readings: BookletReading[]): BookletReading {
   );
 
   const seen = readings.flatMap((reading) => reading.sectionsSeen);
-  const seenTypes = new Set(seen.map((item) => item.sectionType));
+  const seenTypes = new Set([...seen.map((item) => item.sectionType), ...lines.map((line) => line.sectionType)]);
+  // A booklet has one table per vaccine group (a card has only "basic" and "other" grids): a table that
+  // no photo shows was not photographed, which is not "empty" (#56).
+  const isBooklet = [...seenTypes].some((type) => type === "dtp_polio" || type === "tbe" || type === "influenza" || type === "mmr");
+  const missingTables = isBooklet ? BOOKLET_TABLES.filter((type) => !seenTypes.has(type)) : [];
   const header = { ...first.header };
   for (const reading of readings.slice(1)) {
     const fields = reading.header;
@@ -304,7 +326,7 @@ export function mergeReadings(readings: BookletReading[]): BookletReading {
     header.remarksRaw ??= fields.remarksRaw;
   }
   const headerWarnings: BookletHeaderWarning[] = readings.flatMap((reading) => reading.headerWarnings);
-  const notPhotographed = [...new Set(readings.flatMap((reading) => reading.sectionsNotPhotographed))].filter((type) => !seenTypes.has(type));
+  const notPhotographed = [...new Set([...readings.flatMap((reading) => reading.sectionsNotPhotographed), ...missingTables])].filter((type) => !seenTypes.has(type));
   const errorModel = readings.find((item) => item.model.error !== null)?.model.error ?? null;
 
   return {

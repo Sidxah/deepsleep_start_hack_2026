@@ -9,7 +9,7 @@
  * question that does change something answered "yes".
  *
  * Pregnancy is asked when its answer changes a card (an unknown pregnancy is "information missing",
- * PR #37 fix 1). Injury is never asked automatically: it is entered when the pharmacist or the patient
+ * PR #37 fix 1), always after the other questions. Injury is never asked automatically: it is entered when the pharmacist or the patient
  * mentions it.
  */
 import type { FollowUpQuestion, PatientInput, SituationFlag, TemplateRef, VaccineId, VaccineVerdict } from "@/lib/contracts";
@@ -135,7 +135,10 @@ export function buildFollowUps(input: PatientInput, evaluate: CardEvaluator): Fo
     .filter((item) => affected.has(item.field))
     .map((item, index) => ({ item, index, vaccines: inScopeOrder(affected.get(item.field) ?? []) }))
     .sort((a, b) => b.vaccines.length - a.vaccines.length || a.index - b.index)
-    .slice(0, MAX_QUESTIONS_AT_A_TIME);
+    .slice(0, MAX_QUESTIONS_AT_A_TIME)
+    // Pregnancy is shown last: PatientInput has no sex and the pack gives no age limit, so it changes many
+    // cards for anyone (a 67-year-old man too). It stays in the batch: for a young woman it is the key one.
+    .sort((a, b) => Number(a.item.field === "pregnant") - Number(b.item.field === "pregnant"));
   for (const { item, vaccines } of kept) {
     questions.push(question(item.field, item.question, "yes_no_unknown", vaccines));
   }

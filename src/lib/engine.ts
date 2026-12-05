@@ -44,6 +44,7 @@ import {
   evaluateCoadministrationAnswer,
   generalWarnings,
   inputFromBooklet,
+  adultAgeOf,
   withUnphotographedSections,
   linkFollowUps,
   orderCards,
@@ -51,6 +52,7 @@ import {
   withSituationAnswer,
 } from "@/engine";
 import { ref } from "@/i18n/answers";
+import { parseQuestionWithFallback } from "@/lib/question-client";
 import { mockBackend } from "@/mocks";
 import { readBookletViaServer } from "@/lib/booklet-client";
 export { bookletReadBudgetMs } from "@/lib/booklet-client";
@@ -138,12 +140,12 @@ export function mergeKnowledge(official: KnowledgeBase, narrow: KnowledgeBase): 
 export function createRealBackend(knowledge: KnowledgeBase): EngineBackend {
   return {
     knowledgeBase: knowledge,
-    parseQuestion: mockBackend.parseQuestion,
+    parseQuestion: (text, lang) => parseQuestionWithFallback(text, lang, knowledge),
     evaluateConsultation: (input) => evaluate(input, knowledge, input.referenceDate),
-    getDemoBooklets: mockBackend.getDemoBooklets,
-    readBooklet: (files) => readBookletViaServer(files, newPatientInput().referenceDate),
+    getDemoBooklets: () => [], // no demo booklet in the app: real photos only (#7 amendment a)
+    readBooklet: (files) => readBookletViaServer(files, newPatientInput().referenceDate, undefined, knowledge.brandMappings),
     evaluateBooklet: (review, input) => {
-      const filled = inputFromBooklet(review, input);
+      const filled = inputFromBooklet(review, input, adultAgeOf(knowledge));
       return withUnphotographedSections(evaluate(filled, knowledge, filled.referenceDate), review);
     },
   };
@@ -196,11 +198,11 @@ export function createHybridBackend(knowledge: KnowledgeBase): EngineBackend {
 
   return {
     knowledgeBase,
-    parseQuestion: mockBackend.parseQuestion,
+    parseQuestion: (text, lang) => parseQuestionWithFallback(text, lang, knowledge),
     evaluateConsultation: evaluateHybrid,
-    getDemoBooklets: mockBackend.getDemoBooklets,
-    readBooklet: (files) => readBookletViaServer(files, newPatientInput().referenceDate),
-    evaluateBooklet: (review, input) => withUnphotographedSections(evaluateHybrid(inputFromBooklet(review, input)), review),
+    getDemoBooklets: () => [], // no demo booklet in the app: real photos only (#7 amendment a)
+    readBooklet: (files) => readBookletViaServer(files, newPatientInput().referenceDate, undefined, knowledge.brandMappings),
+    evaluateBooklet: (review, input) => withUnphotographedSections(evaluateHybrid(inputFromBooklet(review, input, adultAgeOf(knowledge))), review),
   };
 }
 
@@ -460,9 +462,9 @@ export function getFollowUpQuestions(input: PatientInput): FollowUpQuestion[] {
 
 // ───────────────────────────── Booklet ─────────────────────────────
 
-/** Ready-made booklet reviews for the demo (placeholder images, no personal data). */
+/** No demo booklet in the app, loading or not: only a photo is read (#7 amendment a, D29). */
 export function getDemoBooklets(): BookletReview[] {
-  return (active() ?? mockBackend).getDemoBooklets();
+  return active()?.getDemoBooklets() ?? [];
 }
 
 /** Booklet photos -> transcription + interpretation, to be confirmed by the pharmacist. */

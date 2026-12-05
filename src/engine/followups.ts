@@ -8,7 +8,7 @@
  * OKP indication exists). Second pass: a question that changes nothing alone is replayed with each
  * question that does change something answered "yes".
  *
- * Order (D28): a question that decides whether a dose is due comes first. A question that only changes
+ * Order (D31): a question that decides whether a dose is due comes first. A question that only changes
  * who may give the dose or who pays is not asked for a card that is up to date or not indicated.
  *
  * Pregnancy is asked when its answer changes a card (an unknown pregnancy is "information missing",

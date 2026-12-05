@@ -90,8 +90,8 @@ describe("dT booster", () => {
     expect(card.insuranceCoverage.evaluatedAt).toBe("2027-01-01");
     expect(pages(card.insuranceCoverage.citations)).toContain("D02 p4");
     expect(card.unreviewedRules).toBe(true);
-    // The copied entry of 1977 is listed, never counted.
-    expect(card.reasons.map((item) => item.key)).toContain("reason.undocumented_entries_ignored");
+    // The copied entry of 1977 counts (D29) but is older than 2004: it changes nothing, no childhood note.
+    expect(card.reasons.map((item) => item.key)).not.toContain("reason.childhood_entries_ignored");
   });
 
   it("takes 'today' as a parameter", () => {
@@ -365,7 +365,7 @@ describe("follow-up questions", () => {
   it("does not ask about a chronic condition when the card cannot change", () => {
     // 70 years old, dose of this season recorded: a chronic disease changes neither status, place nor coverage.
     const result = run({ ageYears: 70, pharmacyCanton: "VD", hasVaccinationRecord: "yes", requestedVaccines: ["influenza"], history: [dose("influenza", "2026-11-10")] });
-    // The card is up to date: no dose to give, so the general conditions of the canton (VD: pregnancy) are not asked either (D28).
+    // The card is up to date: no dose to give, so the general conditions of the canton (VD: pregnancy) are not asked either (D31).
     expect(cardOf(result.verdicts, "influenza").status).toBe("up_to_date");
     expect(result.followUps).toEqual([]);
     const zurich = run({ ageYears: 70, pharmacyCanton: "ZH", hasVaccinationRecord: "yes", requestedVaccines: ["influenza"], history: [dose("influenza", "2026-11-10")] });

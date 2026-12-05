@@ -1,5 +1,5 @@
 /** The pure engine. The UI never imports this folder: it goes through src/lib/engine.ts. */
-export { historyFromReview, inputFromBooklet, withUnphotographedSections } from "./booklet";
+export { adultAgeOf, historyFromReview, inputFromBooklet, withUnphotographedSections } from "./booklet";
 export { applyConflicts, sourceLabel } from "./conflicts";
 export {
   buildContext,

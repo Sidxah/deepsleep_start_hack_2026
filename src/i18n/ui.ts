@@ -1,4 +1,4 @@
-import type { Antigen, BookletFlag, BookletSectionType, CantonCode, MandatoryLang } from "@/lib/contracts";
+import type { Antigen, BookletFlag, BookletSectionType, BookletWarningField, BookletWarningReason, CantonCode, MandatoryLang } from "@/lib/contracts";
 import { useAppState } from "@/components/app/AppState";
 
 type Pair = { de: string; fr: string };
@@ -465,7 +465,30 @@ const base = {
   "vaccine.pneumococcal": { de: "Pneumokokken", fr: "Pneumocoques" },
   "vaccine.meningococcal": { de: "Meningokokken", fr: "Méningocoques" },
   "vaccine.rsv": { de: "RSV", fr: "VRS (virus respiratoire syncytial)" },
-} satisfies Record<string, Pair> & Record<`antigen.${Antigen}` | `flag.${BookletFlag}` | `section.${BookletSectionType}`, Pair>;
+  // Why a booklet line waits for the pharmacist (InterpretedBookletEntry.warnings)
+  "warning.field.date": { de: "Datum", fr: "Date" },
+  "warning.field.product": { de: "Produkt", fr: "Produit" },
+  "warning.field.lot": { de: "Charge", fr: "Lot" },
+  "warning.field.doseNote": { de: "Dosisvermerk", fr: "Mention de dose" },
+  "warning.field.section": { de: "Abschnitt", fr: "Section" },
+  "warning.reason.unreadable_chars": { de: "{field}: unleserliche Zeichen", fr: "{field} : caractères illisibles" },
+  "warning.reason.low_confidence": { de: "{field}: bitte prüfen", fr: "{field} : à vérifier" },
+  "warning.incomplete": { de: "Impfung oder Datum fehlt: bitte korrigieren", fr: "Vaccin ou date manquant : à corriger" },
+  "warning.reason.multiple_readings": { de: "{field}: mehrere Lesungen möglich", fr: "{field} : plusieurs lectures possibles" },
+  "warning.reason.unknown_section": { de: "Abschnitt nicht erkannt", fr: "Section non reconnue" },
+  "warning.reason.misplaced_section": { de: "Im Abschnitt einer anderen Impfung eingetragen", fr: "Inscrit dans la section d'un autre vaccin" },
+  "warning.reason.copied_or_no_stamp": { de: "Abgeschrieben, vom Patienten angegeben oder ohne Stempel", fr: "Recopié, déclaré par le patient ou sans tampon" },
+  "warning.reason.century_conflict": { de: "Jahrhundert unklar", fr: "Siècle incertain" },
+  "warning.reason.unknown_brand": { de: "Produkt nicht erkannt: bitte Impfung wählen", fr: "Produit non reconnu : choisir le vaccin" },
+} satisfies Record<string, Pair> &
+  Record<
+    | `antigen.${Antigen}`
+    | `flag.${BookletFlag}`
+    | `section.${BookletSectionType}`
+    | `warning.field.${BookletWarningField}`
+    | `warning.reason.${BookletWarningReason}`,
+    Pair
+  >;
 
 export const ui = { ...base, ...cantonKeys } satisfies Record<string, Pair>;
 

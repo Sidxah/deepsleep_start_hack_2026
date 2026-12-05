@@ -21,7 +21,7 @@ CANTON_CODES = (
     "NW", "OW", "SG", "SH", "SO", "SZ", "TG", "TI", "UR", "VD", "VS", "ZG", "ZH",
 )  # fmt: skip
 
-FIXED_DOC_IDS = ("D01", "D02", "D03", "D04", "D05", "D06", "D07", "T01", "L01", "L02", "L03", "L04")
+FIXED_DOC_IDS = ("D01", "D02", "D03", "D04", "D05", "D06", "D07", "T01", "L01", "L02", "L03", "L04", "S01")
 
 RULE_TYPES = (
     "age_range",

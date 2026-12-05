@@ -9,8 +9,17 @@ Reading order. pymupdf returns text blocks with their box. Several pages of D01 
 sorting by y alone would interleave the columns. Blocks are ordered as follows:
   - a block that crosses the middle of the page is "full width" (titles, tables, footnotes);
   - full-width blocks, top to bottom, cut the page into horizontal bands;
-  - inside a band: the whole left column (top to bottom), then the whole right column.
+  - inside a band: the whole left column (top to bottom), then the whole right column;
+  - a left or right block that starts on the same line as a crossing block (three-column table row)
+    is read left, middle, right;
+  - the page footer (page number, navigation link: a block of the bottom margin whose text, digits
+    masked, is printed at the same height on several pages) is written after the body, so that it
+    never cuts a sentence running from the bottom of the left column to the top of the right one.
 The text inside a block is never reordered.
+
+Known limit (verify_b1, step A8): in tables the cells are complete and verbatim, but the link between a
+cell and its row and column is not kept (for example the "×" marks of D01 Table 5, the cells of D01
+Table 10). A rule read from a table is checked by a human on the PDF page.
 
 Document ids and file names come from 04_Sources_metadata.xlsx. The data pack is only read.
 """
@@ -19,6 +28,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
 from pathlib import Path
 
 import pymupdf
@@ -26,8 +36,14 @@ import pymupdf
 from .metadata import MetadataRow, pdf_documents, sha256_of
 from .paths import BUILD_DIR, TEXT_DIR, data_relative
 
+Block = tuple[float, float, float, float, str]
+FooterKey = tuple[int, str]
+
 CROSS_TOLERANCE = 5.0  # points around the middle of the page
+ROW_TOLERANCE = 2.0  # points: blocks whose tops are closer than this are on the same line
 MARGIN_SHARE = 0.11  # top and bottom share of the page where a printed page number is looked for
+FOOTER_MIN_PAGES = 3  # a bottom-margin block printed on at least this many pages is a footer
+FOOTER_GRID = 4.0  # points: height tolerance used to recognise the same footer on two pages
 _PAGE_NUMBER = re.compile(r"^(?:Seite\s+)?(\d{1,3})(?:\s*(?:/|von)\s*\d{1,3})?$")
 
 
@@ -67,13 +83,32 @@ def text_blocks(page: pymupdf.Page) -> tuple[list[tuple[float, float, float, flo
     return blocks, rotated
 
 
-def ordered_blocks(page: pymupdf.Page) -> list[tuple[float, float, float, float, str]]:
-    """Horizontal text blocks of a page in reading order: (x0, y0, x1, y1, text)."""
+def footer_key(block: Block, page_height: float) -> FooterKey | None:
+    """(height on a grid, text with digits masked) of a block of the bottom margin, else None."""
+    _x0, y0, _x1, _y1, text = block
+    if y0 < page_height * (1 - MARGIN_SHARE):
+        return None
+    return round(y0 / FOOTER_GRID), re.sub(r"\d+", "#", " ".join(text.split()))
+
+
+def footer_keys(pdf: pymupdf.Document) -> frozenset[FooterKey]:
+    """Keys of the bottom-margin blocks that are printed on at least FOOTER_MIN_PAGES pages."""
+    counts: Counter[FooterKey] = Counter()
+    for page in pdf:
+        keys = {footer_key(block, page.rect.height) for block in text_blocks(page)[0]}
+        counts.update(key for key in keys if key is not None)
+    return frozenset(key for key, pages in counts.items() if pages >= FOOTER_MIN_PAGES)
+
+
+def ordered_blocks(page: pymupdf.Page, footers: frozenset[FooterKey] = frozenset()) -> list[Block]:
+    """Horizontal text blocks of a page in reading order, footer blocks last: (x0, y0, x1, y1, text)."""
     middle = page.rect.width / 2
-    full_width, left, right = [], [], []
+    full_width, left, right, footer = [], [], [], []
     for block in text_blocks(page)[0]:
         x0, _y0, x1, _y1, _text = block
-        if x0 < middle - CROSS_TOLERANCE and x1 > middle + CROSS_TOLERANCE:
+        if footer_key(block, page.rect.height) in footers:
+            footer.append(block)
+        elif x0 < middle - CROSS_TOLERANCE and x1 > middle + CROSS_TOLERANCE:
             full_width.append(block)
         elif (x0 + x1) / 2 < middle:
             left.append(block)
@@ -84,21 +119,29 @@ def ordered_blocks(page: pymupdf.Page) -> list[tuple[float, float, float, float,
     full_width.sort(key=by_position)
     left.sort(key=by_position)
     right.sort(key=by_position)
+    footer.sort(key=by_position)
 
-    ordered = []
-    for separator in full_width + [None]:
-        limit = float("inf") if separator is None else separator[1]
-        for column in (left, right):
-            while column and column[0][1] < limit:
-                ordered.append(column.pop(0))
-        if separator is not None:
-            ordered.append(separator)
-    return ordered
+    def take(column: list[Block], limit: float) -> list[Block]:
+        taken = []
+        while column and column[0][1] < limit:
+            taken.append(column.pop(0))
+        return taken
+
+    ordered: list[Block] = []
+    for separator in full_width:
+        top = separator[1]
+        ordered += take(left, top + ROW_TOLERANCE)  # above the crossing block, or on its line
+        ordered += take(right, top)  # above (a raised sign such as "®" stays before its paragraph)
+        ordered.append(separator)
+        ordered += take(right, top + ROW_TOLERANCE)  # on its line: left, middle, right
+    ordered += take(left, float("inf"))
+    ordered += take(right, float("inf"))
+    return ordered + footer
 
 
-def page_text(page: pymupdf.Page) -> str:
-    """Raw text of a page: blocks in reading order, one line break between blocks, rotated lines last."""
-    parts = [block[4].strip("\n") for block in ordered_blocks(page)]
+def page_text(page: pymupdf.Page, footers: frozenset[FooterKey] = frozenset()) -> str:
+    """Raw text of a page: body blocks in reading order, then the footer, then the rotated lines."""
+    parts = [block[4].strip("\n") for block in ordered_blocks(page, footers)]
     parts.extend(text_blocks(page)[1])
     return "\n".join(parts) + "\n"
 
@@ -130,8 +173,9 @@ def extract_document(document: MetadataRow, out_dir: Path = TEXT_DIR) -> dict:
     printed: dict[str, int | None] = {}
     with pymupdf.open(path) as pdf:
         pages = len(pdf)
+        footers = footer_keys(pdf)
         for index, page in enumerate(pdf, start=1):
-            (target / f"p{index:03d}.txt").write_text(page_text(page), encoding="utf-8")
+            (target / f"p{index:03d}.txt").write_text(page_text(page, footers), encoding="utf-8")
             printed[str(index)] = printed_page_number(page)
 
     found = {index: number for index, number in printed.items() if number is not None}
@@ -142,6 +186,7 @@ def extract_document(document: MetadataRow, out_dir: Path = TEXT_DIR) -> dict:
         "sha256": sha256_of(path),
         "pages": pages,
         "extractor": f"pymupdf {pymupdf.__version__}",
+        "footers": sorted(text for _height, text in footers),
         "printedPages": printed,
         "printedPagesFound": len(found),
         "printedPageEqualsIndex": (not mismatches) if found else None,

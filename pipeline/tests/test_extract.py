@@ -115,6 +115,31 @@ def test_rotated_margin_label_does_not_cut_a_paragraph(text_index):
     assert normalize(raw).endswith("Richtlinien und Empfehlungen Februar 2026")
 
 
+def test_footer_does_not_cut_the_passage_from_the_left_column_to_the_right_one(text_index):
+    # found by verify_b1 (step A8): on even pages of D01 the page number and the navigation link are
+    # printed under the left column and were written between the two columns
+    raw = read_page("D01", 44)
+    assert contains(
+        raw,
+        "(Electronic Vigilance System) [60]. f) Entschädigung und Genugtuung bei Schäden aus Impffolgen",
+    )
+    page = normalize(raw)
+    assert page.index("zu finden [61].") < page.index("44 zum Inhaltsverzeichnis")
+
+
+def test_footers_are_recognised_per_document(text_index):
+    assert text_index["D01"]["footers"] == ["#", "zum Inhaltsverzeichnis"]
+    assert "#/#" in text_index["D02"]["footers"]
+    assert text_index["D04"]["footers"] == []
+
+
+def test_three_column_table_row_is_read_left_middle_right(text_index):
+    # found by verify_b1 (step A8): D01 p48, the middle column crosses the middle of the page
+    page = normalize(read_page("D01", 48))
+    german, french, italian = (page.index(f"311.280.{letter}") for letter in "DFI")
+    assert german < french < italian < page.index("zum Inhaltsverzeichnis")
+
+
 def test_quote_on_the_wrong_page_is_not_found(text_index):
     quote = "müssen an verschiedenen Stellen appliziert"
     assert contains(read_page("D01", 43), quote)

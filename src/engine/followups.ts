@@ -25,8 +25,12 @@ type ReplayField = SituationFlag | "hasVaccinationRecord";
 /** Questions the engine can ask, in the order used to break ties. */
 const REPLAY_QUESTIONS: readonly { field: ReplayField; question: TemplateRef }[] = [
   { field: "pregnant", question: ref("question.pregnant", {}) },
+  { field: "postpartum_lt_4_weeks", question: ref("question.postpartum_lt_4_weeks", {}) },
   { field: "immunodeficiency", question: ref("question.immunodeficiency", {}) },
+  { field: "immunosuppressive_therapy", question: ref("question.immunosuppressive_therapy", {}) },
   { field: "chronic_lung_disease", question: ref("question.chronic_lung_disease", {}) },
+  { field: "asthma_severe", question: ref("question.asthma_severe", {}) },
+  { field: "copd", question: ref("question.copd", {}) },
   { field: "hasVaccinationRecord", question: ref("question.has_vaccination_record", {}) },
   { field: "chronic_heart_disease", question: ref("question.chronic_heart_disease", {}) },
   { field: "diabetes", question: ref("question.diabetes", {}) },
@@ -37,6 +41,12 @@ const REPLAY_QUESTIONS: readonly { field: ReplayField; question: TemplateRef }[]
   { field: "autoimmune_disease", question: ref("question.autoimmune_disease", {}) },
   { field: "nursing_home_resident", question: ref("question.nursing_home_resident", {}) },
   { field: "lives_or_stays_in_tbe_risk_area", question: ref("question.lives_or_stays_in_tbe_risk_area", {}) },
+  { field: "cancer_active_treatment", question: ref("question.cancer_active_treatment", {}) },
+  { field: "transplant_sot", question: ref("question.transplant_sot", {}) },
+  { field: "transplant_hsct", question: ref("question.transplant_hsct", {}) },
+  { field: "obesity_bmi_ge_35", question: ref("question.obesity_bmi_ge_35", {}) },
+  { field: "trisomy_21", question: ref("question.trisomy_21", {}) },
+  { field: "complement_deficiency", question: ref("question.complement_deficiency", {}) },
 ];
 
 /** How many replayed questions are shown at a time. */

@@ -1,7 +1,7 @@
 # Trusted Vaccine Navigator: execution plan (Sat 5 Dec 2026)
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
-> Each task below is also a GitHub issue (title `T<nn> · …`). Work from your issue; this file is the map. Read `CLAUDE.md` first. Until T01 lands, ignore its Lovable rules (Lovable is no longer used).
+> Each task below is also a GitHub issue with the same number (T05 = #5), assigned, labelled and in its milestone. Work from your issue; this file is the map. Read `CLAUDE.md` first. Until T01 lands, ignore its Lovable rules (Lovable is no longer used).
 
 **Goal:** by **Sat 16:00 (Europe/Zurich)**, a version with a defined knowledge base: rules for the 8 vaccines expressed as tri-state functions, a real booklet reader (OCR) and the full `CASE.md` demo flow running without mock cards. Then (milestone 2) the agent that keeps the knowledge base up to date.
 

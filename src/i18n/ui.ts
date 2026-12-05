@@ -175,7 +175,7 @@ const base = {
   "kbAgent.newFile": { de: "Neue Datei, noch keine Quelle: {file}. Tragen Sie sie in 04_Sources_metadata.xlsx ein, damit sie eine Quelle wird.", fr: "Nouveau fichier, pas encore une source : {file}. Ajoutez-le à 04_Sources_metadata.xlsx pour qu'il devienne une source." },
   "kbAgent.conflictsRemoved": { de: "Aufgehobene Widersprüche", fr: "Conflits retirés" },
   "kbAgent.conflictsAdded": { de: "Neue Widersprüche", fr: "Nouveaux conflits" },
-  "kbAgent.tests": { de: "Goldfälle: vorher {before}/{beforeTotal}, nachher {after}/{afterTotal}", fr: "Cas gold : avant {before}/{beforeTotal}, après {after}/{afterTotal}" },
+  "kbAgent.tests": { de: "Bestandene Referenzfälle: {before}/{beforeTotal} mit der aktuellen Wissensbasis, {after}/{afterTotal} mit der vorgeschlagenen Regel.", fr: "Cas de référence réussis : {before}/{beforeTotal} avec la base actuelle, {after}/{afterTotal} avec la règle proposée." },
   "kbAgent.safety": { de: "{n} Sicherheitsfehler: Übernahme gesperrt.", fr: "{n} erreur(s) de sécurité : application bloquée." },
   "kbAgent.approver": { de: "Übernommen von", fr: "Approuvé par" },
   "kbAgent.apply": { de: "Neue Regel übernehmen", fr: "Appliquer la nouvelle règle" },

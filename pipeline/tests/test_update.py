@@ -121,3 +121,71 @@ def test_apply_refuses_a_proposal_with_a_safety_error(proposal, tmp_path):
 def test_only_the_cantonal_table_can_be_updated_for_now(tmp_path):
     with pytest.raises(update.UpdateError):
         update.propose("D01", tmp_path / "x.pdf", date="2026-12-05", root=tmp_path)
+
+
+# ───────────────────────────── Auto-approve mode (T32) ─────────────────────────────
+
+
+def copy_of(folder, tmp_path, name="copy"):
+    target = tmp_path / name
+    shutil.copytree(folder, target)
+    data = json.loads((target / "proposal.json").read_text())
+    data["status"] = "proposed"
+    (target / "proposal.json").write_text(json.dumps(data))
+    return target
+
+
+def test_auto_mode_refuses_a_candidate_with_a_safety_error(proposals, tmp_path):
+    target = tmp_path / "knowledge.json"
+    shutil.copy(KNOWLEDGE_JSON, target)
+    with pytest.raises(update.UpdateError, match="safety"):
+        update.apply(copy_of(proposals["stale"], tmp_path), approved_by=None, target=target, auto=True)
+    assert sha(target) == sha(KNOWLEDGE_JSON)
+
+
+def test_auto_mode_refuses_a_candidate_whose_tests_are_not_all_green(proposal, tmp_path):
+    folder = copy_of(proposal[0], tmp_path)
+    data = json.loads((folder / "proposal.json").read_text())
+    data["testsAfter"]["passed"] = data["testsAfter"]["total"] - 1
+    (folder / "proposal.json").write_text(json.dumps(data))
+    with pytest.raises(update.UpdateError, match="green"):
+        update.apply(folder, approved_by=None, target=tmp_path / "k.json", auto=True)
+
+
+def test_auto_applied_version_carries_auto_and_approved_by_null(proposal, tmp_path):
+    folder = copy_of(proposal[0], tmp_path)
+    target = tmp_path / "knowledge.json"
+    shutil.copy(KNOWLEDGE_JSON, target)
+    version = update.apply(folder, approved_by=None, target=target, date="2026-12-05", auto=True)
+    applied = json.loads(target.read_text())
+    assert version.endswith("+auto") and applied["knowledgeVersion"] == version
+    entry = applied["changeLog"][-1]
+    assert entry["approvedBy"] is None and entry["version"] == version
+    assert "nicht geprüft" in entry["summary"]["de"] and "non vérifiée" in entry["summary"]["fr"]
+    assert json.loads((folder / "proposal.json").read_text())["autoApproved"] is True
+
+
+def test_version_after_an_auto_version_keeps_counting(tmp_path):
+    assert update._next_version("2026-12-05.2+auto", "2026-12-05") == "2026-12-05.3"
+
+
+def test_auto_mode_marks_changed_rules_validated_not_approved(proposal, tmp_path):
+    folder = copy_of(proposal[0], tmp_path)
+    candidate_path = folder / "candidate" / "knowledge.json"
+    candidate = json.loads(candidate_path.read_text())
+    rule = candidate["rules"][0]
+    rule["reviewStatus"], rule["reviewedBy"] = "approved", "someone"
+    candidate_path.write_text(json.dumps(candidate))
+    data = json.loads((folder / "proposal.json").read_text())
+    data["diff"] = [{"ruleId": rule["id"], "before": None, "after": rule}]
+    (folder / "proposal.json").write_text(json.dumps(data))
+    target = tmp_path / "knowledge.json"
+    shutil.copy(KNOWLEDGE_JSON, target)
+    update.apply(folder, approved_by=None, target=target, auto=True)
+    applied = {item["id"]: item for item in json.loads(target.read_text())["rules"]}
+    assert applied[rule["id"]]["reviewStatus"] == "validated" and applied[rule["id"]]["reviewedBy"] is None
+
+
+def test_human_apply_still_needs_a_name(proposal, tmp_path):
+    with pytest.raises(update.UpdateError):
+        update.apply(copy_of(proposal[0], tmp_path), approved_by=None, target=tmp_path / "k.json")

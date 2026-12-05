@@ -200,26 +200,42 @@ def propose(
 # ───────────────────────────── Apply (human) ─────────────────────────────
 
 
+AUTO_SUFFIX = "+auto"
+
+
 def _next_version(current: str, date: str) -> str:
-    prefix, _, number = current.partition(".")
+    prefix, _, number = current.removesuffix(AUTO_SUFFIX).partition(".")
     if prefix == date and number.isdigit():
         return f"{date}.{int(number) + 1}"
     return f"{date}.1"
 
 
-def apply(folder: Path, approved_by: str, target: Path = KNOWLEDGE_JSON, date: str | None = None) -> str:
+def apply(
+    folder: Path, approved_by: str | None, target: Path = KNOWLEDGE_JSON, date: str | None = None, auto: bool = False
+) -> str:
+    """A human applies (`approved_by` = their name), or `auto` applies a proposal whose gold tests are all
+    green with 0 safety errors (T32): version "+auto", approvedBy null, changed rules "validated"."""
     folder = Path(folder)
     proposal = json.loads((folder / "proposal.json").read_text(encoding="utf-8"))
-    if not approved_by.strip():
-        raise UpdateError("apply needs the name of the person who approves (--by)")
+    after = proposal["testsAfter"]
+    if not auto and not (approved_by or "").strip():
+        raise UpdateError("apply needs the name of the person who approves (--by), or --auto")
     if proposal["status"] != "proposed":
         raise UpdateError(f"proposal {proposal['id']} is {proposal['status']}, not proposed")
-    if proposal["testsAfter"]["safetyErrors"] > 0:
-        raise UpdateError(f"proposal {proposal['id']} has {proposal['testsAfter']['safetyErrors']} safety error(s): refused")
+    if after["safetyErrors"] > 0:
+        raise UpdateError(f"proposal {proposal['id']} has {after['safetyErrors']} safety error(s): refused")
+    if auto and (after["total"] == 0 or after["passed"] != after["total"]):
+        raise UpdateError(f"auto mode needs all gold tests green: {after['passed']}/{after['total']}")
     candidate = json.loads((folder / "candidate" / "knowledge.json").read_text(encoding="utf-8"))
     current = json.loads(target.read_text(encoding="utf-8")) if target.exists() else candidate
     date = date or dt.date.today().isoformat()
-    version = _next_version(current["knowledgeVersion"], date)
+    version = _next_version(current["knowledgeVersion"], date) + (AUTO_SUFFIX if auto else "")
+    changed_rules = {item["ruleId"] for item in proposal["diff"] if item.get("after") is not None}
+    if auto:
+        for rule in candidate["rules"]:
+            if rule["id"] in changed_rules:
+                rule.update(reviewStatus="validated", reviewedBy=None, reviewedAt=None)
+    unreviewed = (" Automatisch übernommen, nicht geprüft.", " Appliquée automatiquement, non vérifiée.") if auto else ("", "")
     keys = [item["key"] for item in proposal["details"]["permissions"]]
     shown = ", ".join(keys[:5]) + (" ..." if len(keys) > 5 else "")
     candidate["knowledgeVersion"] = version
@@ -229,11 +245,11 @@ def apply(folder: Path, approved_by: str, target: Path = KNOWLEDGE_JSON, date: s
             "version": version,
             "date": date,
             "summary": {
-                "de": f"Kantonale Tabelle aktualisiert: {len(keys)} Zeile(n) geändert ({shown}).",
-                "fr": f"Tableau cantonal mis à jour : {len(keys)} ligne(s) modifiée(s) ({shown}).",
+                "de": f"Kantonale Tabelle aktualisiert: {len(keys)} Zeile(n) geändert ({shown}).{unreviewed[0]}",
+                "fr": f"Tableau cantonal mis à jour : {len(keys)} ligne(s) modifiée(s) ({shown}).{unreviewed[1]}",
             },
             "ruleIdsChanged": [item["ruleId"] for item in proposal["diff"]],
-            "approvedBy": approved_by,
+            "approvedBy": None if auto else approved_by,
             "testsPassed": proposal["testsAfter"]["passed"],
             "testsTotal": proposal["testsAfter"]["total"],
         },
@@ -242,6 +258,7 @@ def apply(folder: Path, approved_by: str, target: Path = KNOWLEDGE_JSON, date: s
 
     target.write_text(serialise(candidate), encoding="utf-8")
     proposal["status"] = "approved"
+    proposal["autoApproved"] = auto
     (folder / "proposal.json").write_text(json.dumps(proposal, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return version
 
@@ -269,12 +286,15 @@ def main(argv: list[str]) -> int:
 def apply_main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="navkb apply")
     parser.add_argument("folder", type=Path)
-    parser.add_argument("--by", required=True)
+    who = parser.add_mutually_exclusive_group(required=True)
+    who.add_argument("--by", help="name of the person who approves")
+    who.add_argument("--auto", action="store_true", help="apply only if all gold tests are green; published as not reviewed")
     args = parser.parse_args(argv)
     try:
-        version = apply(args.folder, args.by)
+        version = apply(args.folder, args.by, auto=args.auto)
     except UpdateError as error:
         print(f"apply: {error}")
         return 1
-    print(f"apply: {display(KNOWLEDGE_JSON)} is now version {version} (approved by {args.by})")
+    approver = "auto mode, NOT REVIEWED" if args.auto else f"approved by {args.by}"
+    print(f"apply: {display(KNOWLEDGE_JSON)} is now version {version} ({approver})")
     return 0

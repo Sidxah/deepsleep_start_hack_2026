@@ -4,7 +4,7 @@
  * by src/engine/booklet-interpret.ts. A failed page is an "information missing" reading, never a mock.
  * Photos are sent to the server only; nothing is stored or logged here.
  */
-import type { BookletReading, BookletReview, IsoDate, LlmCallMeta, ReadBookletRequest } from "@/lib/contracts";
+import type { BookletReading, BookletReview, BrandMapping, IsoDate, LlmCallMeta, ReadBookletRequest } from "@/lib/contracts";
 import { interpretReading, mergeReadings, unavailableReading } from "@/engine/booklet-interpret";
 
 export const BOOKLET_ROUTE = "/api/booklet";
@@ -74,12 +74,17 @@ async function readOnePhoto(file: File, fetchImpl: FetchLike): Promise<BookletRe
 }
 
 /** Reads every photo of one booklet and returns the review the screen works on. */
-export async function readBookletViaServer(files: File[], today: IsoDate, fetchImpl: FetchLike = fetch): Promise<BookletReview> {
-  if (files.length === 0) return interpretReading(unavailableReading([], null), today);
+export async function readBookletViaServer(
+  files: File[],
+  today: IsoDate,
+  fetchImpl: FetchLike = fetch,
+  brands: BrandMapping[] = [],
+): Promise<BookletReview> {
+  if (files.length === 0) return interpretReading(unavailableReading([], null), today, brands);
   const readings: BookletReading[] = [];
   for (let start = 0; start < files.length; start += PARALLEL_PAGES) {
     const batch = files.slice(start, start + PARALLEL_PAGES);
     readings.push(...(await Promise.all(batch.map((file) => readOnePhoto(file, fetchImpl)))));
   }
-  return interpretReading(mergeReadings(readings), today);
+  return interpretReading(mergeReadings(readings), today, brands);
 }

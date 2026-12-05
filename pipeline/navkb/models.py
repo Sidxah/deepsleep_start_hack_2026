@@ -140,7 +140,7 @@ class Source(Model):
     url: str | None
     used_for: str | None
     retrieved_on: IsoDate | None
-    origin: Literal["metadata", "synthesized_from_cantons_sheet"]
+    origin: Literal["metadata", "synthesized_from_cantons_sheet", "downloaded"]
     provenance: Provenance
 
 

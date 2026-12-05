@@ -134,7 +134,7 @@ const antigen = z.enum(ANTIGENS);
 // ───────────────────────────── Sources and citations ─────────────────────────────
 
 const docId = z.union([
-  z.enum(["D01", "D02", "D03", "D04", "D05", "D06", "D07", "T01", "L01", "L02", "L03", "L04"]),
+  z.enum(["D01", "D02", "D03", "D04", "D05", "D06", "D07", "T01", "L01", "L02", "L03", "L04", "S01"]),
   z.templateLiteral(["CANTON_", cantonCode]),
 ]);
 
@@ -167,7 +167,7 @@ const source = z.strictObject({
   url: z.string().nullable(),
   usedFor: z.string().nullable(),
   retrievedOn: isoDate.nullable(),
-  origin: z.enum(["metadata", "synthesized_from_cantons_sheet"]),
+  origin: z.enum(["metadata", "synthesized_from_cantons_sheet", "downloaded"]),
   provenance,
 });
 

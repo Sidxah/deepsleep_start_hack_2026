@@ -1,0 +1,59 @@
+{
+  "id": "11-ne-66-zoster-changed-fact",
+  "title": "CASE test 11, changed fact: same patient aged 66, immunocompetent, NE -> recommended (D01 p15), NE allows (Rules 101).",
+  "today": "2026-12-05",
+  "input": {
+    "referenceDate": "2026-12-05",
+    "ageYears": 66,
+    "birthDate": null,
+    "pharmacyCanton": "NE",
+    "residenceCanton": "NE",
+    "situations": {
+      "immunodeficiency": "no",
+      "immunosuppressive_therapy": "no",
+      "chronic_lung_disease": "no",
+      "chronic_heart_disease": "no",
+      "diabetes": "no",
+      "chronic_kidney_disease": "no",
+      "chronic_liver_disease": "no",
+      "neuromuscular_disease": "no",
+      "asplenia": "no",
+      "autoimmune_disease": "no",
+      "nursing_home_resident": "no",
+      "pregnant": "no",
+      "postpartum_lt_4_weeks": "no"
+    },
+    "clinical": {},
+    "pregnancyWeek": null,
+    "expectedDueDate": null,
+    "indication": "routine",
+    "hasVaccinationRecord": "yes",
+    "history": [],
+    "requestedVaccines": [
+      "zoster"
+    ],
+    "fromBookletId": null
+  },
+  "sourcesOfTruth": [
+    {
+      "doc": "D01",
+      "page": 15,
+      "quote": "Immunkompetente Personen ab dem Alter von 65 Jahren"
+    },
+    {
+      "doc": "T01",
+      "page": null,
+      "quote": "Rules row 101"
+    }
+  ],
+  "expect": {
+    "cards": {
+      "zoster": {
+        "status": "due",
+        "permission": "pharmacy_may_vaccinate"
+      }
+    },
+    "refusal": false,
+    "followUpsInclude": []
+  }
+}

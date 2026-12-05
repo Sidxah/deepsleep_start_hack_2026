@@ -1,0 +1,38 @@
+{
+  "id": "01b-gsk-q1-zh-unknown-facts",
+  "title": "GSK Q1 as typed: 55, ZH, flu + shingles, nothing else known: the immunodeficiency question must be asked.",
+  "today": "2026-12-05",
+  "input": {
+    "referenceDate": "2026-12-05",
+    "ageYears": 55,
+    "birthDate": null,
+    "pharmacyCanton": "ZH",
+    "residenceCanton": null,
+    "situations": {},
+    "clinical": {},
+    "pregnancyWeek": null,
+    "expectedDueDate": null,
+    "indication": "routine",
+    "hasVaccinationRecord": "unknown",
+    "history": [],
+    "requestedVaccines": [
+      "influenza",
+      "zoster"
+    ],
+    "fromBookletId": null
+  },
+  "sourcesOfTruth": [
+    {
+      "doc": "D01",
+      "page": 24,
+      "quote": "Personen im Alter von ≥ 50 Jahren mit einer aktuellen oder zukünftigen (insbesondere zellulären) Immunschwäche"
+    }
+  ],
+  "expect": {
+    "cards": {},
+    "refusal": false,
+    "followUpsInclude": [
+      "immunodeficiency"
+    ]
+  }
+}

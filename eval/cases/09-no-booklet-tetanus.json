@@ -1,0 +1,45 @@
+{
+  "id": "09-no-booklet-tetanus",
+  "title": "CASE test 9: no booklet at all, tetanus booster wanted: unknown status -> medical order for OKP (D03 p3); D01 Table 4 fn 3 -> doctor.",
+  "today": "2026-12-05",
+  "input": {
+    "referenceDate": "2026-12-05",
+    "ageYears": 40,
+    "birthDate": null,
+    "pharmacyCanton": "ZH",
+    "residenceCanton": "ZH",
+    "situations": {},
+    "clinical": {},
+    "pregnancyWeek": null,
+    "expectedDueDate": null,
+    "indication": "routine",
+    "hasVaccinationRecord": "no",
+    "history": [],
+    "requestedVaccines": [
+      "dtp_booster"
+    ],
+    "fromBookletId": null
+  },
+  "sourcesOfTruth": [
+    {
+      "doc": "D03",
+      "page": 3,
+      "quote": "unbekannt"
+    },
+    {
+      "doc": "D01",
+      "page": 21,
+      "quote": "Tabelle 4"
+    }
+  ],
+  "expect": {
+    "cards": {
+      "dtp_booster": {
+        "status": "information_missing",
+        "restrictive": true
+      }
+    },
+    "refusal": false,
+    "followUpsInclude": []
+  }
+}

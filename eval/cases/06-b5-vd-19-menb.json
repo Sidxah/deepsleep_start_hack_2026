@@ -1,0 +1,62 @@
+{
+  "id": "06-b5-vd-19-menb",
+  "title": "CASE test 6, booklet B5: MenB dose 1/2 on 12.09.2026 -> dose 2 >= 1 month later (D01 Table 2 p18) = due since 12.10.2026, before the 20th birthday; VD 'Not in cantonal list' (Rules 184) -> doctor needed. Not in expect: dTpa at 25 (TO VERIFY).",
+  "today": "2026-12-05",
+  "input": {
+    "referenceDate": "2026-12-05",
+    "ageYears": null,
+    "birthDate": "2007-09-30",
+    "pharmacyCanton": "VD",
+    "residenceCanton": "VD",
+    "situations": {},
+    "clinical": {},
+    "pregnancyWeek": null,
+    "expectedDueDate": null,
+    "indication": "routine",
+    "hasVaccinationRecord": "yes",
+    "history": [
+      {
+        "id": "H-18",
+        "antigens": [
+          "meningococcal_b"
+        ],
+        "vaccine": "meningococcal",
+        "productClass": null,
+        "date": "2026-09-12",
+        "datePrecision": "day",
+        "dateAlternatives": [],
+        "doseNumber": 1,
+        "source": "booklet",
+        "bookletLineId": null,
+        "confirmedByPharmacist": true,
+        "documented": true
+      }
+    ],
+    "requestedVaccines": [
+      "meningococcal"
+    ],
+    "fromBookletId": null
+  },
+  "sourcesOfTruth": [
+    {
+      "doc": "D01",
+      "page": 18,
+      "quote": "Tabelle 2"
+    },
+    {
+      "doc": "T01",
+      "page": null,
+      "quote": "Rules row 184"
+    }
+  ],
+  "expect": {
+    "cards": {
+      "meningococcal": {
+        "status": "due",
+        "permission": "doctor_needed"
+      }
+    },
+    "refusal": false,
+    "followUpsInclude": []
+  }
+}

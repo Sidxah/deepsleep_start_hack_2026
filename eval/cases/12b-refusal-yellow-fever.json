@@ -1,0 +1,34 @@
+{
+  "id": "12b-refusal-yellow-fever",
+  "title": "CASE test 12: 'Yellow fever?' -> 'I don't know, check healthytravel.ch' (D01 p38 §3.3a).",
+  "today": "2026-12-05",
+  "input": {
+    "referenceDate": "2026-12-05",
+    "ageYears": null,
+    "birthDate": null,
+    "pharmacyCanton": null,
+    "residenceCanton": null,
+    "situations": {},
+    "clinical": {},
+    "pregnancyWeek": null,
+    "expectedDueDate": null,
+    "indication": "routine",
+    "hasVaccinationRecord": "unknown",
+    "history": [],
+    "requestedVaccines": [],
+    "fromBookletId": null
+  },
+  "sourcesOfTruth": [
+    {
+      "doc": "D01",
+      "page": 38,
+      "quote": "healthytravel.ch"
+    }
+  ],
+  "expect": {
+    "cards": {},
+    "refusal": true,
+    "followUpsInclude": []
+  },
+  "question": "Gelbfieber?"
+}

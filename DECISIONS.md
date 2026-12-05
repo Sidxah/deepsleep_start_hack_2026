@@ -117,11 +117,16 @@
 - **Analogy**: a quotation is accepted only if you can put your finger on it in the original.
 - **Code**: `pipeline/navkb/validate.py` · **Partner quote**: —
 
-### D8 — Update agent proposes, a human approves (Sat <hh:mm>, tech lead)
+### D8 — Update agent proposes, a human approves (Sat 12:10, tech lead, T24)
 - **Question**: how does the tool stay correct when a source changes?
 - **Options tested**: auto-update → rejected; agent detects the change, proposes a rule diff, reruns the tests; a human approves → chosen.
 - **Decision**: `UpdateProposal` (diff + tests before/after) → `bun run kb:apply` by a human → new `knowledgeVersion` + change log on "How it works".
-- **Why (with the number)**: the judges ask how the tool "still works when a fact changes" and "how it would be kept up to date" (case_definition). Demo test result: TO MEASURE.
+- **Why (with the number)**: the judges ask how the tool "still works when a fact changes" and "how it would be kept up to date" (case_definition).
+- **Measured** (Sat 12:10, T24; demo = a copy of the cantonal table where NE | Pneumococcal becomes "Allowed", data pack untouched):
+  - `bun run kb:update --doc T01 --file <new table>` builds a candidate in `pipeline/updates/<date>-T01/` in 3.7 s: diff = 1 permission changed, 1 conflict removed (the NE status conflict), 0 rule changed.
+  - Gold cases unchanged: tests 16/16 before, 15/16 after with **1 safety error** (case 04 expects "doctor needed") → `kb:apply` refuses. With the gold case updated to the new table (`--cases`): 16/16, 0 safety error → `kb:apply <folder> --by <name>` writes version date.N+1 and a DE/FR change-log entry.
+  - `knowledge.json` and the data pack keep the same sha256 until `kb:apply` (test). 6 pytest tests in `pipeline/tests/test_update.py`.
+- **Watch out**: only T01 (cantonal table) can be updated for now; a new PDF version needs new rule proposals and a human review (T31). The safety gate is only as good as the gold: an update that matches an outdated gold case is refused, which is the intended behaviour, but the gold must be updated by a human first.
 - **Analogy**: a new law arrives; the assistant prepares the amended page, the pharmacist in charge signs it.
 - **Code**: `pipeline/navkb/update.py`, `UpdateProposal` in `src/lib/contracts.ts` · **Partner quote**: —
 
@@ -258,6 +263,7 @@
 
 | When | What | Value | How it was measured (script / command / sample) |
 |---|---|---|---|
+| Sat 12:10 | Update agent demo (NE pneumococcal → Allowed) | candidate in 3.7 s; stale gold 1 safety error → apply refused; updated gold 16/16, 0 safety error → applied | `pipeline/tests/test_update.py`, one run (D8) |
 | Sat 11:30 | Accuracy on the gold cases | 10/16 cases, 29/38 fields, 0 safety errors, DE/FR 16/16 | `bun run eval`, N = 16 (D20) |
 | Sat 11:28 | Accuracy on the gold cases, all 8 vaccines encoded (T16-T19) | 16/16 cases, 38/38 fields, 0 safety errors, DE/FR 16/16 | `bun run eval`, N = 16, knowledge 2026-12-05.1 with 65 validated rules |
 | Sat 11:28 | Client chunks with 65 rules | main 312.77 kB (95.21 gzip); knowledge 454.38 kB (34.56 gzip), lazy | `bun run build` |

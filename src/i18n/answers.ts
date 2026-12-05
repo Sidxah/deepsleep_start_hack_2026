@@ -388,6 +388,10 @@ export const sentences = {
     fr: (p) =>
       `À jour selon les deux lectures de la date (prochain rappel à partir du ${formatDate(p.a)} ou du ${formatDate(p.b)}).`,
   }),
+  "reason.indication_facts_missing": s({
+    de: () => "Information fehlt: Angaben, die über die Indikation entscheiden (Wohnort, Exposition, Risikofaktor oder Schwangerschaft).",
+    fr: () => "Information manquante : éléments qui décident de l'indication (domicile, exposition, facteur de risque ou grossesse).",
+  }),
   "reason.pregnancy_not_entered": s({
     de: () => "Schwangerschaft nicht angegeben: falls schwanger, Schwangerschaftswoche eingeben und neu beurteilen.",
     fr: () => "Grossesse non indiquée : en cas de grossesse, saisir la semaine et réévaluer.",
@@ -847,6 +851,10 @@ export const sentences = {
   "question.lives_or_stays_in_tbe_risk_area": s({
     de: () => "Wohnt die Person in einem FSME-Risikogebiet oder hält sie sich dort auf (Zeckenexposition)?",
     fr: () => "La personne habite-t-elle ou séjourne-t-elle dans une zone à risque d'encéphalite à tiques (exposition aux tiques) ?",
+  }),
+  "question.pregnant": s({
+    de: () => "Ist die Person schwanger?",
+    fr: () => "La personne est-elle enceinte ?",
   }),
   "question.immunodeficiency": s({
     de: () => "Besteht eine Immunschwäche oder eine immunsuppressive Behandlung?",

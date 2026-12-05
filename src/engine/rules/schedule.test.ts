@@ -136,19 +136,42 @@ describe("product_transition", () => {
     const unread = dose("pneumococcal", "2020-03-01", { antigens: ["pneumococcal_conjugate"], productClass: null });
     expect(cardOf(run({ ageYears: 67, hasVaccinationRecord: "yes", history: [unread] }).verdicts, "pneumococcal").status).toBe("information_missing");
   });
+
+  it("an ambiguous last date whose readings give different next dates: information missing with the confirm-date reason (PR #37, fix 3)", () => {
+    // PPV23 at 67: one year later the conjugate dose is due. Readings 2025-01-15 (due) and 2026-11-20 (not yet due).
+    const ambiguous = dose("pneumococcal", null, {
+      antigens: ["pneumococcal_polysaccharide"],
+      productClass: "PPV23",
+      dateAlternatives: ["2025-01-15", "2026-11-20"],
+    });
+    const card = cardOf(run({ ageYears: 67, hasVaccinationRecord: "yes", history: [ambiguous] }).verdicts, "pneumococcal");
+    expect(card.status).toBe("information_missing");
+    expect(card.reasons[0]?.key).toBe("reason.confirm_date");
+    expect(card.reasons[0]?.params).toEqual({ a: "2025-01-15", b: "2026-11-20" });
+  });
+
+  it("an ambiguous date whose readings agree keeps the answer", () => {
+    const agreeing = dose("pneumococcal", null, {
+      antigens: ["pneumococcal_polysaccharide"],
+      productClass: "PPV23",
+      dateAlternatives: ["2025-01-15", "2025-02-20"],
+    });
+    expect(cardOf(run({ ageYears: 67, hasVaccinationRecord: "yes", history: [agreeing] }).verdicts, "pneumococcal").status).toBe("due");
+  });
 });
 
 describe("pregnancy_window", () => {
   it("outside the window -> not indicated; inside -> due", () => {
     expect(evaluatePregnancyWindow(rsvPregnancy, context({ situations: { pregnant: "yes" }, pregnancyWeek: 20 })).applies).toBe(0);
     expect(cardOf(run({ ageYears: 30, situations: { pregnant: "yes" }, pregnancyWeek: 20 }).verdicts, "rsv").status).toBe("not_indicated");
-    expect(cardOf(run({ ageYears: 30, situations: { pregnant: "yes" }, pregnancyWeek: 33, hasVaccinationRecord: "yes" }).verdicts, "rsv").status).toBe("due");
+    // Inside the window the indication holds, but this test kb has no RSV schedule row (kb lane, T18): no answer without a rule (PR #37 fix 2).
+    expect(cardOf(run({ ageYears: 30, situations: { pregnant: "yes" }, pregnancyWeek: 33, hasVaccinationRecord: "yes" }).verdicts, "rsv").status).toBe("information_missing");
   });
 
-  it("pregnancy not entered: undefined (-1), the card says so instead of a silent 'no'", () => {
+  it("pregnancy not entered: undefined (-1) gives information missing, never a silent 'no' (PR #37 fix 1)", () => {
     expect(evaluatePregnancyWindow(rsvPregnancy, context({})).applies).toBe(-1);
     const card = cardOf(run({ ageYears: 30 }).verdicts, "rsv");
-    expect(card.status).toBe("not_indicated");
+    expect(card.status).toBe("information_missing");
     expect(card.reasons.map((item) => item.key)).toContain("reason.pregnancy_not_entered");
   });
 });

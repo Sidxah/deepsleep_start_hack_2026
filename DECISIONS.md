@@ -186,11 +186,38 @@
 - **Analogy**: the price list is typed from the official tariff by a clerk who cannot improvise; a second clerk re-reads random lines against the original before the shop opens.
 - **Code**: `pipeline/navkb/` (`extract_pdf.py`, `excel.py`, `conflicts.py`, `validate.py`, `build.py`), `pipeline/seeds/conflicts.json`, `pipeline/tools/verify_sample.py`, `pipeline/kb_check.ts`, `src/knowledge/knowledge.json` · **Partner quote**: —
 
+### D16 — Narrow engine behind the unchanged facade: real for 2 vaccines, mock for 6, knowledge loaded on demand (Sat 04:40, tech lead, night block B3)
+- **Numbering**: the night brief asked for D15, but `main` already holds a D15 (front end, booklet provenance), so this entry is D16. `main` and this branch also both hold a D14 (booklet review / pipeline 1): to renumber at the merge.
+- **Question**: how do we put real computed verdicts on the screens before the full rule set (B2) exists, without changing a facade signature and without showing a mock as a real answer?
+- **Alternatives**: wait for the B2 rules (nothing real at the 10:00 slot); switch the whole facade to the engine with only 2 vaccines encoded (6 cards would say "information missing"); hybrid backend (chosen): the engine answers `influenza` and `dtp_booster`, the 6 other cards stay mock cards, and `knowledgeVersion` keeps a "-mock" suffix so the MOCK badge stays.
+- **Decision**:
+  - `src/engine/` is pure TypeScript: one evaluator per rule type, four independent layers per card (status, permission, medical order, OKP coverage), permission precedence of D9. No number of the plan is written in the code: a test scans the engine files for numbers of 2 digits or more outside the date helpers.
+  - Medical rules come from `src/engine/__fixtures__/kb.min.json` (built by `eval/kb_min.py`, quotes checked by the pipeline validator); permissions, conflicts and sources come from the real `knowledge.json`. The fixture rules are used only while `knowledge.json` has 0 rules.
+  - Follow-up questions are found by replaying the evaluation with "yes" and "no": a question is asked only if a requested card changes, and it names only requested vaccines. At most 3 replayed questions at a time.
+  - Conflicts carry a readable name for each side (`AppliedConflict.valueLabels`, optional field) and the pharmaSuisse side is cited from the PDF D04 (legend, page 1), not from the Excel cell.
+  - `knowledge.json` is loaded by a dynamic import. Facade results contain no measured time (`computedInMs` = 0), so two evaluations of the same input are deeply equal; the measured time is read with `lastEvaluationMs()`.
+- **Measured**:
+  - Fixture: 30 rule rows, 82 citations, 0 validator issue (238 citations checked in the merged knowledge base).
+  - `bun run test`: 142/142 in 11 files (73 existing + 69 new). Trial merge with `main` at ac73cb4 in a throwaway worktree: 164/164 in 13 files, `tsc` and `bun run build` OK, one conflict (this file).
+  - Bundle (client, `bun run build`): main chunk 651.89 kB (204.71 kB gzip; 604 kB before the engine and the templates); `knowledge` chunk 343.27 kB (23.11 kB gzip) and `kb.min` chunk 57.31 kB (7.28 kB gzip), both lazy, neither inside the main chunk.
+  - Engine time: first cold evaluation of booklet B2 = 16.84 ms in the console demo (`bun run eval/demo-b2.ts`, 1 run, laptop); a test asserts < 50 ms.
+  - Booklet B2, dT: 5-step trace 07.09.2004 → age 45 → 20 years → 07.09.2024 → due; identical dates in DE and FR.
+  - Browser check on the trial merge (dev server): tetanus question in NE → 2 questions, both for the requested card; answer "no booklet" → "doctor needed" with D01 and D03 passages; switch to French → same card; 0 console error.
+- **Watch out**:
+  - Choices made without validation (night): "Follow-up doses only" rows → doctor (mentor question 5); unknown vaccination status → medical order for every vaccine (D03 p3); OKP rules evaluated at 01.01.2027 (mentor question 1); start of the flu window "mid-October" encoded as 15.10 (mentor question 8).
+  - Before the knowledge chunk has arrived, `evaluateConsultation` throws "still loading" and the badge shows the mock version; the chunk starts loading at the first facade call.
+  - The fixture rows are "validated" by the validator, not approved by a human: every engine card carries the "rule not yet reviewed" badge.
+  - The question parser and the booklet reader are still the mock ones. Canton names in `src/i18n/cantons.ts` do not come from the pack.
+- **Analogy**: two counters are already staffed by the real clerk; the six others still show a sample form, and a sign says so.
+- **Code**: `src/engine/`, `src/lib/engine.ts` (`createRealBackend`, `createHybridBackend`, `loadKnowledge`), `src/i18n/answers.ts`, `src/i18n/cantons.ts`, `eval/kb_min.py`, `eval/demo-b2.ts` · **Partner quote**: —
+
 ## 3. Measurement log
 
 | When | What | Value | How it was measured (script / command / sample) |
 |---|---|---|---|
 |  | Accuracy on the N case questions |  | `bun run eval`, N = |
+| Sat 04:35 | Engine time, first cold evaluation (booklet B2, 8 cards) | 16.84 ms | `bun run eval/demo-b2.ts`, 1 run, laptop (D16) |
+| Sat 04:35 | Client chunks after the engine | main 651.89 kB (204.71 gzip); knowledge 343.27 kB (23.11 gzip), lazy | `bun run build` (D16) |
 |  | p50 LLM latency |  |  |
 |  | Valid JSON rate |  |  |
 |  | Time to first audio (voice) |  |  |
@@ -200,6 +227,7 @@
 ## 4. Surprises (= "the result that surprised us")
 
 - 114 green tests did not see it: reading 10 random extracted pages against the PDF found two reading-order defects in the text extraction (D14). Fixed before any rule was extracted.
+- The measured computing time stored inside the result made two evaluations of the same input unequal: one front-end test on `main` failed on the trial merge (163/164). The time now lives outside the result (D16).
 -
 
 ## 5. Real vs simulated in the demo

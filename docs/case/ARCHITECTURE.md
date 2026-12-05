@@ -86,6 +86,11 @@ Pour chaque vaccin, chaque étape ajoute des `CalculationStep` :
 8. **Conflits** (`AppliedConflict`, politique §8), `needsDoctor`, `doctorReasons`.
 9. **Questions de suivi** : pour chaque fait `"unknown"`, on évalue avec chaque valeur ; question posée **seulement si** un verdict change ; tri par nombre de cartes changées.
 
+**Règles tri-état (T04, décision du sam. 09:20)** : chaque règle est une fonction (lecture du carnet + saisies du pharmacien) → `Tri` = `-1` (indéfini : un fait manque), `0` (faux), `1` (vrai), type défini dans `contracts.ts` (`triOf` pour les réponses oui/non/inconnu).
+ET = un `0` donne `0`, sinon un `-1` donne `-1`, sinon `1` ; OU = un `1` donne `1`, sinon un `-1` donne `-1`, sinon `0` (`triAnd`/`triOr`, `src/engine/conditions.ts`).
+Une carte décidée par une règle à `-1` donne `information_missing` ou une question de suivi, jamais un statut ferme. La ligne de règle garde sa citation : la preuve affichée ; la fonction décide.
+Chaque `CalculationStep` porte `result: Tri` (ce que l'étape a trouvé), rendu par le gabarit `calc.tri` (« ja / nein / unbekannt », « oui / non / inconnu »).
+
 Précédence des lieux (du plus restrictif) : `doctor_needed` > `medical_order_needed` > `unknown` > `pharmacy_follow_up_only` > `pharmacy_may_vaccinate`.
 Dates : chaînes `YYYY-MM-DD`, pas d'objet `Date` ; `addMonths`/`addYears` avec règle de fin de mois testée ; dates partielles évaluées aux bornes.
 « Show calculation » obligatoire pour ≥ 2 vaccins (cas) : fait pour tous ceux qui ont une date. Performance : < 50 ms pour 8 vaccins (À MESURER).

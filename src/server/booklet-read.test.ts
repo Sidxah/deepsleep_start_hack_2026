@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { readBookletImage, sectionTypeOf } from "./booklet-read";
+import type { BookletLine } from "@/lib/contracts";
+import { checkDate, mergeReadings, readBookletImage, sectionTypeOf } from "./booklet-read";
 
 const image = { name: "page.jpg", mimeType: "image/jpeg" as const, dataBase64: "AAAA" };
 
@@ -120,5 +121,64 @@ describe("readBookletImage", () => {
     fetchMock.mockImplementation(() => Promise.reject(new DOMException("timed out", "TimeoutError")));
     const { reading } = await readBookletImage(image);
     expect(reading).toMatchObject({ status: "timeout", lines: [], header: { nameRaw: null, birthDateRaw: null } });
+  });
+});
+
+describe("double read and date checks", () => {
+  const meta = { provider: "nebius" as const, model: "m", latencyMs: 1, retries: 0 as const, fallbackUsed: false, error: null };
+  const reading = async (lines: Record<string, unknown>[], model = "m") => {
+    fetchMock.mockResolvedValueOnce(answer(page({ lines })));
+    return (await readBookletImage(image, { model })).reading;
+  };
+
+  it("flags a date the two models read differently and keeps both readings", async () => {
+    const a = await reading([line({ dateRaw: "19.1.16" })]);
+    const b = await reading([line({ dateRaw: "19.11.16" })]);
+    const merged = mergeReadings(a, b);
+    expect(merged.lines[0]!.dateReadingsRaw).toEqual(["19.1.16", "19.11.16"]);
+    expect(merged.lines[0]!.fieldWarnings.map((w) => w.reason)).toEqual(["low_confidence", "multiple_readings"]);
+  });
+
+  it("does not flag the same date written with or without leading zeros", async () => {
+    const a = await reading([line({ dateRaw: "03.11.2025" })]);
+    const b = await reading([line({ dateRaw: "3.11.2025" })]);
+    expect(mergeReadings(a, b).lines[0]!.fieldWarnings).toEqual([]);
+  });
+
+  it("keeps and flags a row seen by one model only, from either side", async () => {
+    const a = await reading([line(), line({ rowIndex: 1, dateRaw: "20.05.2008", productRaw: "Encepur" })]);
+    const b = await reading([line(), line({ rowIndex: 2, dateRaw: "06.03.2000", productRaw: "Encepur" })]);
+    const merged = mergeReadings(a, b);
+    expect(merged.lines).toHaveLength(3);
+    expect(merged.lines.slice(1).every((l) => l.fieldWarnings.some((w) => w.field === "date"))).toBe(true);
+  });
+
+  it("falls back to the check model when the first one failed", async () => {
+    const ok = await reading([line()]);
+    const failed = { ...ok, lines: [], model: { ...meta, fallbackUsed: true, error: "timeout" as const } };
+    const merged = mergeReadings(failed, ok);
+    expect(merged.model.fallbackUsed).toBe(false);
+    expect(merged.lines[0]!.fieldWarnings).toContainEqual({ field: "date", reason: "low_confidence" }); // not cross-checked
+  });
+
+  it("lowers the confidence of an impossible or future date", () => {
+    const base = { ...(line() as never as BookletLine), fieldWarnings: [], dateReadingsRaw: [], label: null, lotRaw: null, doseNoteRaw: null };
+    expect(checkDate({ ...base, dateRaw: "32.01.2020" }, 2026).fieldWarnings).toContainEqual({ field: "date", reason: "low_confidence" });
+    expect(checkDate({ ...base, dateRaw: "12.13.2020" }, 2026).fieldWarnings).toContainEqual({ field: "date", reason: "low_confidence" });
+    expect(checkDate({ ...base, dateRaw: "01.01.2031" }, 2026).fieldWarnings).toContainEqual({ field: "date", reason: "low_confidence" });
+    expect(checkDate({ ...base, dateRaw: "12. MRZ. 2024" }, 2026).fieldWarnings).toEqual([]);
+  });
+});
+
+describe("deadline of the double read", () => {
+  it("uses the check reading alone, every line flagged, when the first model is too slow", async () => {
+    fetchMock.mockImplementation(async (_url: string, init: { body: string }) => {
+      const model = JSON.parse(init.body).model;
+      if (model === "slow") await new Promise((r) => setTimeout(r, 200));
+      return answer(page({ lines: [line()] }));
+    });
+    const { reading } = await readBookletImage(image, { model: "slow", check: { model: "fast" }, deadlineMs: 50 });
+    expect(reading.model.model).toBe("fast");
+    expect(reading.lines[0]!.fieldWarnings).toContainEqual({ field: "date", reason: "low_confidence" });
   });
 });

@@ -31,6 +31,7 @@ export interface ReadOptions extends ModelSetting {
   imageIndex?: number;
   check?: ModelSetting | undefined; // second model read in parallel: disagreements become warnings, failover if the first fails
   todayYear?: number; // for the "date in the future" check; default: current year
+  deadlineMs?: number; // with a check model: past this, the check reading is used alone, every line flagged
 }
 
 const UNREADABLE = "[?]";
@@ -199,7 +200,8 @@ function sameRow(a: BookletLine, b: BookletLine): number {
   const date = a.dateRaw !== null && dateKey(a.dateRaw) === dateKey(b.dateRaw) ? 2 : 0;
   const brand = brandKey(a) !== "" && brandKey(a) === brandKey(b) ? 1 : 0;
   const row = a.rowIndex === b.rowIndex ? 1 : 0;
-  return date + brand > 0 ? date + brand + row : 0;
+  // same date, or same product in the same row; same product alone would hide a row one model missed
+  return date > 0 || (brand > 0 && row > 0) ? date + brand + row : 0;
 }
 
 const lowered = (line: BookletLine, fields: ("date" | "product" | "lot")[]): BookletLine => {
@@ -209,13 +211,19 @@ const lowered = (line: BookletLine, fields: ("date" | "product" | "lot")[]): Boo
   return { ...next, fieldWarnings: fieldWarningsOf(next) };
 };
 
+/** Read by one model only although two were asked: nothing was cross-checked, so every line is flagged. */
+const alone = (reading: BookletReading): BookletReading => ({
+  ...reading,
+  lines: reading.lines.map((line) => lowered(line, ["date", "product"])),
+});
+
 /**
  * Double read: the primary reading is kept; every field the check model reads differently gets a
  * warning (the other date goes into dateReadingsRaw), a row seen by one model only is kept and flagged.
  */
 export function mergeReadings(primary: BookletReading, check: BookletReading): BookletReading {
-  if (primary.model.fallbackUsed) return check.model.fallbackUsed ? primary : check;
-  if (check.model.fallbackUsed) return primary;
+  if (primary.model.fallbackUsed) return check.model.fallbackUsed ? primary : alone(check);
+  if (check.model.fallbackUsed) return alone(primary);
   const pairs: [number, number, number][] = [];
   primary.lines.forEach((a, i) => check.lines.forEach((b, j) => {
     const score = sameRow(a, b);
@@ -283,16 +291,25 @@ export function withDateChecks(reading: BookletReading, todayYear: number): Book
   return { ...reading, lines: reading.lines.map((line) => checkDate(line, todayYear)) };
 }
 
+const late = (ms: number): Promise<null> => new Promise((resolve) => setTimeout(() => resolve(null), ms));
+
 export async function readBookletImage(
   image: BookletImage,
   options: ReadOptions = {},
 ): Promise<{ reading: BookletReading; usage: TokenUsage | null; checkUsage: TokenUsage | null }> {
   const imageIndex = options.imageIndex ?? 0;
   const todayYear = options.todayYear ?? new Date().getFullYear();
-  const [first, second] = await Promise.all([
-    readOnce(image, options, imageIndex),
-    options.check ? readOnce(image, options.check, imageIndex) : Promise.resolve(null),
-  ]);
-  const merged = second ? mergeReadings(first.reading, second.reading) : first.reading;
-  return { reading: withDateChecks(merged, todayYear), usage: first.usage, checkUsage: second?.usage ?? null };
+  if (!options.check) {
+    const only = await readOnce(image, options, imageIndex);
+    return { reading: withDateChecks(only.reading, todayYear), usage: only.usage, checkUsage: null };
+  }
+  const firstCall = readOnce(image, options, imageIndex);
+  const secondCall = readOnce(image, options.check, imageIndex);
+  // shortcut: a late primary is not aborted (callNebiusJson takes no signal); its answer is just ignored
+  const deadline = late(options.deadlineMs ?? 20_000);
+  const [first, second] = await Promise.all([Promise.race([firstCall, deadline]), Promise.race([secondCall, deadline])]);
+  const failed = (name: string): BookletReading =>
+    fallbackReading(name, { provider: "nebius", model: null, latencyMs: null, retries: 0, fallbackUsed: true, error: "timeout" });
+  const merged = mergeReadings(first?.reading ?? failed(image.name), second?.reading ?? failed(image.name));
+  return { reading: withDateChecks(merged, todayYear), usage: first?.usage ?? null, checkUsage: second?.usage ?? null };
 }

@@ -184,6 +184,14 @@ const citation = z.strictObject({
   provenance: provenance.nullable(),
 });
 
+const quoteVariant = z.strictObject({
+  of: z.strictObject({ docId, page: z.number().int().positive().nullable(), quote: z.string().min(1) }),
+  lang,
+  quote: z.string().min(1),
+  official: z.boolean(),
+  citation: citation.nullable(),
+});
+
 // ───────────────────────────── Rules ─────────────────────────────
 
 const recommendationLevel = z.enum([
@@ -640,6 +648,7 @@ const knowledgeBase = z
     brandMappings: z.array(brandMapping),
     glossary: z.array(glossaryEntry),
     patientExplainers: z.array(patientExplainer),
+    quoteVariants: z.array(quoteVariant).exactOptional(),
     changeLog: z.array(changeLogEntry),
     testScore: z
       .strictObject({

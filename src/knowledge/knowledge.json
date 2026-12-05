@@ -21438,6 +21438,1768 @@
       }
     }
   ],
+  "quoteVariants": [
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 1,
+        "provenance": null,
+        "quote": "la recommandation de vaccination contre le VRS pour les personnes à risque âgées de 60 à 74 ans ainsi que pour toutes les personnes âgées de plus de 75 ans n’est pas incluse dans le plan de vaccination 2026 et continue d’être publiée séparément de celui-ci",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 1,
+        "quote": "wird die Impfempfehlung gegen RSV für Risikopersonen im Alter 60–74 Jahre und für alle Personen ab Alter 75 Jahre nicht in den Impfplan 2026 aufgenommen und weiterhin separat vom Impfplan publiziert"
+      },
+      "official": true,
+      "quote": "la recommandation de vaccination contre le VRS pour les personnes à risque âgées de 60 à 74 ans ainsi que pour toutes les personnes âgées de plus de 75 ans n’est pas incluse dans le plan de vaccination 2026 et continue d’être publiée séparément de celui-ci"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 7,
+        "provenance": null,
+        "quote": "Il est recommandé de maintenir un intervalle de 10 ans pour les rappels dT chez les personnes immunodéficientes.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 7,
+        "quote": "Für Personen mit einer Immundefizienz sind dT-Auffrischimpfungen weiterhin alle 10 Jahre empfohlen."
+      },
+      "official": true,
+      "quote": "Il est recommandé de maintenir un intervalle de 10 ans pour les rappels dT chez les personnes immunodéficientes."
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 7,
+        "provenance": null,
+        "quote": "Entre 25 et 64 ans, les rappels dT sont recommandés à intervalles de 20 ans, à partir de 65 ans, à intervalles de 10 ans.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 7,
+        "quote": "Zwischen 25 – 64 Jahren werden dT-Auffrischimpfungen im Intervall von 20 Jahren empfohlen, ab 65 Jahren im Intervall von 10 Jahren."
+      },
+      "official": true,
+      "quote": "Entre 25 et 64 ans, les rappels dT sont recommandés à intervalles de 20 ans, à partir de 65 ans, à intervalles de 10 ans."
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 7,
+        "provenance": null,
+        "quote": "Entre 25 et 64 ans, les rappels dT sont recommandés à intervalles de 20 ans, à partir de 65 ans, à intervalles de 10 ans. Ainsi, l’âge lors de l’administration du rappel marque le début de l’intervalle jusqu’à la dose de rappel suivante.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 7,
+        "quote": "Zwischen 25 – 64 Jahren werden dT-Auffrischimpfungen im Intervall von 20 Jahren empfohlen, ab 65 Jahren im Intervall von 10 Jahren. Dabei bestimmt das Alter bei Verabreichung einer Auffrischimpfung das Intervall zur nächsten Auffrischimpfung."
+      },
+      "official": true,
+      "quote": "Entre 25 et 64 ans, les rappels dT sont recommandés à intervalles de 20 ans, à partir de 65 ans, à intervalles de 10 ans. Ainsi, l’âge lors de l’administration du rappel marque le début de l’intervalle jusqu’à la dose de rappel suivante."
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 10,
+        "provenance": null,
+        "quote": "La vaccination doit être administrée entre les semaines de grossesse (SG) 32 + 0 / 7 et 36 + 0 / 7 si le terme se situe entre début octobre et fin mars.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 10,
+        "quote": "Die Impfung soll zwischen Schwangerschaftswoche (SSW) 32+0 und 36+0 verabreicht werden, wenn der errechnete Geburtstermin zwischen Anfang Oktober und Ende März liegt."
+      },
+      "official": true,
+      "quote": "La vaccination doit être administrée entre les semaines de grossesse (SG) 32 + 0 / 7 et 36 + 0 / 7 si le terme se situe entre début octobre et fin mars."
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 14,
+        "provenance": null,
+        "quote": "Les jeunes entre 15 et 19 ans ont, après les nourrissons, la deuxième incidence spécifique à l’âge la plus élevée de Suisse",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 14,
+        "quote": "Jugendliche zwischen 15 und 19 Jahren haben nach den Säuglingen die zweithöchste altersspezifische Inzidenz in der Schweiz"
+      },
+      "official": true,
+      "quote": "Les jeunes entre 15 et 19 ans ont, après les nourrissons, la deuxième incidence spécifique à l’âge la plus élevée de Suisse"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 14,
+        "provenance": null,
+        "quote": "Méningocoques des sérogroupes A, C, W et Y et du sérogroupe B chez les jeunes (vaccination complémentaire)",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 14,
+        "quote": "Meningokokken der Serogruppen A,C,W,Y und B für Jugendliche (ergänzende Impfung)"
+      },
+      "official": true,
+      "quote": "Méningocoques des sérogroupes A, C, W et Y et du sérogroupe B chez les jeunes (vaccination complémentaire)"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 14,
+        "provenance": null,
+        "quote": "la vaccination complémentaire contre le sérogroupe B est recommandée pour tous les jeunes de 11– 15 ans",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 14,
+        "quote": "allen Jugendlichen im Alter von 11– 15 Jahren als ergänzende Impfung empfohlen"
+      },
+      "official": true,
+      "quote": "la vaccination complémentaire contre le sérogroupe B est recommandée pour tous les jeunes de 11– 15 ans"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 14,
+        "provenance": null,
+        "quote": "si une personne a été vaccinée à 16 – 24 ans, le rappel suivant sera recommandé 10 ans plus tard ou, si elle a été vaccinée entre 25– 64 ans, 20 ans plus tard.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 14,
+        "quote": "wurde eine dT-Impfdosis im Alter von 16– 24 Jahren verabreicht, so wird die nächste Auffrischimpfung 10 Jahre später empfohlen respektive 20 Jahre später, wenn die Impfung im Alter von 25– 64 Jahre erfolgte."
+      },
+      "official": true,
+      "quote": "si une personne a été vaccinée à 16 – 24 ans, le rappel suivant sera recommandé 10 ans plus tard ou, si elle a été vaccinée entre 25– 64 ans, 20 ans plus tard."
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 15,
+        "provenance": null,
+        "quote": "La vaccination annuelle contre la grippe saisonnière est recommandée aux personnes de ≥ 65 ans à titre complémentaire, en premier lieu à des fins de protection individuelle",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 15,
+        "quote": "Die jährliche Impfung gegen saisonale Influenza wird Personen im Alter von ≥ 65 Jahre als ergänzende Impfung primär für den individuellen Schutz empfohlen"
+      },
+      "official": true,
+      "quote": "La vaccination annuelle contre la grippe saisonnière est recommandée aux personnes de ≥ 65 ans à titre complémentaire, en premier lieu à des fins de protection individuelle"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 15,
+        "provenance": null,
+        "quote": "La vaccination annuelle contre la grippe saisonnière est recommandée aux personnes de ≥ 65 ans à titre complémentaire, en premier lieu à des fins de protection individuelle.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 15,
+        "quote": "Die jährliche Impfung gegen saisonale Influenza wird Personen im Alter von ≥ 65 Jahre als ergänzende Impfung primär für den individuellen Schutz empfohlen."
+      },
+      "official": true,
+      "quote": "La vaccination annuelle contre la grippe saisonnière est recommandée aux personnes de ≥ 65 ans à titre complémentaire, en premier lieu à des fins de protection individuelle."
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 15,
+        "provenance": null,
+        "quote": "Diphtérie et tétanos (vaccinations de base)",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 15,
+        "quote": "Diphtherie und Tetanus (Basisimpfung)"
+      },
+      "official": true,
+      "quote": "Diphtérie et tétanos (vaccinations de base)"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 15,
+        "provenance": null,
+        "quote": "Zona (herpès zoster ; vaccination complémentaire)",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 15,
+        "quote": "Herpes Zoster (ergänzende Impfung)"
+      },
+      "official": true,
+      "quote": "Zona (herpès zoster ; vaccination complémentaire)"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 15,
+        "provenance": null,
+        "quote": "Les personnes immunocompétentes âgées de 65 ans et plus bénéficient de la vaccination contre le zona",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 15,
+        "quote": "Immunkompetente Personen ab dem Alter von 65 Jahren profitieren von der Impfung gegen Herpes Zoster"
+      },
+      "official": true,
+      "quote": "Les personnes immunocompétentes âgées de 65 ans et plus bénéficient de la vaccination contre le zona"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 15,
+        "provenance": null,
+        "quote": "Les personnes immunocompétentes âgées de 65 ans et plus bénéficient de la vaccination contre le zona, car la fréquence et le degré de sévérité du zona et de ses complications sont plus élevés dans cette tranche d’âge",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 15,
+        "quote": "Immunkompetente Personen ab dem Alter von 65 Jahren profitieren von der Impfung gegen Herpes Zoster, da in dieser Altersgruppe die Häufigkeit und der Schweregrad von Herpes-Zoster-Erkrankungen sowie deren Komplikationen erhöht ist"
+      },
+      "official": true,
+      "quote": "Les personnes immunocompétentes âgées de 65 ans et plus bénéficient de la vaccination contre le zona, car la fréquence et le degré de sévérité du zona et de ses complications sont plus élevés dans cette tranche d’âge"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 15,
+        "provenance": null,
+        "quote": "Personnes immunocompétentes âgées de 65 ans et plus : 2 doses du vaccin sous-unitaire adjuvanté",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 15,
+        "quote": "Immunkompetente Personen im Alter von 65 Jahren und älter: 2 Dosen des adjuvantierten Subunit-Impfstoffs"
+      },
+      "official": true,
+      "quote": "Personnes immunocompétentes âgées de 65 ans et plus : 2 doses du vaccin sous-unitaire adjuvanté"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 15,
+        "provenance": null,
+        "quote": "Influenza ou grippe saisonnière (vaccination complémentaire)",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 15,
+        "quote": "Influenza, saisonal (ergänzende Impfung)"
+      },
+      "official": true,
+      "quote": "Influenza ou grippe saisonnière (vaccination complémentaire)"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 15,
+        "provenance": null,
+        "quote": "Pneumocoques (vaccination complémentaire)",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 15,
+        "quote": "Pneumokokken (ergänzende Impfung)"
+      },
+      "official": true,
+      "quote": "Pneumocoques (vaccination complémentaire)"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 15,
+        "provenance": null,
+        "quote": "Si une dose a été administrée avant cet âge, un intervalle de 20 ans est à respecter jusqu’au rappel suivant.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 15,
+        "quote": "Wenn eine Impfdosis vor dem Alter von 65 Jahren verabreicht wurde, gilt ein Intervall von 20 Jahren bis zur nächsten Auffrischimpfung."
+      },
+      "official": true,
+      "quote": "Si une dose a été administrée avant cet âge, un intervalle de 20 ans est à respecter jusqu’au rappel suivant."
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 15,
+        "provenance": null,
+        "quote": "aux temps 0 et 2 mois",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 15,
+        "quote": "zu den Zeitpunkten 0 und 2 Monate"
+      },
+      "official": true,
+      "quote": "aux temps 0 et 2 mois"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 16,
+        "provenance": null,
+        "quote": "Déjà vaccinée avec un PCV de valence plus élevée que le PCV15 à l’âge de ≥ 65 ans : actuellement pas de dose supplémentaire de vaccin PCV recommandée.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 16,
+        "quote": "Bereits höher valenter PCV als PCV15 im Alter von ≥ 65 Jahren erhalten: aktuell keine weitere PCV-Impfdosis empfohlen."
+      },
+      "official": true,
+      "quote": "Déjà vaccinée avec un PCV de valence plus élevée que le PCV15 à l’âge de ≥ 65 ans : actuellement pas de dose supplémentaire de vaccin PCV recommandée."
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 16,
+        "provenance": null,
+        "quote": "Déjà vaccinée avec le PCV15 : 1 dose de PCV21 si la dose de vaccin PCV 15 remonte à ≥ 1 an.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 16,
+        "quote": "Bereits mit PCV15 geimpft: 1 Dosis mit PCV21, wenn die PCV15-Impfdosis ≥ 1 Jahr zurückliegt."
+      },
+      "official": true,
+      "quote": "Déjà vaccinée avec le PCV15 : 1 dose de PCV21 si la dose de vaccin PCV 15 remonte à ≥ 1 an."
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 16,
+        "provenance": null,
+        "quote": "Aucune dose de vaccin PCV administrée jusqu’à présent : 1 dose de PCV20 ou de PCV21 (options équivalentes)",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 16,
+        "quote": "Bisher keine PCV-Impfdosis erhalten: 1 Dosis mit PCV20 oder PCV21 (gleichwertige Impfstoffoptionen)"
+      },
+      "official": true,
+      "quote": "Aucune dose de vaccin PCV administrée jusqu’à présent : 1 dose de PCV20 ou de PCV21 (options équivalentes)"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 16,
+        "provenance": null,
+        "quote": "Déjà vaccinée uniquement avec le PCV13 : 1 dose de PCV21 ou de PCV20, si la dose de vaccin PCV13 remonte à ≥ 1 an.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 16,
+        "quote": "Bisher nur mit PCV13 geimpft: 1 Dosis mit PCV21 oder PCV20, wenn die PCV13-Impfdosis ≥ 1 Jahr zurückliegt."
+      },
+      "official": true,
+      "quote": "Déjà vaccinée uniquement avec le PCV13 : 1 dose de PCV21 ou de PCV20, si la dose de vaccin PCV13 remonte à ≥ 1 an."
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 16,
+        "provenance": null,
+        "quote": "La vaccination contre le COVID-19 est recommandée en automne / hiver (idéalement entre mi-octobre et décembre) pour toutes les personnes à partir de 65 ans à titre de vaccination complémentaire",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 16,
+        "quote": "Die Impfung gegen Covid-19 wird jährlich im Herbst / Winter (idealerweise zwischen Mitte Oktober und Dezember) für alle Personen ab 65 Jahren als ergänzende Impfung empfohlen"
+      },
+      "official": true,
+      "quote": "La vaccination contre le COVID-19 est recommandée en automne / hiver (idéalement entre mi-octobre et décembre) pour toutes les personnes à partir de 65 ans à titre de vaccination complémentaire"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 16,
+        "provenance": null,
+        "quote": "Jusqu’à présent uniquement vaccinée avec un vaccin polysaccharidique (PPV23) (il y a ≥ 12 mois) : 1 dose d’un PCV de valence supérieure.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 16,
+        "quote": "Nur Polysaccharidimpfstoff (PPV23) bisher erhalten (vor ≥ 12 Monaten): 1 Dosis mit einem der höher valenten PCV."
+      },
+      "official": true,
+      "quote": "Jusqu’à présent uniquement vaccinée avec un vaccin polysaccharidique (PPV23) (il y a ≥ 12 mois) : 1 dose d’un PCV de valence supérieure."
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 16,
+        "provenance": null,
+        "quote": "SARS-CoV-2 (COVID-19, vaccination complémentaire)",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 16,
+        "quote": "SARS-CoV-2 (Covid-19, ergänzende Impfung)"
+      },
+      "official": true,
+      "quote": "SARS-CoV-2 (COVID-19, vaccination complémentaire)"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 16,
+        "provenance": null,
+        "quote": "pour toutes les personnes à partir de 65 ans à titre de vaccination complémentaire",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 16,
+        "quote": "für alle Personen ab 65 Jahren als ergänzende Impfung empfohlen"
+      },
+      "official": true,
+      "quote": "pour toutes les personnes à partir de 65 ans à titre de vaccination complémentaire"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 16,
+        "provenance": null,
+        "quote": "pour la vaccination complémentaire contre les pneumocoques chez les personnes de 65 ans et plus",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 16,
+        "quote": "für die ergänzend empfohlene Impfung gegen Pneumokokken von Personen ≥ 65 Jahre"
+      },
+      "official": true,
+      "quote": "pour la vaccination complémentaire contre les pneumocoques chez les personnes de 65 ans et plus"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 18,
+        "provenance": null,
+        "quote": "0, 1",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 18,
+        "quote": "0, 1"
+      },
+      "official": true,
+      "quote": "0, 1"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 18,
+        "provenance": null,
+        "quote": "16–19 ans",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 18,
+        "quote": "16 – 19 Jahre"
+      },
+      "official": true,
+      "quote": "16–19 ans"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 19,
+        "provenance": null,
+        "quote": "Le schéma de rattrapage correspond au schéma de vaccination normalement recommandé par groupe d’âge et selon le vaccin utilisé (cf. aussi tableau 2).",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 19,
+        "quote": "Das Nachholimpfschema entspricht dem regulär empfohlenem Impfschema pro Altersgruppe und verwendeten Impfstoff (siehe auch Tabelle 2)."
+      },
+      "official": true,
+      "quote": "Le schéma de rattrapage correspond au schéma de vaccination normalement recommandé par groupe d’âge et selon le vaccin utilisé (cf. aussi tableau 2)."
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 19,
+        "provenance": null,
+        "quote": "Un rattrapage des vaccinations contre les méningocoques du sérogroupe B et des sérogroupes A, C, W et Y recommandées chez les 11– 15 ans est prévu jusqu’au 20e anniversaire.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 19,
+        "quote": "Eine Nachholimpfung der im Alter von 11–15 Jahren empfohlenen Impfungen gegen Meningokokken der Serogruppe B und ACWY wird bis zum 20. Geburtstag empfohlen."
+      },
+      "official": true,
+      "quote": "Un rattrapage des vaccinations contre les méningocoques du sérogroupe B et des sérogroupes A, C, W et Y recommandées chez les 11– 15 ans est prévu jusqu’au 20e anniversaire."
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 21,
+        "provenance": null,
+        "quote": "Si des vaccinations (d)T-IPV antérieures sont probables mais non documentées, administration d’une dose de dT(pa)-IPV puis contrôle des anticorps antitétaniques",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 21,
+        "quote": "Wenn frühere (d)T-IPV-Impfungen wahrscheinlich durchgeführt wurden (aber nicht dokumentiert sind), dann Verabreichung einer Dosis dT(pa)-IPV und Kontrolle der Tetanustoxin-Antikörper"
+      },
+      "official": true,
+      "quote": "Si des vaccinations (d)T-IPV antérieures sont probables mais non documentées, administration d’une dose de dT(pa)-IPV puis contrôle des anticorps antitétaniques"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 22,
+        "provenance": null,
+        "quote": "3 doses aux temps 0, 1, 6 – 12 mois",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 22,
+        "quote": "3 Dosen zu den Zeitpunkten 0, 1 und 6 – 12 Monate"
+      },
+      "official": true,
+      "quote": "3 doses aux temps 0, 1, 6 – 12 mois"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 22,
+        "provenance": null,
+        "quote": "La vaccination est désormais recommandée pour tous les adultes et enfants en général dès 3 ans",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 22,
+        "quote": "Die Impfung wird allen Erwachsenen und Kindern im Allgemeinen neu bereits ab 3 Jahren empfohlen"
+      },
+      "official": true,
+      "quote": "La vaccination est désormais recommandée pour tous les adultes et enfants en général dès 3 ans"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 22,
+        "provenance": null,
+        "quote": "À l’exception du Tessin, l’ensemble de la Suisse est considéré comme zone à risque",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 22,
+        "quote": "Die ganze Schweiz, mit Ausnahme des Kantons Tessin, gilt als FSME-Risikogebiet"
+      },
+      "official": true,
+      "quote": "À l’exception du Tessin, l’ensemble de la Suisse est considéré comme zone à risque"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 22,
+        "provenance": null,
+        "quote": "Une dose de rappel est recommandée tous les 10 ans.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 22,
+        "quote": "Eine Auffrischimpfung wird alle 10 Jahre empfohlen."
+      },
+      "official": true,
+      "quote": "Une dose de rappel est recommandée tous les 10 ans."
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 22,
+        "provenance": null,
+        "quote": "FSME ou encéphalite à tiques (méningo-encéphalite verno-estivale) : vaccination pour les personnes à risque accru d’exposition",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 22,
+        "quote": "FSME (Frühsommer-Meningoenzephalitis): Impfung für Personen mit einem erhöhten Expositionsrisiko"
+      },
+      "official": true,
+      "quote": "FSME ou encéphalite à tiques (méningo-encéphalite verno-estivale) : vaccination pour les personnes à risque accru d’exposition"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 22,
+        "provenance": null,
+        "quote": "en respectant l’intervalle entre la 2e et la 3e dose selon l’autorisation de mise sur le marché du vaccin utilisé",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 22,
+        "quote": "Intervall zwischen 2. und 3. Dosis gemäss Zulassung für den verwendeten Impfstoff"
+      },
+      "official": true,
+      "quote": "en respectant l’intervalle entre la 2e et la 3e dose selon l’autorisation de mise sur le marché du vaccin utilisé"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 22,
+        "provenance": null,
+        "quote": "S’il existe un risque accru d’exposition aux tiques",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 22,
+        "quote": "Wenn ein hohes Risiko einer Zeckenexposition besteht"
+      },
+      "official": true,
+      "quote": "S’il existe un risque accru d’exposition aux tiques"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 22,
+        "provenance": null,
+        "quote": "habitant ou séjournant temporairement dans une zone à risque",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 22,
+        "quote": "die in einem Risikogebiet wohnen oder sich dort zeitweise aufhalten"
+      },
+      "official": true,
+      "quote": "habitant ou séjournant temporairement dans une zone à risque"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 24,
+        "provenance": null,
+        "quote": "Les personnes de ≥ 50 ans avec une immunodéficience actuelle ou prévisible (notamment cellulaire)",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 24,
+        "quote": "Personen im Alter von ≥ 50 Jahren mit einer aktuellen oder zukünftigen (insbesondere zellulären) Immunschwäche"
+      },
+      "official": true,
+      "quote": "Les personnes de ≥ 50 ans avec une immunodéficience actuelle ou prévisible (notamment cellulaire)"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 24,
+        "provenance": null,
+        "quote": "Personnes de ≥ 18 ans qui présentent une immunodéficience sévère ou qui reçoivent ou recevront dans un futur proche un traitement immunosuppresseur",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 24,
+        "quote": "Personen ≥ 18 Jahre, die derzeit an einer schweren Immunschwäche leiden oder die aktuell bzw. in absehbarer Zeit eine immunsuppressive Behandlung erhalten"
+      },
+      "official": true,
+      "quote": "Personnes de ≥ 18 ans qui présentent une immunodéficience sévère ou qui reçoivent ou recevront dans un futur proche un traitement immunosuppresseur"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 24,
+        "provenance": null,
+        "quote": "la 2e dose doit être administrée, même ultérieurement, afin de compléter la vaccination",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 24,
+        "quote": "soll die Impfung mit einer 2. Dosis auch zu einem späteren Zeitpunkt komplettiert werden"
+      },
+      "official": true,
+      "quote": "la 2e dose doit être administrée, même ultérieurement, afin de compléter la vaccination"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 25,
+        "provenance": null,
+        "quote": "une asplénie ou dysfonction splénique (y compris hémoglobinopathies),",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 25,
+        "quote": "Asplenie oder Funktionsstörung der Milz (inklusive Hämoglobinopathien),"
+      },
+      "official": true,
+      "quote": "une asplénie ou dysfonction splénique (y compris hémoglobinopathies),"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 25,
+        "provenance": null,
+        "quote": "des déficits en facteurs terminaux du complément",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 25,
+        "quote": "Defiziten der Terminalfaktoren des Komplementsystems;"
+      },
+      "official": true,
+      "quote": "des déficits en facteurs terminaux du complément"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 25,
+        "provenance": null,
+        "quote": "La vaccination contre la grippe saisonnière peut également être envisagée pour toutes les personnes qui désirent limiter leur risque d’infection grippale pour des raisons privées et / ou professionnelles.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 25,
+        "quote": "Die Grippeimpfung kann auch für alle Personen in Betracht gezogen werden, die ihr Risiko für eine Grippe aus privaten und / oder beruflichen Gründen vermindern möchten."
+      },
+      "official": true,
+      "quote": "La vaccination contre la grippe saisonnière peut également être envisagée pour toutes les personnes qui désirent limiter leur risque d’infection grippale pour des raisons privées et / ou professionnelles."
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 25,
+        "provenance": null,
+        "quote": "une hépatopathie,",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 25,
+        "quote": "Hepatopathie,"
+      },
+      "official": true,
+      "quote": "une hépatopathie,"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 25,
+        "provenance": null,
+        "quote": "une affection cardiaque,",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 25,
+        "quote": "Herzerkrankung,"
+      },
+      "official": true,
+      "quote": "une affection cardiaque,"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 25,
+        "provenance": null,
+        "quote": "un déficit immunitaire (p. ex. infection VIH, cancer, traitement immunosuppresseur),",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 25,
+        "quote": "Immundefizienz (wie zum Beispiel HIV-Infektion, Krebs, immunsuppressive Therapie);"
+      },
+      "official": true,
+      "quote": "un déficit immunitaire (p. ex. infection VIH, cancer, traitement immunosuppresseur),"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 25,
+        "provenance": null,
+        "quote": "Vaccination à renouveler chaque année de préférence entre mi-octobre et le début de la vague de grippe.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 25,
+        "quote": "Impfung jährlich wiederholen, vorzugsweise zwischen Mitte Oktober und dem Beginn der Grippewelle."
+      },
+      "official": true,
+      "quote": "Vaccination à renouveler chaque année de préférence entre mi-octobre et le début de la vague de grippe."
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 25,
+        "provenance": null,
+        "quote": "Enfants dès 9 ans et adultes : 1 dose",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 25,
+        "quote": "Kinder ab 9 Jahren und Erwachsene: 1 Dosis."
+      },
+      "official": true,
+      "quote": "Enfants dès 9 ans et adultes : 1 dose"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 25,
+        "provenance": null,
+        "quote": "une affection pulmonaire (en particulier asthme bronchique),",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 25,
+        "quote": "Lungenerkrankung (insbesondere Asthma bronchiale),"
+      },
+      "official": true,
+      "quote": "une affection pulmonaire (en particulier asthme bronchique),"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 25,
+        "provenance": null,
+        "quote": "La vaccination contre les infections à méningocoques des sérogroupes A, C, W et Y et contre le sérogroupe B sont recommandées dès l’âge de 2 mois pour les personnes présentant un risque accru de maladie invasive (MIM) pour des raisons médicales ou un risque accru d’exposition",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 25,
+        "quote": "Meningokokkenimpfungen gegen die Serogruppen A, C, W, Y und gegen die Serogruppe B werden ab dem Alter von 2 Monaten für Personen mit medizinischen Risikofaktoren einer invasiven Erkrankung (IME) oder mit einem erhöhten Expositionsrisiko empfohlen"
+      },
+      "official": true,
+      "quote": "La vaccination contre les infections à méningocoques des sérogroupes A, C, W et Y et contre le sérogroupe B sont recommandées dès l’âge de 2 mois pour les personnes présentant un risque accru de maladie invasive (MIM) pour des raisons médicales ou un risque accru d’exposition"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 25,
+        "provenance": null,
+        "quote": "une affection neurologique (p. ex. maladie de Parkinson, affection vasculaire cérébrale)",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 25,
+        "quote": "Neurologische (wie zum Beispiel M. Parkinson, zerebrovaskuläre Erkrankungen)"
+      },
+      "official": true,
+      "quote": "une affection neurologique (p. ex. maladie de Parkinson, affection vasculaire cérébrale)"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 25,
+        "provenance": null,
+        "quote": "une insuffisance rénale,",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 25,
+        "quote": "Niereninsuffizienz,"
+      },
+      "official": true,
+      "quote": "une insuffisance rénale,"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 25,
+        "provenance": null,
+        "quote": "les patients résidant dans une maison de soins ou dans un établissement pour malades chroniques.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 25,
+        "quote": "Patientinnen und Patienten in Pflegeheimen und in Einrichtungen für Personen mit chronischen Erkrankungen."
+      },
+      "official": true,
+      "quote": "les patients résidant dans une maison de soins ou dans un établissement pour malades chroniques."
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 25,
+        "provenance": null,
+        "quote": "Personnes à risque accru de complications en cas d’infection :",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 25,
+        "quote": "Personen mit einem erhöhten Komplikationsrisiko bei einer Grippeerkrankung:"
+      },
+      "official": true,
+      "quote": "Personnes à risque accru de complications en cas d’infection :"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 25,
+        "provenance": null,
+        "quote": "les femmes enceintes ou ayant accouché au cours des 4 semaines précédentes",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 25,
+        "quote": "Schwangere Frauen und Frauen, die in den letzten 4 Wochen entbunden haben"
+      },
+      "official": true,
+      "quote": "les femmes enceintes ou ayant accouché au cours des 4 semaines précédentes"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 25,
+        "provenance": null,
+        "quote": "des troubles métaboliques avec répercussions sur la fonction cardiaque, pulmonaire ou rénale",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 25,
+        "quote": "Stoffwechselstörungen mit Auswirkung auf die Funktion von Herz, Lungen oder Nieren"
+      },
+      "official": true,
+      "quote": "des troubles métaboliques avec répercussions sur la fonction cardiaque, pulmonaire ou rénale"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 25,
+        "provenance": null,
+        "quote": "une asplénie fonctionnelle ou anatomique ;",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 25,
+        "quote": "funktioneller oder anatomischer Asplenie;"
+      },
+      "official": true,
+      "quote": "une asplénie fonctionnelle ou anatomique ;"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 29,
+        "provenance": null,
+        "quote": "Obésité avec un indice de masse corporelle (IMC) de 35 kg / m2 ou plus",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 29,
+        "quote": "Adipositas mit Body-Mass-Index (BMI) von 35 kg / m2 oder mehr"
+      },
+      "official": true,
+      "quote": "Obésité avec un indice de masse corporelle (IMC) de 35 kg / m2 ou plus"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 29,
+        "provenance": null,
+        "quote": "Insuffisance rénale chronique avec un débit de filtration glomérulaire (DFG) < 60 ml / min",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 29,
+        "quote": "Chronische Niereninsuffizienz ab GFR < 60 ml / min"
+      },
+      "official": true,
+      "quote": "Insuffisance rénale chronique avec un débit de filtration glomérulaire (DFG) < 60 ml / min"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 29,
+        "provenance": null,
+        "quote": "Diabète sucré, avec complications tardives ou HbA1c de 8 % ou plus",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 29,
+        "quote": "Diabetes mellitus, mit Spätkomplikationen oder HbA1c von 8 % oder mehr"
+      },
+      "official": true,
+      "quote": "Diabète sucré, avec complications tardives ou HbA1c de 8 % ou plus"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 29,
+        "provenance": null,
+        "quote": "La vaccination contre le Covid-19 est recommandée en automne / hiver (idéalement entre octobre et décembre) pour les personnes présentant un risque de complications accru",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 29,
+        "quote": "Die Impfung gegen Covid-19 wird folgenden Personen mit erhöhtem Komplikationsrisiko im Herbst / Winter (idealerweise zwischen Oktober und Dezember) empfohlen"
+      },
+      "official": true,
+      "quote": "La vaccination contre le Covid-19 est recommandée en automne / hiver (idéalement entre octobre et décembre) pour les personnes présentant un risque de complications accru"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 29,
+        "provenance": null,
+        "quote": "Prise de médicaments qui affaiblissent les défenses immunitaires",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 29,
+        "quote": "Einnahme von Medikamenten, die die Immunabwehr unterdrücken"
+      },
+      "official": true,
+      "quote": "Prise de médicaments qui affaiblissent les défenses immunitaires"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 29,
+        "provenance": null,
+        "quote": "Bénéficiaires d’une greffe de cellules souches du sang ou d’une transplantation d’organe solide",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 29,
+        "quote": "Empfänger einer Blut-Stammzelltransplantation oder soliden Organtransplantation"
+      },
+      "official": true,
+      "quote": "Bénéficiaires d’une greffe de cellules souches du sang ou d’une transplantation d’organe solide"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 29,
+        "provenance": null,
+        "quote": "Déficits immunitaires héréditaires",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 29,
+        "quote": "Hereditäre Immundefekte"
+      },
+      "official": true,
+      "quote": "Déficits immunitaires héréditaires"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 29,
+        "provenance": null,
+        "quote": "Maladies cardio-vasculaires :",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 29,
+        "quote": "Kardio-Vaskuläre Erkrankungen:"
+      },
+      "official": true,
+      "quote": "Maladies cardio-vasculaires :"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 29,
+        "provenance": null,
+        "quote": "Cancer sous traitement médical (dont lymphome, leucémie, myélome multiple)",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 29,
+        "quote": "Krebs unter medizinischer Behandlung (inklusive Lymphome, Leukämien, multiples Myelom)"
+      },
+      "official": true,
+      "quote": "Cancer sous traitement médical (dont lymphome, leucémie, myélome multiple)"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 29,
+        "provenance": null,
+        "quote": "Cirrhose du foie",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 29,
+        "quote": "Leberzirrhose"
+      },
+      "official": true,
+      "quote": "Cirrhose du foie"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 29,
+        "provenance": null,
+        "quote": "Maladies pulmonaires et respiratoires",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 29,
+        "quote": "Lungen- und Atemwegserkrankungen:"
+      },
+      "official": true,
+      "quote": "Maladies pulmonaires et respiratoires"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 29,
+        "provenance": null,
+        "quote": "les personnes âgées de ≥ 16 ans atteintes de trisomie 21",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 29,
+        "quote": "Personen im Alter von ≥ 16 Jahren mit Trisomie 21"
+      },
+      "official": true,
+      "quote": "les personnes âgées de ≥ 16 ans atteintes de trisomie 21"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 29,
+        "provenance": null,
+        "quote": "les personnes âgées de ≥ 16 ans présentant certaines maladies préexistantes",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 29,
+        "quote": "Personen im Alter von ≥ 16 Jahren mit bestimmten Vorerkrankungen"
+      },
+      "official": true,
+      "quote": "les personnes âgées de ≥ 16 ans présentant certaines maladies préexistantes"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 29,
+        "provenance": null,
+        "quote": "les femmes enceintes (2e ou 3e trimestre)",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 29,
+        "quote": "Schwangeren Frauen (2. oder 3. Trimester)"
+      },
+      "official": true,
+      "quote": "les femmes enceintes (2e ou 3e trimestre)"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 30,
+        "provenance": null,
+        "quote": "Répéter la vaccination annuellement, idéalement entre mi-octobre et décembre",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 30,
+        "quote": "Impfung jährlich wiederholen, idealerweise zwischen Mitte Oktober und Dezember"
+      },
+      "official": true,
+      "quote": "Répéter la vaccination annuellement, idéalement entre mi-octobre et décembre"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 30,
+        "provenance": null,
+        "quote": "Intervalle minimal de 6 mois depuis la dernière vaccination ou infection Covid-19 confirmée",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 30,
+        "quote": "Minimalabstand von 6 Monaten zur letzten Impfung oder bestätigten Covid-19-Infektion"
+      },
+      "official": true,
+      "quote": "Intervalle minimal de 6 mois depuis la dernière vaccination ou infection Covid-19 confirmée"
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 43,
+        "provenance": null,
+        "quote": "L’administration simultanée des vaccins recommandés pour un âge donné est possible aussi bien du point de vue immunologique que de celui de la sécurité d’emploi (pas d’augmentation significative des effets indésirables).",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 43,
+        "quote": "Die gleichzeitige Verabreichung verschiedener Impfstoffe in einem bestimmten Alter ist aus immunologischer Sicht ohne signifikante Erhöhung der Nebenwirkungsrate möglich."
+      },
+      "official": true,
+      "quote": "L’administration simultanée des vaccins recommandés pour un âge donné est possible aussi bien du point de vue immunologique que de celui de la sécurité d’emploi (pas d’augmentation significative des effets indésirables)."
+    },
+    {
+      "citation": {
+        "date": "2026-02",
+        "docId": "D06",
+        "page": 43,
+        "provenance": null,
+        "quote": "Les vaccins injectables qui ne sont pas combinés dans la même préparation seront administrés en des sites différents et ne doivent en aucun cas être mélangés.",
+        "quoteLang": "fr",
+        "section": null,
+        "title": "Plan de vaccination suisse 2026 (official French version)",
+        "url": "https://www.bag.admin.ch/dam/fr/sd-web/Oj0BSN-w-Ggs/Plan%20de%20vaccination%20suisse_2026_FR_Web_final.pdf",
+        "version": "Février 2026"
+      },
+      "lang": "fr",
+      "of": {
+        "docId": "D01",
+        "page": 43,
+        "quote": "Die verschiedenen Impfstoffe, welche nicht schon als kombinierte Produkte verfügbar sind, müssen an verschiedenen Stellen appliziert und dürfen keinesfalls gemischt werden."
+      },
+      "official": true,
+      "quote": "Les vaccins injectables qui ne sont pas combinés dans la même préparation seront administrés en des sites différents et ne doivent en aucun cas être mélangés."
+    }
+  ],
   "rules": [
     {
       "citations": [

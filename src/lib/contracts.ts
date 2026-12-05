@@ -199,6 +199,18 @@ export interface Citation {
   provenance: Provenance | null; // for spreadsheet citations (sheet + row)
 }
 
+/**
+ * The same passage in another language, for display only. The engine never reads it: it keeps the
+ * stored citation, and the screen asks the facade for the passage in its language (`passageFor`).
+ */
+export interface QuoteVariant {
+  of: { docId: DocId; page: number | null; quote: string }; // the stored citation this passage corresponds to
+  lang: Lang;
+  quote: string;
+  official: boolean; // true: verbatim from an official document in that language (citation below); false: our translation of the stored passage
+  citation: Citation | null; // official only: document, page, version, date and link of the passage in that language
+}
+
 // ───────────────────────────── Patient situations ─────────────────────────────
 
 /** Situations and conditions that can change an answer (from D01 risk lists, D02 indications, D03 medical-order triggers, Cantons col C). */
@@ -769,6 +781,7 @@ export interface KnowledgeBase {
   brandMappings: BrandMapping[];
   glossary: GlossaryEntry[];
   patientExplainers: PatientExplainer[];
+  quoteVariants?: QuoteVariant[]; // cited passages in the other languages (pipeline/translations/quotes.jsonl)
   changeLog: ChangeLogEntry[];
   testScore: { passed: number; total: number; deFrIdentical: number | null; runAt: IsoDate } | null; // null = not measured yet
 }

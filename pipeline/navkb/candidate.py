@@ -12,7 +12,7 @@ import json
 import re
 
 from . import constants as C
-from . import brands, excel
+from . import brands, excel, variants
 from .errors import PipelineError
 from .metadata import sha256_of
 from .models import dump
@@ -70,6 +70,7 @@ def assemble() -> dict:
         conflict_module.attach_conflict_ids(permissions, conflicts)
 
     release = load_release()
+    by_id = {source["id"]: source for source in sources}
     return {
         "schemaVersion": 1,
         "knowledgeVersion": release["knowledgeVersion"],
@@ -84,7 +85,8 @@ def assemble() -> dict:
         "conflicts": conflicts,
         "brandMappings": [dump(mapping) for mapping in brands.mappings()],  # #52, source S01
         "glossary": [],
-        "patientExplainers": load_explainers(sources={source["id"]: source for source in sources}),  # T20
+        "patientExplainers": load_explainers(sources=by_id),  # T20
+        "quoteVariants": variants.load(by_id),  # cited passages in the other languages (display only)
         "changeLog": release["changeLog"],
         "testScore": load_test_score(),
     }

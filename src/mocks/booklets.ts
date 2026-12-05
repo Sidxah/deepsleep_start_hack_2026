@@ -12,6 +12,7 @@
  */
 import type {
   Antigen,
+  BookletFieldWarning,
   BookletFlag,
   BookletLine,
   BookletReading,
@@ -130,6 +131,16 @@ function entry(bookletLine: BookletLine, spec: EntrySpec): InterpretedBookletEnt
 
 const TWO_DIGIT_YEAR: BookletFlag[] = ["two_digit_year"];
 
+// Warnings of the flagged demo lines, derived the way the server will derive them (D20).
+const B1_12_WARNINGS: BookletFieldWarning[] = [
+  { field: "date", reason: "low_confidence" },
+  { field: "date", reason: "multiple_readings" },
+];
+const B2_01_LINE_WARNINGS: BookletFieldWarning[] = [
+  { field: "date", reason: "low_confidence" },
+  { field: "product", reason: "low_confidence" },
+];
+
 // ───────────────────────────── Demo booklet B1 (German form, canton ZH) ─────────────────────────────
 
 const B1_DTP = {
@@ -175,6 +186,7 @@ const b1Entries: InterpretedBookletEntry[] = [
       extra: {
         flags: TWO_DIGIT_YEAR,
         confidence: confidence("medium"),
+        fieldWarnings: [{ field: "product", reason: "unreadable_chars" }],
         unclearNotes: ["product name partly unreadable"],
       },
     }),
@@ -183,6 +195,7 @@ const b1Entries: InterpretedBookletEntry[] = [
       vaccine: null,
       productClass: "MMR",
       dateIso: "1993-05-28",
+      extra: { warnings: [{ field: "product", reason: "unreadable_chars" }] },
     },
   ),
   entry(
@@ -218,6 +231,7 @@ const b1Entries: InterpretedBookletEntry[] = [
         dateReadingsRaw: ["19.11.16", "19.01.16"],
         flags: ["ambiguous_date", "no_lot", "two_digit_year", "faint_or_missing_separator"],
         confidence: { date: "low", product: "medium", lot: "n/a", overall: "low" },
+        fieldWarnings: B1_12_WARNINGS,
         unclearNotes: ["month reads as 11 or 1"],
       },
     }),
@@ -229,6 +243,7 @@ const b1Entries: InterpretedBookletEntry[] = [
       extra: {
         dateAlternatives: ["2016-01-19", "2016-11-19"],
         needsPharmacistConfirmation: true,
+        warnings: B1_12_WARNINGS,
         issues: [ref("booklet.ambiguous_date", { a: "2016-01-19", b: "2016-11-19" })],
       },
     },
@@ -302,6 +317,7 @@ const b2Entries: InterpretedBookletEntry[] = [
         stampPresent: false,
         flags: ["year_only", "no_stamp", "copied_entry"],
         confidence: confidence("low"),
+        fieldWarnings: B2_01_LINE_WARNINGS,
       },
     }),
     {
@@ -310,8 +326,9 @@ const b2Entries: InterpretedBookletEntry[] = [
       productClass: null,
       dateIso: "1977",
       extra: {
-        documented: false,
+        documented: false, // legacy mock value; T07 counts it as documented (#7 amendment (c))
         needsPharmacistConfirmation: true,
+        warnings: [...B2_01_LINE_WARNINGS, { field: "doseNote", reason: "copied_or_no_stamp" }],
         issues: [ref("booklet.copied_or_reported_entry", {})],
       },
     },
@@ -391,6 +408,7 @@ const b2Entries: InterpretedBookletEntry[] = [
       dateIso: "2025-11-03",
       extra: {
         needsPharmacistConfirmation: true,
+        warnings: [{ field: "section", reason: "misplaced_section" }],
         issues: [ref("booklet.misplaced_section", { vaccine: "covid19" })],
       },
     },
@@ -446,6 +464,7 @@ const mockBookletB1: BookletReview = {
       allergiesRaw: null,
       remarksRaw: null,
     },
+    headerWarnings: [],
     cantonInferred: "ZH",
     sectionsSeen: [
       ...sectionsSeen(b1Entries),
@@ -475,6 +494,7 @@ const mockBookletB2: BookletReview = {
       allergiesRaw: null,
       remarksRaw: null,
     },
+    headerWarnings: [],
     cantonInferred: "NE",
     sectionsSeen: sectionsSeen(b2Entries),
     sectionsEmpty: [],
@@ -513,6 +533,7 @@ export function mockReadBooklet(files: File[]): Promise<BookletReview> {
           allergiesRaw: null,
           remarksRaw: null,
         },
+        headerWarnings: [],
         cantonInferred: null,
         sectionsSeen: [],
         sectionsEmpty: [],

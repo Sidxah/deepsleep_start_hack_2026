@@ -62,3 +62,29 @@ def test_brand_not_in_the_list_stays_to_be_sourced(rows):
 
 def test_variant_spellings_are_kept_on_one_row(rows):
     assert rows["fsme_immun"]["matchRaw"] == ["FSME-Immun", "FSME Immun"]
+
+
+def test_malformed_column_is_an_issue_not_a_crash(rows, sources, evidence):
+    citation = dict(rows["spikevax"]["citations"][0], section="Name")
+    issues = check_citation(citation, "brandMappings.spikevax", sources, evidence)
+    assert [i.check for i in issues] == ["quote"]
+
+
+def test_sourced_brand_antigens_must_follow_its_atc_code(rows):
+    from navkb.validate import check_brand_antigens
+
+    assert check_brand_antigens(rows["spikevax"], "s") == []
+    wrong = dict(rows["spikevax"], antigens=["influenza"])
+    assert [i.check for i in check_brand_antigens(wrong, "s")] == ["brand"]
+
+
+def test_every_j07_product_has_a_row_with_its_own_class(rows):
+    assert rows["sm_vaxigriptetra"]["antigens"] == ["influenza"]
+    assert rows["sm_prevenar_20"]["productClass"] == "PCV20" and rows["sm_pneumovax_23"]["productClass"] == "PPV23"
+    assert rows["prevenar"]["productClass"] is None  # 13 and 20 differ: the family does not choose
+    assert "hib" in rows["sm_infanrix_dtpa_ipv_hib"]["antigens"]
+
+
+def test_product_names_drop_strength_and_dosage_form():
+    assert brands.product_name("Comirnaty XFG (30 Mikrogramm)  Injektionsdispersion in einer Fertigspritze") == "Comirnaty XFG"
+    assert brands.product_name("Efluelda Tetra 0.7 ml, Injektionssuspension") == "Efluelda Tetra"

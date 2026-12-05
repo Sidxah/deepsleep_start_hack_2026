@@ -58,6 +58,36 @@ describe("brand table (kb.brandMappings, #52)", () => {
     expect(entry.antigens).toContain("polio");
   });
 
+  const more = [
+    { key: "sm_infanrix_dtpa_ipv", matchRaw: ["Infanrix DTPa-IPV"], labelDescriptorSeen: null, antigens: ["diphtheria", "pertussis", "polio", "tetanus"], productClass: null, isLiveVaccine: null, status: "sourced", citations: [], notes: null },
+    { key: "engerix", matchRaw: ["Engerix"], labelDescriptorSeen: null, antigens: ["hepatitis_b"], productClass: null, isLiveVaccine: null, status: "sourced", citations: [], notes: null },
+    { key: "sm_prevenar_20", matchRaw: ["Prevenar 20"], labelDescriptorSeen: null, antigens: ["pneumococcal_conjugate"], productClass: "PCV20", isLiveVaccine: null, status: "sourced", citations: [], notes: null },
+  ] as BrandMapping[];
+
+  it("a combined product (+Hib) is not read as the shorter product", () => {
+    const entry = interpretLine(line({ sectionType: "dtp_polio", productRaw: "Infanrix DTPa-IPV+Hib" }), 2026, [...brands, ...more]);
+    expect(entry.antigens).not.toEqual(["diphtheria", "pertussis", "polio", "tetanus"]);
+  });
+
+  it("a product outside the eight in the flu section is flagged, not silently blocked", () => {
+    const entry = interpretLine(line({ productRaw: "Engerix-B 20" }), 2026, [...brands, ...more]);
+    expect(entry).toMatchObject({ vaccine: null, antigens: ["hepatitis_b"] });
+    expect(entry.warnings).toContainEqual({ field: "section", reason: "misplaced_section" });
+  });
+
+  it("a brand and a generic word naming two vaccines: neither wins", () => {
+    const entry = interpretLine(line({ productRaw: "Spikevax Grippe" }), 2026, brands);
+    expect(entry).toMatchObject({ vaccine: null, antigens: [] });
+    expect(entry.warnings).toContainEqual({ field: "product", reason: "low_confidence" });
+  });
+
+  it("the pneumococcal class comes from the brand row or a written valence", () => {
+    const fromBrand = interpretLine(line({ sectionType: "other", productRaw: "Prevenar 20" }), 2026, more);
+    expect(fromBrand).toMatchObject({ vaccine: "pneumococcal", productClass: "PCV20" });
+    expect(interpretLine(line({ sectionType: "other", productRaw: "PCV 20 Pneumokokken" }), 2026, more).productClass).toBe("PCV20");
+    expect(interpretLine(line({ sectionType: "other", productRaw: "PCV Pneumokokken" }), 2026, more).productClass).toBeNull();
+  });
+
   it("a brand not yet sourced stays unknown", () => {
     const entry = interpretLine(line({ sectionType: "other", productRaw: "Mencevax" }), 2026, brands);
     expect(entry).toMatchObject({ vaccine: null, antigens: [] });

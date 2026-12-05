@@ -126,7 +126,9 @@ function antigensOf(vaccine: VaccineId, text: string): Antigen[] {
 
 /** Lower case, no accents, no ® or punctuation, single spaces, padded: whole words can be searched. */
 function words(text: string): string {
-  return ` ${text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim()} `;
+  const plain = text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  // "+" stays a word of its own: "Infanrix DTPa-IPV+Hib" must not be read as "Infanrix DTPa-IPV"
+  return ` ${plain.replace(/\+/g, " + ").replace(/[^a-z0-9+]+/g, " ").trim()} `;
 }
 
 /** The sourced brand row (kb.brandMappings, #52) whose spelling appears in the product text; the longest spelling wins. */
@@ -137,7 +139,8 @@ function brandOf(text: string, brands: BrandMapping[]): BrandMapping | null {
     if (brand.status !== "sourced" || !brand.antigens || brand.antigens.length === 0) continue;
     for (const spelling of brand.matchRaw) {
       const needle = words(spelling);
-      if (needle.trim() !== "" && haystack.includes(needle) && (!best || needle.length > best.length)) best = { brand, length: needle.length };
+      const found = haystack.includes(needle) && !haystack.includes(`${needle}+ `); // a longer combined product follows
+      if (needle.trim() !== "" && found && (!best || needle.length > best.length)) best = { brand, length: needle.length };
     }
   }
   return best?.brand ?? null;
@@ -155,6 +158,13 @@ function vaccineOfAntigens(antigens: Antigen[]): VaccineId | null {
   if (has("meningococcal_acwy", "meningococcal_b", "meningococcal_c")) return "meningococcal";
   if (has("tetanus", "diphtheria")) return "dtp_booster";
   return null;
+}
+
+/** A class code of the brand table written in the text ("PCV 20" -> "PCV20"); the codes come from the data, never from here. */
+function pneumococcalClass(text: string, brands: BrandMapping[]): string | null {
+  const compact = text.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const classes = [...new Set(brands.map((brand) => brand.productClass).filter((item): item is string => item !== null))];
+  return classes.find((code) => compact.includes(code)) ?? null;
 }
 
 // ───────────────────────────── Lines ─────────────────────────────
@@ -177,14 +187,20 @@ export function interpretLine(line: BookletLine, todayYear: number, brands: Bran
   const named = [line.productRaw, line.label?.brandRaw, line.label?.descriptorRaw].filter(Boolean).join(" ").trim();
   // The brand table first (Swissmedic list, #52), then generic words ("Grippe", "zona", "dTpa").
   const brand = brandOf(named, brands);
-  const fromProduct = brand ? vaccineOfAntigens(brand.antigens ?? []) : vaccineFromProduct(text);
+  const fromWords = vaccineFromProduct(text);
+  const fromBrand = brand ? vaccineOfAntigens(brand.antigens ?? []) : null;
+  // The brand and the generic words name two different vaccines ("Grippe" next to a COVID brand): neither wins.
+  const contradiction = brand !== null && fromWords !== null && fromWords !== fromBrand;
+  const fromProduct = brand ? fromBrand : fromWords;
   // A product neither in the table nor named by a generic word gets no vaccine at all (not the section's):
   // Confirm cannot validate a guess, the pharmacist corrects it (D27).
   const unknownProduct = !brand && fromProduct === null && named !== "";
-  const vaccine = brand ? fromProduct : unknownProduct ? null : (fromProduct ?? sectionVaccine);
+  const vaccine = contradiction ? null : brand ? fromProduct : unknownProduct ? null : (fromProduct ?? sectionVaccine);
   const warnings: BookletFieldWarning[] = [...line.fieldWarnings];
 
-  if (fromProduct && sectionVaccine && fromProduct !== sectionVaccine) {
+  if (contradiction) warnings.push({ field: "product", reason: "low_confidence" });
+  // A known product of another vaccine (or outside the eight: Engerix in the flu section) in a vaccine's section
+  if ((brand || fromProduct) && !contradiction && sectionVaccine && fromProduct !== sectionVaccine) {
     warnings.push({ field: "section", reason: "misplaced_section" });
   }
   if (vaccine === null && line.sectionType === "unknown") warnings.push({ field: "section", reason: "unknown_section" });
@@ -205,8 +221,9 @@ export function interpretLine(line: BookletLine, todayYear: number, brands: Bran
   const dose = /(\d)/.exec(line.doseNoteRaw ?? "");
   const doseNumber = dose ? Number(dose[1]) : null;
   const documented = !copied;
-  const antigens = brand ? [...(brand.antigens ?? [])] : vaccine ? antigensOf(vaccine, text) : [];
-  const productClass = brand ? brand.productClass : vaccine === "pneumococcal" ? (/ppv/i.test(text) ? "PPV" : /pcv/i.test(text) ? "PCV" : null) : null;
+  const antigens = contradiction ? [] : brand ? [...(brand.antigens ?? [])] : vaccine ? antigensOf(vaccine, text) : [];
+  // Class codes of the pneumococcal product-transition rule (PCV13, PCV15, PCV20, PCV21, PPV23); a bare "PCV" is unknown.
+  const productClass = contradiction ? null : (brand?.productClass ?? (vaccine === "pneumococcal" ? pneumococcalClass(text, brands) : null));
 
   const finalWarnings = uniqueWarnings(warnings);
   return {

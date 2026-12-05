@@ -239,8 +239,15 @@ def check_citation(citation: dict, owner: str, sources: dict[str, dict], evidenc
     elif source.get("origin") == "downloaded" and source.get("file"):  # a saved spreadsheet: cell equality by letter
         provenance = _get(citation, "provenance") or {}
         sheet, row, column = _get(provenance, "sheet"), _get(provenance, "row"), _get(citation, "section")
-        if not isinstance(sheet, str) or not isinstance(row, int) or not isinstance(column, str):
-            return issues + [Issue(owner, "quote", f"{doc_id}: needs provenance.sheet, provenance.row and section (column letter)")]
+        if (
+            not isinstance(sheet, str)
+            or not isinstance(row, int)
+            or isinstance(row, bool)
+            or row < 1
+            or not isinstance(column, str)
+            or re.fullmatch(r"[A-Z]{1,3}", column) is None
+        ):
+            return issues + [Issue(owner, "quote", f"{doc_id}: needs provenance.sheet, provenance.row >= 1 and section = a column letter")]
         cell = evidence.letter_cell(source["file"], sheet, row, column)
         if cell is None:
             issues.append(Issue(owner, "quote", f"{doc_id}: no cell {sheet}!{column}{row}"))
@@ -251,6 +258,20 @@ def check_citation(citation: dict, owner: str, sources: dict[str, dict], evidenc
             Issue(owner, "quote", f"{doc_id}: the text of this source is not in the pack, a quote cannot be verified")
         )
     return issues
+
+
+def check_brand_antigens(mapping: dict, owner: str) -> list[Issue]:
+    """A sourced brand states antigens, and they are those of every ATC code it cites (S01 column I)."""
+    from .brands import ATC_ANTIGENS  # local import: brands reads the Swissmedic file only when called
+
+    if _get(mapping, "status") != "sourced":
+        return []
+    antigens = _get(mapping, "antigens") or []
+    codes = {_get(c, "quote") for c in _get(mapping, "citations", []) or [] if _get(c, "docId") == "S01" and _get(c, "section") == "I"}
+    if not antigens or not codes:
+        return [Issue(owner, "brand", "a sourced brand needs antigens and at least one cited ATC code")]
+    wrong = sorted(code for code in codes if sorted(ATC_ANTIGENS.get(code, [])) != sorted(antigens))
+    return [Issue(owner, "brand", f"antigens {antigens} differ from ATC {code}") for code in wrong]
 
 
 # ───────────────────────────── Rows ─────────────────────────────
@@ -385,6 +406,7 @@ def validate_kb(kb: dict, evidence: Evidence) -> list[Issue]:
         issues.extend(_shape(BrandMapping, mapping, owner))
         for citation in _get(mapping, "citations", []) or []:
             issues.extend(check_citation(citation, owner, sources, evidence))
+        issues.extend(check_brand_antigens(mapping, owner))
     for entry in kb.get("glossary", []):
         owner = f"glossary.{_get(entry, 'id')}"
         issues.extend(_shape(GlossaryEntry, entry, owner))

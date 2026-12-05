@@ -9,12 +9,15 @@ import type {
   ConsultationResult,
   DatePrecision,
   HistoryEntry,
+  IsoDate,
+  KnowledgeBase,
   PartialIsoDate,
   PatientInput,
   VaccineId,
   VaccineVerdict,
 } from "@/lib/contracts";
 import { ref } from "@/i18n/answers";
+import { addYears, isIsoDay, partialBounds } from "./dates";
 
 function precisionOf(date: PartialIsoDate | null): DatePrecision {
   if (date === null) return "unknown";
@@ -46,18 +49,42 @@ export function historyFromReview(review: BookletReview): HistoryEntry[] {
     });
 }
 
+/** The national minimum age of Art. 12a KLV (row N-min-age of the cantonal table, "16 years ..."); null if absent. */
+export function adultAgeOf(kb: KnowledgeBase): number | null {
+  const text = kb.nationalRules.find((rule) => rule.id === "N-min-age")?.ruleText ?? "";
+  const match = /(\d+)\s*(?:years|Jahre|ans)/.exec(text);
+  return match ? Number(match[1]) : null;
+}
+
+/**
+ * A childhood dose (pack README: real cards hold childhood vaccinations to "read but not count for adult
+ * recommendations"): every possible day of the entry falls before the birthday of `adultAge`. The dT
+ * booster is the exception: its next date follows from a dose given at 11-15 years (D01 p14, CASE test 6).
+ */
+function isChildhoodDose(entry: HistoryEntry, adultFrom: IsoDate): boolean {
+  if (entry.vaccine === "dtp_booster") return false;
+  const days = entry.date !== null ? [entry.date] : entry.dateAlternatives;
+  const latest = days.map((day) => (isIsoDay(day) ? day : (partialBounds(day)?.latest ?? null)));
+  return latest.length > 0 && latest.every((day) => day !== null && day < adultFrom);
+}
+
 /**
  * The input of a booklet consultation: birth date and canton from the booklet unless already entered.
  * The canton is inferred from the patient's postcode, so it is the residence canton too (TBE risk area).
  */
-export function inputFromBooklet(review: BookletReview, input: PatientInput): PatientInput {
+export function inputFromBooklet(review: BookletReview, input: PatientInput, adultAge: number | null = null): PatientInput {
+  const birthDate = input.birthDate ?? review.birthDate;
+  const adultFrom = birthDate && adultAge !== null ? addYears(birthDate, adultAge) : null;
+  const history = historyFromReview(review).map((entry) =>
+    adultFrom && entry.documented && isChildhoodDose(entry, adultFrom) ? { ...entry, documented: false } : entry,
+  );
   return {
     ...input,
-    birthDate: input.birthDate ?? review.birthDate,
+    birthDate,
     pharmacyCanton: input.pharmacyCanton ?? review.reading.cantonInferred,
     residenceCanton: input.residenceCanton ?? review.reading.cantonInferred,
     hasVaccinationRecord: "yes",
-    history: historyFromReview(review),
+    history,
     fromBookletId: review.reading.bookletId,
   };
 }

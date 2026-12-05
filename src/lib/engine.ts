@@ -43,6 +43,7 @@ import {
   evaluateCoadministrationAnswer,
   generalWarnings,
   inputFromBooklet,
+  adultAgeOf,
   withUnphotographedSections,
   linkFollowUps,
   orderCards,
@@ -142,7 +143,7 @@ export function createRealBackend(knowledge: KnowledgeBase): EngineBackend {
     getDemoBooklets: () => [], // no demo booklet in the app: real photos only (#7 amendment a)
     readBooklet: (files) => readBookletViaServer(files, newPatientInput().referenceDate, undefined, knowledge.brandMappings),
     evaluateBooklet: (review, input) => {
-      const filled = inputFromBooklet(review, input);
+      const filled = inputFromBooklet(review, input, adultAgeOf(knowledge));
       return withUnphotographedSections(evaluate(filled, knowledge, filled.referenceDate), review);
     },
   };
@@ -199,7 +200,7 @@ export function createHybridBackend(knowledge: KnowledgeBase): EngineBackend {
     evaluateConsultation: evaluateHybrid,
     getDemoBooklets: () => [], // no demo booklet in the app: real photos only (#7 amendment a)
     readBooklet: (files) => readBookletViaServer(files, newPatientInput().referenceDate, undefined, knowledge.brandMappings),
-    evaluateBooklet: (review, input) => withUnphotographedSections(evaluateHybrid(inputFromBooklet(review, input)), review),
+    evaluateBooklet: (review, input) => withUnphotographedSections(evaluateHybrid(inputFromBooklet(review, input, adultAgeOf(knowledge))), review),
   };
 }
 

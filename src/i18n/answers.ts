@@ -586,10 +586,10 @@ export const sentences = {
   }),
   "reason.undocumented_entries_ignored": s<{ count: number }>({
     de: (p) =>
-      `${p.count} ${plural("de", p.count, "Eintrag", "Einträge")} ohne Dokumentation (übertragen oder laut Patient) nicht mitgezählt.`,
+      `${p.count} ${plural("de", p.count, "Eintrag", "Einträge")} aus der Kindheit für die Empfehlung im Erwachsenenalter nicht mitgezählt.`,
     fr: (p) =>
-      `${p.count} ${plural("fr", p.count, "inscription non documentée (recopiée ou selon le patient) non comptée", "inscriptions non documentées (recopiées ou selon le patient) non comptées")}.`,
-    en: (p) => `${p.count} ${p.count === 1 ? "entry" : "entries"} without documentation (copied or reported by the patient) not counted.`,
+      `${p.count} ${plural("fr", p.count, "inscription de l'enfance non comptée", "inscriptions de l'enfance non comptées")} pour la recommandation à l'âge adulte.`,
+    en: (p) => `${p.count} childhood ${p.count === 1 ? "entry" : "entries"} not counted for the adult recommendation.`,
   }),
   "reason.entries_without_date_ignored": s<{ count: number }>({
     de: (p) =>

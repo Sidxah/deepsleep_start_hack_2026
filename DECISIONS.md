@@ -94,19 +94,48 @@
 - **Analogy**: when two road signs disagree, you take the lower speed limit and tell the driver why.
 - **Code**: `pipeline/navkb/conflicts.py`, `Conflict` / `AppliedConflict` in `src/lib/contracts.ts` · **Partner quote**: —
 
-### D6 — Vision model for the booklet reader: Nebius vs Gemini (Sat <hh:mm>, tech lead + B)
-- **Question**: which vision model transcribes the booklets best into strict JSON?
-- **Options tested** (12 images, 5 booklets, 68 entries, gold = `eval/gold/booklets/`, from `docs/case/DATA_MAP.md` §6):
+### D6 — Booklet reader: Kimi-K3 reads, Inkling-2-Small re-reads, code turns every disagreement into a warning (Sat 16:00, WilenYaici, #27)
+- **Question**: which vision setup transcribes the booklets so that no wrong reading reaches the pharmacist silently, fast enough for the counter?
+- **Reference**: `eval/gold/booklets/` (12 booklets, 28 photos, 184 entries, no names), read on the photos and re-read by independent readers; 1 error of the first reference found and fixed (B3-11 is "LP.8.1"; corrections log in `eval/gold/booklets/README.md`). Split fixed before any model output: tuning B1, B2, B3, B7, B8, R1 (85 entries); held-out B4, B5, B9, B10, B11, R2 (99 entries), measured once with a frozen configuration.
+- **Bench**: `bun eval/booklets.ts` runs the shipped code (`src/server/booklet-read.ts`, prompt `booklet-prompt.ts`, strict zod `booklet-schema.ts`). An error is "flagged" when the line carries a warning on that field, "silent" otherwise; a false alert is a blocking warning (date, product, dose note) on a line read entirely right.
+- **Options tested** (tuning set, one model, prompt v1, Sat ~15:00):
 
-  | Option | Date exact (/68) | Product exact (/68) | Hard entries flagged (B1-12, B4-13) | Valid JSON | p50 latency | Verdict |
+  | Option | Found /85 | Silent wrong dates | Silent wrong lots | Silent wrong columns | Booklet p50 / p95 | ct per photo |
   |---|---|---|---|---|---|---|
-  | Nebius vision model (TO FILL) | TO MEASURE | TO MEASURE | TO MEASURE | TO MEASURE | TO MEASURE | TO DECIDE |
-  | Gemini (TO FILL, only if key exists) | TO MEASURE | TO MEASURE | TO MEASURE | TO MEASURE | TO MEASURE | TO DECIDE |
+  | Kimi-K3, reasoning low | 85 | 1 (B1-12) | 3 | 1 | 9.3 / 16.8 s | 3.2 |
+  | Kimi-K3, default reasoning | 14 (10 of 14 photos timed out at 20 s) | | | | 40 s | out |
+  | muse-spark-open, low | 85 | 3 | 4 | 8 | 6.9 / 10.3 s | 1.1 |
+  | Inkling-2-Small, no reasoning | 84 | 2 | 7 | 5 | 7.6 / 12.9 s | 0.26 |
+  | Qwen3.8-27B, no thinking | 85 | 2 | 7 | 18 | 3.4 / 4.5 s | 0.66 |
+  | GLM-5.3-Flash, low | 84 | 1 | 7 | 9 | 9.5 / 15.1 s | 0.14 |
+  | **Kimi-K3 low + Inkling re-read (merge simulated, 20 s deadline applied)** | 85 | **0** | **0** | **0** | 11.2 / 16.8 s | 3.5 |
+  | muse-spark + Inkling (simulated, deadline applied) | 85 | 0 | 0 | 0 | 8.1 / 12.9 s | 1.4 |
+  | Kimi-K3 low + Inkling, live (prompt v1, Sat 15:05) | 85 | 0 | 0 | 0 | 7.8 / 16.8 s | 3.4 |
+  | Kimi-K3 at 1600 / 1280 px | more lot and date errors, no reliable speed gain | | | | | |
 
-- **Decision**: TO DECIDE after measurement. Default = Nebius (sponsor).
-- **Watch out**: transcribe, not interpret; unreadable → null; low confidence reported. 20 s timeout, one retry, then "information missing".
-- **Analogy**: two typists on the same pages; we keep the one who makes fewer mistakes and admits when they cannot read.
-- **Code**: `src/server/booklet.ts`, `eval/booklets.ts` · **Partner quote**: —
+- **Decision**: Kimi-K3 (`reasoning_effort: low`) transcribes; Inkling-2-Small (`reasoning_effort: none`) reads the same photo in parallel. Code, never the model, turns every disagreement on date, product, card columns or lot into a warning (the other date goes into `dateReadingsRaw`); a row seen by one model only is kept and flagged; an impossible day or month and a 4-digit year after the current one are flagged (a 2-digit future year or a later day of this year is not checked: left to T07, which knows the birth date); a photo either model calls "poor" (rotated, tilted, blurred, cut off) has every date flagged; a birth date or postcode read by one model only is flagged; after 20 s the reading that arrived is used alone with every line and the header flagged. Original photo size. Kimi + Inkling chosen over muse + Inkling (faster) because its first reading is more often right (dates 84 vs 83/85, card columns 30 vs 23/31), so fewer lines to correct.
+- **Prompt**: v1 kept as base; v2 (omit empty keys) rejected: longer outputs, slower, a silent lot error. v3 (= v1 + `photoQuality`) adopted: on a photo rotated 90°, both models misread B3-10 the same way ("2.10.25" for 21.10.25, silent in v1, flagged in v3); no extra flag on the good tuning photos.
+- **Robustness** (B2 + B3, 24 entries, v1): tilted 5°: 0 silent; JPEG quality 20: 0 silent; 800 px wide: 0 silent date; rotated 90°: 1 silent date in v1, 0 in v3.
+- **Measured on the held-out set** (frozen config, commit bd52180, runs 1-2 at Sat 15:37 and 15:38; run 3 at 15:47 after the code review, with two reader fixes that do not change the transcription: an unreadable date no longer pairs with a dateless row, the deadline timer is cleared; run 3 also records each model call; run 4 at 16:00 after a second review of the whole branch, with fixes that only add warnings: month words compared, whole product names compared, the check model's low date confidence kept, a birth date or postcode read by one model only flagged):
+
+  | | Run 1 | Run 2 | Run 3 | Run 4 | Target |
+  |---|---|---|---|---|---|
+  | Entries found | 99/99 | 99/99 | 99/99 | 99/99 | |
+  | Invented entries | 0 | 0 | 0 | 0 | 0 |
+  | Silent wrong dates / products / lots / columns | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 0 |
+  | Silent missed entries | 0 | 0 | 0 | 0 | 0 |
+  | Birth date and postcode | 6/6 and 6/6 right | 6/6 and 6/6 right | 6/6 and 6/6 right | 6/6 and 6/6 right | 0 silent |
+  | Model calls answered with valid JSON (strict zod) | not recorded per model | not recorded per model | Kimi 14/14, Inkling 11/11 answered in time | Kimi 14/14, Inkling 5/5 answered in time | 100 % |
+  | Blocking false alerts | 18/99 (18 %) | 33/99 (33 %) | 26/99 (26 %) | 55/99 (56 %) | ≤ 20 % |
+  | Photos where Inkling missed the 20 s deadline | 1/14 (no check usage) | 4/14 (no check usage) | 3/14 (recorded) | 9/14 (recorded) | |
+  | Booklet read time p50 / p95 (photos in parallel) | 14.8 / 20.0 s | 19.0 / 20.0 s | 15.8 / 20.0 s | 20.0 / 20.0 s | p95 ≤ 10 s |
+  | Cost per photo (US ct; late calls are billed but not counted) | ≥ 3.7 | ≥ 3.7 | ≥ 3.6 | ≥ 3.4 | |
+
+- **Targets missed, as measured**: reading time (p95 20 s, the deadline; per-photo p50 13.1 s in run 1 against 5.5 s in the live tuning run of 15:05, file `eval/out/booklets/dual-v1.json`: Nebius load varies) and false alerts in runs 2, 3 and 4 (33 %, 26 % and 56 %: a photo not cross-checked in time has every line flagged; in run 4 Inkling missed the deadline on 9 of 14 photos, so most of the rise comes from Nebius latency, and the share due to the new warnings is not separated). Product fields are scored by keywords; lots compare letter O and digit 0 as equal; a lot warning is shown but does not block (no verdict uses the lot), to be applied in T07 (#7).
+- **Scoring changed after runs 1-2** (Sat 15:41, before run 3): card columns are matched in either language of the bilingual header ("Starrkrampf - Tetanus"). Runs 1-2 were re-scored from their saved readings; no silent result changed (columns silent 0 before and after).
+- **Watch out**: "flagged" means a warning in the server output. Blocking at the counter needs T07 to turn every blocking warning (date, product, dose note, birth date, postcode) into `needsPharmacistConfirmation` (#7). A header disagreement keeps only the first model's value (the other is not shown yet). 28 Kimi calls at once saturate Nebius (timeouts): read one booklet at a time. The reading of B1-12 ("19/1?.16") is flagged only because the two models disagree. Childhood entries of R1/R2 and the postcode-to-canton step are T07 (#7).
+- **Analogy**: two typists copy the same page; wherever their copies differ, the pharmacist looks.
+- **Code**: `src/server/booklet-read.ts`, `booklet-prompt.ts`, `booklet-schema.ts`, `src/server/llm.ts`, `eval/booklets.ts`, `eval/gold/booklets/` · **Partner quote**: —
 
 ### D7 — knowledge.json with verbatim-quote validation (Fri <hh:mm>, tech lead)
 - **Question**: how do we prove every rule comes from an official passage?
@@ -269,7 +298,29 @@
 - **Watch out**: the gold encodes CASE.md's expectations, including the TO VERIFY items in their stricter reading; the mentors may change them. Parity checks digits, not wording.
 - **Code**: `eval/runner.ts`, `eval/run.ts`, `eval/run.test.ts`, `pipeline/navkb/candidate.py` (`load_test_score`)
 
-### D22 — Front V3: one page, the form first, then the answer (Sat 15:50, tech lead)
+### D22 — Nebius wrapper: plain fetch, one extra attempt, JSON object mode (Sat 12:12, WilenYaici, T05 #5)
+- **Numbering**: #5 asks for D19; D19 and D20 were taken, written as D21; renumbered D22 at the merge into main (main's D21 is the eval runner).
+- **Question**: how does the server call Nebius so that a slow, down or confused model never turns into a guessed value?
+- **Alternatives**: OpenAI SDK (new dependency for one POST) vs plain `fetch` (chosen: Worker-safe, nothing to install). Separate budgets for retry and repair (up to 3 calls, 60 s) vs one extra attempt in total (chosen: matches `LlmCallMeta.retries: 0 | 1`, at most 2 calls, 40 s). `response_format` `json_schema` vs `json_object`: the Nebius API reference lists `json_schema` but the same field says "Only {'type': 'json_object'} or {'type': 'text' } is supported", so `json_object` is the default and `json_schema` is sent only when a caller passes a schema; zod is the gate either way.
+- **Decision**: `src/server/llm.ts` `callNebiusJson`: `POST https://api.tokenfactory.nebius.com/v1/chat/completions`, `temperature: 0`, `AbortSignal.timeout(20000)` per attempt. Timeout, network error, HTTP 5xx or 429 → one retry; invalid JSON or zod failure → one repair re-ask; then `fallbackUsed: true` with `error` timeout / http_error / invalid_json. Other 4xx (400, 401, 402 out of credit, 404 unknown model, 413, 422) → no retry. Missing key or model → no call. No `console.*` in the file. `/api/ping` returns booleans and the model id, never a key.
+- **Why (with the number)**: 7 unit tests with a stubbed `fetch` (timeout twice, repair, two invalid answers, fenced JSON, 5xx then OK, 400 no retry, missing key, no log); `bun run test` 198/198; `curl /api/ping` without `.env` → `{"ok":true,"hasNebiusKey":false,"hasElevenLabsKey":false,"model":null}`, 0 key pattern in the body. Live latency: TO MEASURE.
+- **Model**: TO DECIDE at key setup with `GET /v1/models` (never DeepSeek-R1). Serverless vision models listed in the public catalog on 05.12.2026 include `nvidia/Nemotron-3.5-Super-VL`, `Qwen/Qwen3.8-27B`, `zai-org/GLM-5.4` and `thinkingmachines/Inkling-2-Small` (the last two tagged JSON mode); most are tagged "reasoning", which may push latency toward the 20 s timeout: measure in T27 (D6).
+- **Watch out**: `strict` json_schema enforcement and base64 data-URL images are not verified live yet (needs the key). On a Cloudflare Worker deploy, `process.env` needs the deploy target's env binding (T02).
+- **Code**: `src/server/llm.ts`, `src/server/llm.test.ts`, `src/routes/api/ping.ts` · **Partner quote**: —
+### D23 — Data pack update of 05.12 taken into the pipeline (Sat 14:31, WilenYaici, #63)
+- **Numbering**: written as D22; renumbered D23 at the merge into main.
+- **Question**: GSK updated the pack (Drive, 05.12 13:44): 7 booklets (B7-B11 fictional, R1 and R2 real anonymised cards), the plan in French (D06) and Italian (D07), a new README and a new `04_Sources_metadata.xlsx`. The new metadata stopped pipeline 1: how do we take it in without changing any rule?
+- **Alternatives**: keep the old metadata file (the pack in the repo would no longer match GSK's); take the new pack and fix the three parsing gaps (chosen).
+- **Decision**:
+  - `excel.py`: booklet rows matched by `[BR]n.n` (B10.x, B11.x, R1.x and R2.x were read as sources); month names in German, French and Italian for the "Date / version" column ("Février 2026", "Febbraio 2026").
+  - `DocId` gains `D06` and `D07` (contracts.ts, schema.ts, constants.py, kept in sync by `test_models.py`). They are sources only: no rule cites them yet.
+  - The pack files are committed in the private repo only, like the rest of the pack.
+- **Measured**: with the new metadata and the old code, 10 pytest failed and 60 errors; with the old metadata, 129 passed. After the fix: 130 pytest passed (129 + 1 month-name test), `kb:validate` OK (32 sources, 234 citations), `kb:check` OK, `bun run test` 191/191, `tsc` clean, build OK. `knowledge.json` diff against `main`: `sources` 30 → 32 and `sourcesSha256` only; rules, permissions and conflicts unchanged.
+- **Watch out**: the README now says R1 and R2 contain childhood vaccinations that must be read but not counted for adult recommendations (T07). French answers can now cite D06, the official French text (D4 "Watch out"), once a rule row carries it (Rayane's lane).
+- **Code**: `pipeline/navkb/excel.py`, `pipeline/navkb/constants.py`, `src/lib/contracts.ts`, `src/knowledge/schema.ts`, `src/knowledge/knowledge.json`
+
+### D24 — Front V3: one page, the form first, then the answer (Sat 15:50, tech lead)
+- **Numbering**: written as D22 on the front branch; renumbered D24 at the merge of main (main already holds D22, the Nebius wrapper, and D23, the data pack update).
 - **Question**: how does the pharmacist get the answer in under 30 s without learning five screens?
 - **Alternatives**: keep the five separate screens (home, consultation, result, booklet, explain); a chat as the entry point (rejected by the team: the pharmacist fills a form, no chatbot); one page `/` with two states (chosen): two buttons side by side, "Scan the booklet" and "Fill in the form" (the form is shown only after the second one); then the answer, with a box that recaps the patient above a contents list on the left. A round icon opens a chat panel for further questions.
 - **Decision**:
@@ -291,7 +342,8 @@
 - **Analogy**: one counter form, then one answer sheet; the patient's card stays pinned on the left.
 - **Code**: `src/components/flow/`, `src/routes/index.tsx`, `src/components/app/AppHeader.tsx`, `src/styles.css`, `src/test/flow.test.tsx`, `docs/design/v3/` · **Partner quote**: —
 
-### D23 — Patient sheet as a PDF with our theme, QR code to an anonymous sheet (Sat 15:50, tech lead)
+### D25 — Patient sheet as a PDF with our theme, QR code to an anonymous sheet (Sat 15:50, tech lead)
+- **Numbering**: written as D23 on the front branch; renumbered D25 at the merge of main.
 - **Question**: how does the patient leave with the explanation, in our visual identity, without any consultation data in a link?
 - **Alternatives**: browser print only (the result depends on the browser, no file to open on a phone); a PDF made on the server (the Cloudflare Worker runtime has no headless browser, and the consultation would leave the device); `@react-pdf/renderer` 4.9.2 in the browser, loaded on demand (chosen).
 - **Decision**:
@@ -315,8 +367,10 @@
 | Sat 11:30 | Engine latency, 100 runs over the gold cases (laptop) | p50 0.80 ms, p95 2.83 ms | `bun run eval` (D21) |
 | Sat 04:35 | Engine time, first cold evaluation (booklet B2, 8 cards) | 16.84 ms | `bun run eval/demo-b2.ts`, 1 run, laptop (D18) |
 | Sat 04:35 | Client chunks after the engine | main 651.89 kB (204.71 gzip); knowledge 343.27 kB (23.11 gzip), lazy | `bun run build` (D18) |
-|  | p50 LLM latency |  |  |
-|  | Valid JSON rate |  |  |
+| Sat 15:37 | Booklet reader, held-out (99 entries, 4 runs): silent errors | 0, 0, 0 and 0 | `bun eval/booklets.ts --split held-out` (D6) |
+| Sat 15:37 | Booklet read time p50 / p95, photos in parallel | 14.8 / 20.0 s, 19.0 / 20.0 s, 15.8 / 20.0 s, 20.0 / 20.0 s | same runs (D6) |
+| Sat 15:47 | Valid JSON rate (strict zod), per model call answered in time | Kimi 14/14, Inkling 11/11 | run 3 (D6) |
+| Sat 15:37 | Cost per photo (Kimi-K3 + Inkling-2-Small) | ≥ 3.6 US ct | same runs, catalog prices of 05.12 (D6) |
 |  | Time to first audio (voice) |  |  |
 |  | Time per unit: baseline vs our product |  |  |
 |  | Cost per call / per user per month |  |  |
@@ -324,6 +378,7 @@
 ## 4. Surprises (= "the result that surprised us")
 
 - 114 green tests did not see it: reading 10 random extracted pages against the PDF found two reading-order defects in the text extraction (D14). Fixed before any rule was extracted.
+- Our own booklet reference was wrong once: B3-11 reads "LP.8.1" (the second dot sits low). The morning bench had counted two models as "correcting" the variant when they read it right; an independent re-read of the photo caught it (D6).
 - The measured computing time stored inside the result made two evaluations of the same input unequal: one front-end test on `main` failed on the trial merge (163/164). The time now lives outside the result (D18).
 -
 

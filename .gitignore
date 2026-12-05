@@ -51,3 +51,5 @@ __pycache__/
 
 # Eval reports (T26): local latency; test-score.json is committed
 eval/out/report.*
+# booklet bench raw readings (never committed)
+eval/out/booklets/

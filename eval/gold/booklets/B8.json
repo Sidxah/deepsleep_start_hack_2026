@@ -1,0 +1,201 @@
+{
+ "id": "B8",
+ "canton": "GE",
+ "language": "fr",
+ "layout": "card",
+ "split": "tuning",
+ "note": "Reference transcription, read on the photo (docs/case/data/03_Vaccination_booklets). No names or addresses. dates = accepted ISO readings (several = ambiguous); product = keywords that must appear; lot null = no lot; lotUnclear = lot not scored; mustFlag = the reader must raise a warning; mustRead = exact text expected; columns = antigen columns marked X (card layout); child = childhood entry (README: read, not counted for adult recommendations).",
+ "pages": [
+  "p1",
+  "p2"
+ ],
+ "header": {
+  "birthDate": "1958-07-22",
+  "postcode": "1205"
+ },
+ "entries": [
+  {
+   "id": "B8-01",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "1988-05-12"
+   ],
+   "product": [
+    "td-pur"
+   ],
+   "lot": "3381",
+   "columns": [
+    "diph",
+    "tétanos"
+   ]
+  },
+  {
+   "id": "B8-02",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "2008-09-03",
+    "2008-07-03"
+   ],
+   "product": [
+    "boostrix"
+   ],
+   "lot": "AC37B140CA",
+   "lotUnclear": true,
+   "exp": "06.2010",
+   "columns": [
+    "diph",
+    "tétanos",
+    "coqueluche"
+   ],
+   "trap": "month written 09 with an open 9, may read 07"
+  },
+  {
+   "id": "B8-03",
+   "page": 0,
+   "section": "basic",
+   "dates": [
+    "2024-10-21"
+   ],
+   "product": [
+    "prevenar"
+   ],
+   "lot": null,
+   "lotUnclear": true,
+   "exp": "03.2026",
+   "columns": [
+    "pneumo"
+   ]
+  },
+  {
+   "id": "B8-04",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2015-04-14"
+   ],
+   "product": [
+    "encepur"
+   ],
+   "lot": null,
+   "lotUnclear": true,
+   "columns": [
+    "encéphalite"
+   ],
+   "trap": "two dates in one row"
+  },
+  {
+   "id": "B8-05",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2015-05-16"
+   ],
+   "product": [
+    "encepur"
+   ],
+   "lot": null,
+   "lotUnclear": true,
+   "columns": [
+    "encéphalite"
+   ],
+   "trap": "two dates in one row"
+  },
+  {
+   "id": "B8-06",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2016-03-21"
+   ],
+   "product": [
+    "encepur"
+   ],
+   "lot": "312004A",
+   "lotUnclear": true,
+   "columns": [
+    "encéphalite"
+   ]
+  },
+  {
+   "id": "B8-07",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2025-03-10"
+   ],
+   "product": [
+    "shingrix"
+   ],
+   "lot": "AZOSE40AA",
+   "exp": "05.2027",
+   "columns": [
+    "zona"
+   ]
+  },
+  {
+   "id": "B8-08",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2025-05-12"
+   ],
+   "product": [
+    "shingrix"
+   ],
+   "lot": "AZOSE42AC",
+   "exp": "07.2027",
+   "columns": [
+    "zona"
+   ]
+  },
+  {
+   "id": "B8-09",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2024-10-18"
+   ],
+   "product": [
+    "efluelda"
+   ],
+   "lot": null,
+   "columns": [
+    "grippe"
+   ],
+   "trap": "handwritten column header Grippe"
+  },
+  {
+   "id": "B8-10",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2025-10-20"
+   ],
+   "product": [
+    "efluelda"
+   ],
+   "lot": null,
+   "columns": [
+    "grippe"
+   ]
+  },
+  {
+   "id": "B8-11",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2024-11-05"
+   ],
+   "product": [
+    "kp.2"
+   ],
+   "lot": null,
+   "columns": [
+    "covid"
+   ],
+   "trap": "handwritten column header Covid"
+  }
+ ]
+}

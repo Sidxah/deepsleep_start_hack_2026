@@ -55,7 +55,7 @@ describe("facade: knowledge", () => {
     expect(knowledge.knowledgeVersion).not.toMatch(/mock/);
     expect(Object.keys(knowledge.cantonPermissions)).toHaveLength(208);
     expect(knowledge.conflicts).toHaveLength(108);
-    expect(knowledge.sources).toHaveLength(30);
+    expect(knowledge.sources).toHaveLength(32); // 30 + D06, D07 (pack of 05.12)
     const parsed = knowledgeBaseSchema.safeParse(knowledge);
     expect(parsed.success ? [] : parsed.error.issues).toEqual([]);
   });

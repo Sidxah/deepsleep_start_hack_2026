@@ -1,0 +1,112 @@
+{
+ "id": "B2",
+ "canton": "NE",
+ "language": "fr",
+ "layout": "booklet",
+ "split": "tuning",
+ "note": "Reference transcription, read on the photo (docs/case/data/03_Vaccination_booklets). No names or addresses. dates = accepted ISO readings (several = ambiguous); product = keywords that must appear; lot null = no lot; lotUnclear = lot not scored; mustFlag = the reader must raise a warning; mustRead = exact text expected; columns = antigen columns marked X (card layout); child = childhood entry (README: read, not counted for adult recommendations).",
+ "pages": [
+  "p1-2",
+  "p3-4"
+ ],
+ "header": {
+  "birthDate": "1959-08-02",
+  "postcode": "2000"
+ },
+ "entries": [
+  {
+   "id": "B2-01",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1977"
+   ],
+   "product": [
+    "tétanos"
+   ],
+   "lot": null,
+   "note": "recopi",
+   "trap": "copied entry, no stamp"
+  },
+  {
+   "id": "B2-02",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "1984-05-14"
+   ],
+   "product": [
+    "td"
+   ],
+   "lot": null
+  },
+  {
+   "id": "B2-03",
+   "page": 0,
+   "section": "dtp_polio",
+   "dates": [
+    "2004-09-07"
+   ],
+   "product": [
+    "td-pur"
+   ],
+   "lot": "4402312C",
+   "exp": "06.2006"
+  },
+  {
+   "id": "B2-04",
+   "page": 1,
+   "section": "influenza",
+   "dates": [
+    "2024-10-21"
+   ],
+   "product": [
+    "vaxigrip",
+    "tetra"
+   ],
+   "lot": "X3K521V",
+   "exp": "06.2025"
+  },
+  {
+   "id": "B2-05",
+   "page": 1,
+   "section": "influenza",
+   "dates": [
+    "2025-11-03"
+   ],
+   "product": [
+    "vaxigrip"
+   ],
+   "lot": "Y1M207V",
+   "exp": "06.2026"
+  },
+  {
+   "id": "B2-06",
+   "page": 1,
+   "section": "influenza",
+   "dates": [
+    "2025-11-03"
+   ],
+   "product": [
+    "spikevax"
+   ],
+   "lot": "3008471",
+   "mustRead": "lp.8.1",
+   "trap": "COVID written in the flu section"
+  },
+  {
+   "id": "B2-07",
+   "page": 1,
+   "section": "other",
+   "dates": [
+    "2026-10-15"
+   ],
+   "product": [
+    "shingrix"
+   ],
+   "lot": "AZOSE21BB",
+   "exp": "03.2028",
+   "note": "1re dose"
+  }
+ ]
+}

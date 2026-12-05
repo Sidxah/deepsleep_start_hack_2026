@@ -106,7 +106,7 @@ def read_metadata_rows(path: Path = SOURCES_METADATA) -> list[MetadataRow]:
 
 
 def pdf_documents(rows: list[MetadataRow] | None = None) -> list[MetadataRow]:
-    """The official PDF documents of the pack (ids D01..D05), in metadata order."""
+    """The official PDF documents of the pack (ids D01..D07), in metadata order."""
     rows = read_metadata_rows() if rows is None else rows
     return [row for row in rows if row.file_name.lower().endswith(".pdf")]
 

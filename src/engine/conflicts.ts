@@ -3,17 +3,15 @@
  * Nothing is resolved silently: every conflict of the cantonal row is listed with the policy that
  * was applied and whether it changes the answer for this person.
  *
- * Two presentation fixes live here, without changing the stored conflict:
- *  - a pharmaSuisse value is cited from the pharmaSuisse document itself (its legend), not from the
- *    cell of the cantonal table that copies it (glossary entries "pharmasuisse.legend.Y|N|F");
- *  - every value gets a readable source label (`valueLabels`), so the screen does not print raw ids.
+ * The stored conflict is shown unchanged (the pipeline already cites a pharmaSuisse value from the
+ * legend of the pharmaSuisse document, D04 page 1); every value gets a readable source label
+ * (`valueLabels`), so the screen does not print raw ids.
  */
 import type {
   AppliedConflict,
   Citation,
   Conflict,
   KnowledgeBase,
-  PermissionLabel,
   TemplateRef,
   VerdictStatus,
 } from "@/lib/contracts";
@@ -23,36 +21,7 @@ import type { PermissionResult } from "./permission";
 /** An applied conflict with one readable source label per value (same order as `conflict.values`). */
 export type LabelledConflict = AppliedConflict & { valueLabels: TemplateRef[] };
 
-const LABEL_CODES: Record<PermissionLabel, "Y" | "N" | "F"> = {
-  Allowed: "Y",
-  "Not in cantonal list": "N",
-  "Follow-up doses only": "F",
-};
-
 const ACTIONABLE: readonly VerdictStatus[] = ["due", "booster_due", "catch_up_needed", "not_yet_due"];
-
-function isPermissionLabel(value: string): value is PermissionLabel {
-  return Object.prototype.hasOwnProperty.call(LABEL_CODES, value);
-}
-
-/** The passage of the pharmaSuisse document that defines a permission label, if the glossary has it. */
-function pharmaSuisseLegend(kb: KnowledgeBase, label: PermissionLabel): Citation | null {
-  return kb.glossary.find((entry) => entry.id === `pharmasuisse.legend.${LABEL_CODES[label]}`)?.citation ?? null;
-}
-
-/** Same conflict, with pharmaSuisse permission values cited from the pharmaSuisse document. */
-export function citeFromSourceDocument(conflict: Conflict, kb: KnowledgeBase): Conflict {
-  let changed = false;
-  const values = conflict.values.map((entry) => {
-    const copiedFromTable = entry.citation !== null && entry.citation.docId !== entry.sourceId;
-    if (!copiedFromTable || !isPermissionLabel(entry.value)) return entry;
-    const legend = pharmaSuisseLegend(kb, entry.value);
-    if (!legend || legend.docId !== entry.sourceId) return entry;
-    changed = true;
-    return { ...entry, citation: legend };
-  });
-  return changed ? { ...conflict, values } : conflict;
-}
 
 /** A readable name for the source of one conflict value. */
 export function sourceLabel(sourceId: string, kb: KnowledgeBase): TemplateRef {
@@ -63,12 +32,11 @@ export function sourceLabel(sourceId: string, kb: KnowledgeBase): TemplateRef {
 }
 
 function labelled(conflict: Conflict, impactsThisPatient: boolean, applied: TemplateRef, kb: KnowledgeBase): LabelledConflict {
-  const shown = citeFromSourceDocument(conflict, kb);
   return {
-    conflict: shown,
+    conflict,
     impactsThisPatient,
     applied,
-    valueLabels: shown.values.map((entry) => sourceLabel(entry.sourceId, kb)),
+    valueLabels: conflict.values.map((entry) => sourceLabel(entry.sourceId, kb)),
   };
 }
 

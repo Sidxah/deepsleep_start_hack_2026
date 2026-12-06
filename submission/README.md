@@ -6,7 +6,7 @@ This folder replaces the ZIP file that the submission platform did not accept. E
 
 ## Open these first
 
-1. **Technical defense** (PDF): why each choice was made, with the measurement behind it → [`../defense/defense.pdf`](../defense/defense.pdf) (LaTeX source: [`../defense/defense.tex`](../defense/defense.tex))
+1. **Technical defense** (PDF): why each choice was made, with the measurement behind it → [`01_Technical_defense.pdf`](01_Technical_defense.pdf) (same file as `defense/defense.pdf`; LaTeX source: [`../defense/defense.tex`](../defense/defense.tex))
 2. **Live app** → https://pharmasee.sidahmedbouamama.workers.dev
 3. **Demo video** → submitted with the project on app.hackleague.org
 

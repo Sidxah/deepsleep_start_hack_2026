@@ -18,7 +18,7 @@ This folder replaces the ZIP file that the submission platform did not accept. E
 | Decision log: every number we quote | [`../DECISIONS.md`](../DECISIONS.md) |
 | The case, the judging criteria and the acceptance tests | [`../CASE.md`](../CASE.md) |
 | Architecture | [`../docs/case/ARCHITECTURE.md`](../docs/case/ARCHITECTURE.md) |
-| Pitch slides (open `01-demo.html` in a browser) | [`../docs/slides/`](../docs/slides/) |
+| Pitch slides (open `00-problem.html` in a browser) | [`../docs/slides/`](../docs/slides/) |
 | The app (TanStack Start, TypeScript) | [`../src/`](../src/) |
 | The rules engine, run in the browser | [`../src/engine/`](../src/engine/) |
 | The knowledge base built from the official sources | [`../src/knowledge/knowledge.json`](../src/knowledge/knowledge.json) |

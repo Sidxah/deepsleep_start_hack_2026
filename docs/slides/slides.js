@@ -4,11 +4,11 @@
 (function () {
   var ORDER = [
     '00-problem.html',
-    '01-demo.html',
     '02-technical-design.html',
     '03-agent.html',
     '04-safety.html',
     '05-accuracy.html',
+    '01-demo.html',
     '06-benefits-and-adoption.html',
     '07-final.html'
   ];

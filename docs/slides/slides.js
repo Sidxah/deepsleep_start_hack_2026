@@ -4,12 +4,13 @@
 (function () {
   var ORDER = [
     '01-demo.html',
-    '02-technical-design.html',
-    '03-agent.html',
-    '04-safety.html',
-    '05-accuracy.html',
-    '06-benefits-and-adoption.html',
-    '07-final.html'
+    '02-safety.html',
+    '03-knowledge-base.html',
+    '04-technical-design.html',
+    '05-agent.html',
+    '06-accuracy.html',
+    '07-benefits-and-adoption.html',
+    '08-final.html'
   ];
 
   var here = location.pathname.split('/').pop() || 'index.html';

@@ -25,16 +25,15 @@
         </div>
         <h1>Demo</h1>
         <div class="demo-video" id="demo-box">
-          <video id="demo-video" src="demo.mp4" playsinline preload="auto"></video>
+          <video id="demo-video" src="demo.mp4" autoplay playsinline preload="auto"></video>
           <div class="sound-hint off" id="sound-hint">Click for sound</div>
         </div>
       </section>
     </div>
     <script>
-      // Demo video: starts by itself when the slide opens, from 0:25 (the PharmaSee intro; the problem is on the slide before).
+      // Demo video: starts by itself from the beginning when the slide opens.
       // Browsers may refuse sound without a click: then it plays muted and a left click turns the sound on or off.
       (function () {
-        var START = 25;
         var box = document.getElementById("demo-box");
         var video = document.getElementById("demo-video");
         var hint = document.getElementById("sound-hint");
@@ -44,9 +43,6 @@
         }
 
         function start() {
-          try {
-            video.currentTime = START;
-          } catch (e) {}
           var p = video.play();
           if (p && p.catch) {
             p.catch(function () {
@@ -78,6 +74,14 @@
 
         if (video.readyState >= 1) start();
         else video.addEventListener("loadedmetadata", start, { once: true });
+
+        // Coming back to this slide (browser back/forward cache): start again from the beginning.
+        window.addEventListener("pageshow", function (e) {
+          if (e.persisted) {
+            video.currentTime = 0;
+            start();
+          }
+        });
       })();
     </script>
     <script src="slides.js"></script>

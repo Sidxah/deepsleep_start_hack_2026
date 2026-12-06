@@ -136,7 +136,7 @@ h1 {
 .muted { color: var(--muted); }
 .faint { color: var(--faint); }
 
-/* ---------- Slide 2: decision trees ---------- */
+/* ---------- Slide 4: decision trees ---------- */
 .platform { margin-top: 20px; flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .platform .row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .legend { font-size: 14px; color: var(--muted); white-space: nowrap; }
@@ -184,7 +184,7 @@ h1 {
 .contents div { font-size: 14px; color: var(--muted); line-height: 1.45; }
 .contents b { display: block; color: var(--ink); font-size: 15px; font-weight: 600; margin-bottom: 2px; }
 
-/* ---------- Slide 3: maintenance agent ---------- */
+/* ---------- Slide 5: maintenance agent ---------- */
 .status-bar {
   margin-top: 16px;
   display: flex;
@@ -280,7 +280,100 @@ h1 {
 .event.warn { border-color: var(--doctor); }
 .event.warn .k { color: var(--doctor); }
 
-/* ---------- Slide 4: safety by design ---------- */
+/* ---------- Slide 3: knowledge base ---------- */
+.kb-claim {
+  position: absolute;
+  left: 56px;
+  right: 56px;
+  top: 150px;
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 30px;
+  line-height: 1.3;
+  color: var(--muted);
+}
+.kb-mark {
+  color: var(--ink);
+  padding: 0 4px;
+  margin: 0 -4px;
+  border-radius: 4px;
+  background-image: linear-gradient(var(--ok-soft), var(--ok-soft));
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 0% 40%;
+  transition: background-size 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), color 0.6s;
+}
+.kb-mark.is-up { background-size: 100% 100%; color: var(--ok); }
+
+.kb-stage {
+  position: absolute;
+  left: 56px;
+  right: 56px;
+  top: 236px;
+  bottom: 40px;
+  display: grid;
+  grid-template-columns: 1.25fr 110px 1fr;
+  align-items: stretch;
+}
+.kb-docs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: 12px;
+}
+.kb-doc {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--ok);
+  border-radius: 12px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.kb-doc .kb-who { font-size: 12px; letter-spacing: 0.03em; text-transform: uppercase; color: var(--faint); }
+.kb-doc h3 { margin: 2px 0 2px; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.kb-doc .kb-ver { font-size: 13px; color: var(--ok); }
+
+.kb-flow { width: 100%; height: 100%; }
+.kb-flow path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 7;
+  vector-effect: non-scaling-stroke;
+}
+.kb-flow.is-on path { animation: kb-dash 0.9s linear infinite; }
+@keyframes kb-dash { to { stroke-dashoffset: -12; } }
+
+.kb-base { display: flex; flex-direction: column; padding: 18px 22px; }
+.kb-rules { list-style: none; margin: 12px 0 0; padding: 0; }
+.kb-rules li {
+  display: grid;
+  grid-template-columns: 1fr;
+  padding: 9px 0;
+  border-top: 1px solid var(--hair);
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+.kb-rules li:first-child { border-top: 0; }
+.kb-rules b { font-weight: 600; margin-right: 6px; }
+.kb-rules i { font-style: normal; font-size: 12.5px; color: var(--muted); }
+.kb-proof {
+  margin-top: auto;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: var(--ok-soft);
+  color: var(--ok);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.kb-check { font-weight: 700; }
+
+/* ---------- Slide 2: safety by design ---------- */
 .motto {
   position: absolute;
   left: 0;
@@ -333,7 +426,7 @@ h1 {
 .pillar p { margin: 0; font-size: 17px; line-height: 1.55; color: var(--muted); }
 .pillar .fact { margin-top: auto; padding-top: 18px; border-top: 1px solid var(--hair); font-size: 14px; color: var(--ink); }
 
-/* ---------- Slide 6: benefits and adoption ---------- */
+/* ---------- Slide 7: benefits and adoption ---------- */
 .two-col {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
@@ -579,4 +672,10 @@ h1 {
   .hint { display: none; }
   [data-step] { opacity: 1 !important; display: block !important; }
   .event[data-step] { display: block !important; }
+  .kb-doc[data-step], .kb-proof[data-step] { display: flex !important; }
+  .kb-rules li[data-step] { display: grid !important; }
+  .kb-base[data-step] { display: flex !important; }
+  .kb-mark { background-size: 100% 100%; color: var(--ok); }
+  .motto { top: 96px; left: 56px; right: 56px; transform: none; text-align: left; }
+  .motto h1 { font-size: 38px; }
 }

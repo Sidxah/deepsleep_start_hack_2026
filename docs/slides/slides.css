@@ -487,8 +487,7 @@ h1 {
   overflow: hidden;
   background: var(--bg);
 }
-.demo-video video,
-.demo-video iframe {
+.demo-video video {
   position: absolute;
   inset: 0;
   width: 100%;

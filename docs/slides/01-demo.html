@@ -1,70 +1,81 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PharmaSee · 1 · Demo</title>
-<link rel="stylesheet" href="slides.css">
-</head>
-<body>
-<div class="frame">
-  <section class="slide">
-    <div class="brand">
-      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12.5 L9.5 18 L20 6" fill="none" stroke="#1F1E1C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>PharmaSee</span>
-      <span class="page">1 / 7</span>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PharmaSee · 1 · Demo</title>
+    <link rel="stylesheet" href="slides.css" />
+  </head>
+  <body>
+    <div class="frame">
+      <section class="slide">
+        <div class="brand">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path
+              d="M4 12.5 L9.5 18 L20 6"
+              fill="none"
+              stroke="#1F1E1C"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span>PharmaSee</span>
+          <span class="page">1 / 7</span>
+        </div>
+        <h1>Demo</h1>
+        <div class="demo-video" id="demo-box">
+          <video id="demo-video" src="demo.mp4#t=25" playsinline preload="auto"></video>
+          <div class="sound-hint off" id="sound-hint">Click for sound</div>
+        </div>
+      </section>
     </div>
-    <h1>Demo</h1>
-    <div class="demo-video" id="demo-box">
-      <video id="demo-video" src="demo.mp4#t=25" playsinline preload="auto"></video>
-      <div class="sound-hint off" id="sound-hint">Click for sound</div>
-    </div>
-  </section>
-</div>
-<script>
-// Demo video: starts by itself when the slide opens, from 0:25 (the PharmaSee intro; the problem is on the slide before).
-// Browsers may refuse sound without a click: then it plays muted and a left click turns the sound on or off.
-(function () {
-  var START = 25;
-  var box = document.getElementById('demo-box');
-  var video = document.getElementById('demo-video');
-  var hint = document.getElementById('sound-hint');
-  var YOUTUBE = 'https://www.youtube-nocookie.com/embed/F4pZjyZXu0U?start=' + START + '&autoplay=1&mute=1&rel=0&playsinline=1';
+    <script>
+      // Demo video: starts by itself when the slide opens, from 0:25 (the PharmaSee intro; the problem is on the slide before).
+      // Browsers may refuse sound without a click: then it plays muted and a left click turns the sound on or off.
+      (function () {
+        var START = 25;
+        var box = document.getElementById("demo-box");
+        var video = document.getElementById("demo-video");
+        var hint = document.getElementById("sound-hint");
 
-  function showHint(on) { hint.classList.toggle('off', !on); }
+        function showHint(on) {
+          hint.classList.toggle("off", !on);
+        }
 
-  function start() {
-    try { video.currentTime = START; } catch (e) {}
-    var p = video.play();
-    if (p && p.catch) {
-      p.catch(function () {
-        video.muted = true;
-        showHint(true);
-        video.play().catch(function () {});
-      });
-    }
-  }
+        function start() {
+          try {
+            video.currentTime = START;
+          } catch (e) {}
+          var p = video.play();
+          if (p && p.catch) {
+            p.catch(function () {
+              video.muted = true;
+              showHint(true);
+              video.play().catch(function () {});
+            });
+          }
+        }
 
-  video.addEventListener('error', function () {
-    var frame = document.createElement('iframe');
-    frame.src = YOUTUBE;
-    frame.allow = 'autoplay; encrypted-media; picture-in-picture';
-    frame.allowFullscreen = true;
-    box.replaceChild(frame, video);
-    showHint(false);
-  });
+        // The video is the local file demo.mp4, next to this page. No online fallback.
+        video.addEventListener("error", function () {
+          hint.textContent = "demo.mp4 not found next to 01-demo.html";
+          showHint(true);
+        });
 
-  box.addEventListener('click', function () {
-    if (!box.contains(video)) return;
-    if (video.paused) { video.play(); return; }
-    video.muted = !video.muted;
-    showHint(video.muted);
-  });
+        box.addEventListener("click", function () {
+          if (video.paused) {
+            video.play();
+            return;
+          }
+          video.muted = !video.muted;
+          showHint(video.muted);
+        });
 
-  if (video.readyState >= 1) start();
-  else video.addEventListener('loadedmetadata', start, { once: true });
-})();
-</script>
-<script src="slides.js"></script>
-</body>
+        if (video.readyState >= 1) start();
+        else video.addEventListener("loadedmetadata", start, { once: true });
+      })();
+    </script>
+    <script src="slides.js"></script>
+  </body>
 </html>

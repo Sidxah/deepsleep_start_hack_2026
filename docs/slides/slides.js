@@ -3,6 +3,7 @@
 // Arrow keys and PageUp/PageDown work too.
 (function () {
   var ORDER = [
+    '00-problem.html',
     '01-demo.html',
     '02-technical-design.html',
     '03-agent.html',

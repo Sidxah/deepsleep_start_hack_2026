@@ -386,6 +386,131 @@ h1 {
 }
 .adopt .note b { color: var(--ink); font-weight: 600; }
 
+/* ---------- Slide 0: the problem (Camille and Mr Alban) ---------- */
+.problem .kicker {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.problem h1.big { font-size: 54px; line-height: 1.08; }
+.problem mark {
+  background: linear-gradient(transparent 55%, #DCE9E0 55%);
+  color: inherit;
+  padding: 0 2px;
+}
+.scene {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 470px;
+  gap: 40px;
+  align-items: center;
+}
+.scene-text { padding-bottom: 20px; }
+.scene .lead {
+  margin: 18px 0 0;
+  font-size: 24px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.asks { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+.ask {
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  font-size: 18px;
+  font-weight: 500;
+}
+.waiting { margin: 30px 0 0; font-size: 22px; line-height: 1.4; }
+.scene-art { position: relative; height: 560px; }
+.booklet-art { position: absolute; left: 30px; top: 40px; width: 330px; height: 408px; }
+.counter-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 470px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--border);
+}
+.clock {
+  position: absolute;
+  right: 0;
+  top: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.clock svg { width: 120px; height: 120px; }
+.clock .hand { transform-origin: 60px 60px; animation: tick 30s linear infinite; }
+@keyframes tick { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .clock .hand { animation: none; } }
+
+.scattered[data-step]:not(.is-on) { display: none; }
+.scattered { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 34px; }
+.sources {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+  margin-top: 34px;
+}
+.source {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px 24px 30px;
+  rotate: var(--tilt, 0deg);
+  box-shadow: 0 6px 18px rgba(31, 30, 28, 0.06);
+}
+.source svg { width: 128px; height: 128px; display: block; margin-bottom: 14px; }
+.source h2 { margin: 0; font-size: 21px; font-weight: 600; line-height: 1.3; }
+.source p { margin: 10px 0 0; font-size: 17px; color: var(--muted); }
+.cantons .c1 { fill: var(--ok); }
+.cantons .c2 { fill: #A9C9B5; }
+.cantons .c3 { fill: #C0714E; }
+.reform { margin: 48px 0 0; font-size: 22px; line-height: 1.45; max-width: 1000px; }
+
+/* ---------- Slide 1: demo video ---------- */
+.demo-video {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: 16px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.demo-video video,
+.demo-video iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: contain;
+  background: var(--bg);
+}
+.sound-hint {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(31, 30, 28, 0.78);
+  color: #FFFFFF;
+  font-size: 14px;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+.sound-hint.off { opacity: 0; }
+
 @media print {
   @page { size: 1280px 720px; margin: 0; }
   body { background: none; }

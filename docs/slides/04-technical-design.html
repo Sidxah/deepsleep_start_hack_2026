@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PharmaSee · 4 · Technical design</title>
+<link rel="stylesheet" href="slides.css">
+<style>
+  /* Slide 2 only: knowledge base rows and the instance trace */
+  .kb-title { margin-top: 12px; }
+  .kb { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+  .row-card { padding: 8px 16px 9px; }
+  .row-id { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .row-id code { font-family: var(--font-code); font-size: 13px; font-weight: 600; }
+  .pill { font-size: 11.5px; color: var(--muted); border: 1px solid var(--border); border-radius: 999px; padding: 1px 9px; }
+  .pill.ok { color: var(--ok); border-color: var(--ok); }
+  .pill.note { color: var(--faint); }
+  .used { font-size: 11.5px; color: var(--ink); background: var(--soft); border-radius: 999px; padding: 1px 9px; margin-left: auto; }
+  .lab-grid { display: grid; grid-template-columns: 84px 1fr; gap: 3px 12px; align-items: start; }
+  .lab { font-size: 11.5px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.03em; padding-top: 2px; }
+  .fn { margin: 0; font-family: var(--font-code); font-size: 11.8px; line-height: 1.35; background: var(--soft); border-radius: 8px; padding: 5px 9px; white-space: pre; overflow: hidden; }
+  .just { font-size: 13.5px; line-height: 1.4; margin: 0; }
+  .quote { font-size: 12.5px; line-height: 1.4; margin: 0; font-style: italic; color: var(--ink); }
+  .cite { font-size: 12px; color: var(--muted); margin: 3px 0 0; }
+  .cite b { color: var(--ink); font-weight: 600; }
+
+  .right { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .right > *, .kb > * { flex-shrink: 0; }
+  .instance { background: var(--soft); border: 0; padding: 12px 16px; font-size: 14px; line-height: 1.5; }
+  .instance b { font-weight: 600; }
+  .dec { display: grid; grid-template-columns: 26px 1fr auto; gap: 1px 12px; align-items: start; padding: 4px 0; border-top: 1px solid var(--hair); }
+  .dec:first-child { border-top: 0; padding-top: 2px; }
+  .dec .n { width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+  .dec .q { font-size: 14px; font-weight: 600; line-height: 1.35; }
+  .dec .r { font-size: 13px; color: var(--muted); line-height: 1.4; grid-column: 2 / 3; }
+  .dec .r code { font-family: var(--font-code); font-size: 11.5px; color: var(--ink); }
+  .val { font-family: var(--font-code); font-size: 13px; font-weight: 600; min-width: 34px; text-align: center; border-radius: 8px; padding: 3px 8px; border: 1px solid var(--ink); }
+  .val.t1 { background: var(--ink); color: #fff; }
+  .val.t0 { background: #fff; color: var(--ink); }
+  .val.tm { background: var(--doctor-soft); color: var(--doctor); border-color: var(--doctor); }
+  .val.dt { background: #fff; color: var(--ink); border-color: var(--border); font-family: var(--font-sans); font-weight: 500; }
+  .result { border: 1px solid var(--ink); padding: 10px 16px; }
+  .result .big { font-size: 17px; font-weight: 600; line-height: 1.3; margin-top: 4px; }
+  .result .sub { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+  .branch { font-size: 13px; color: var(--muted); line-height: 1.45; padding: 10px 14px; border: 1px dashed var(--faint); border-radius: 12px; }
+  .branch b { color: var(--doctor); font-weight: 600; }
+  .foot { margin: 8px 0 0; font-size: 12px; color: var(--faint); line-height: 1.4; } .foot b { color: var(--doctor); font-weight: 600; } .foot code { font-family: var(--font-code); font-size: 11.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <section class="slide">
+    <div class="brand">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12.5 L9.5 18 L20 6" fill="none" stroke="#1F1E1C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>PharmaSee</span>
+      <span class="page">4 / 7</span>
+    </div>
+
+    <div class="head">
+      <h1 style="font-size:34px">Technical design</h1>
+      <p class="lede" style="max-width:700px;font-size:15.5px">Each rule row holds a function, its justification and its source. One vaccine, one patient.</p>
+    </div>
+
+    <div class="kb-title" style="display:grid;grid-template-columns:1.22fr 1fr;gap:22px;flex:1;min-height:0;">
+
+      <!-- Left: the knowledge base sample -->
+      <section style="min-width:0;">
+        <p class="card-title" style="margin-top:10px">Knowledge base, dTp booster<span>3 rows from src/knowledge/knowledge.json</span></p>
+
+        <div class="kb">
+          <div class="card row-card">
+            <div class="row-id"><code>DTP.BOOST.AGE_AT_DOSE</code><span class="pill ok">validated · review pending</span><span class="used" data-step="2">used at decisions 2 to 5</span></div>
+            <div class="lab-grid">
+              <div class="lab">Function</div>
+              <pre class="fn">band = byAgeAtLastDose[ageAtDose]   // 25 to 64: 20 years
+if immunodeficiency = yes: 10 years; next = dose + years</pre>
+              <div class="lab">Justification</div>
+              <p class="just">Dose given at the age of 25–64 years: interval of 20 years.</p>
+              <div class="lab">Source</div>
+              <div>
+                <p class="quote">“… dT-Auffrischimpfungen im Intervall von 20 Jahren empfohlen”</p>
+                <p class="cite"><b>D01</b> Impfplan 2026 · p. 7 · footnote 13 · Stand Februar 2026</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card row-card">
+            <div class="row-id"><code>VS | dtp_booster</code><span class="pill">canton permission</span><span class="pill ok">Allowed</span><span class="used" data-step="6">used at decision 6</span></div>
+            <div class="lab-grid">
+              <div class="lab">Function</div>
+              <pre class="fn">permission = cantonal row[VS, dtp_booster]   // code Y
+if age &lt; minAge (16)                    // not allowed</pre>
+              <div class="lab">Justification</div>
+              <p class="just">Canton VS: allowed in pharmacies, from age 16.</p>
+              <div class="lab">Source</div>
+              <div>
+                <p class="quote">“Confirmed (cantonal text + pharmaSuisse)”</p>
+                <p class="cite"><b>T01</b> cantonal table · sheet Rules · row 190 · with <b>D04</b> pharmaSuisse</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card row-card">
+            <div class="row-id"><code>DTP.CATCHUP.UNKNOWN_STATUS</code><span class="pill">catchup_matrix</span><span class="pill note">referByDefault: true</span></div>
+            <div class="lab-grid">
+              <div class="lab">Function</div>
+              <pre class="fn">if status = unknown: refer to a doctor   // -1 path</pre>
+              <div class="lab">Justification</div>
+              <p class="just">Unknown or undocumented vaccination status: the procedure is decided by a doctor.</p>
+              <div class="lab">Source</div>
+              <div>
+                <p class="quote">“Wenn frühere (d)T-IPV-Impfungen wahrscheinlich durchgeführt wurden …”</p>
+                <p class="cite"><b>D01</b> Impfplan 2026 · p. 21 · Tabelle 4, footnote 3 · Stand Februar 2026</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: the instance and the decisions -->
+      <section class="right">
+        <p class="card-title" style="margin-top:10px">Instance and decisions<span>the engine, step by step</span></p>
+
+        <div class="card instance">
+          <b>Patient:</b> 45 years · canton VS · last dTp booster dose <b>14.09.2006</b>, given at age 25 · immunodeficiency: no · injury: no · today <b>05.12.2026</b>
+        </div>
+
+        <div class="card" style="padding:6px 18px 4px;">
+          <div class="dec" data-step="1">
+            <div class="n">1</div>
+            <div class="q">Is a dose documented?</div>
+            <span class="val t1">1</span>
+            <div class="r">Yes: 14.09.2006.</div>
+          </div>
+          <div class="dec" data-step="2">
+            <div class="n">2</div>
+            <div class="q">Age at that dose known?</div>
+            <span class="val t1">1</span>
+            <div class="r">25 years, so band 25–64 applies, row <code>DTP.BOOST.AGE_AT_DOSE</code>.</div>
+          </div>
+          <div class="dec" data-step="3">
+            <div class="n">3</div>
+            <div class="q">Immunodeficiency?</div>
+            <span class="val t0">0</span>
+            <div class="r">No: the 10-year modifier does not apply.</div>
+          </div>
+          <div class="dec" data-step="4">
+            <div class="n">4</div>
+            <div class="q">Next booster date</div>
+            <span class="val dt">14.09.2026</span>
+            <div class="r">14.09.2006 + 20 years, row <code>DTP.BOOST.AGE_AT_DOSE</code>.</div>
+          </div>
+          <div class="dec" data-step="5">
+            <div class="n">5</div>
+            <div class="q">Due before today, 05.12.2026?</div>
+            <span class="val t1">1</span>
+            <div class="r">Yes: the date has passed, booster due.</div>
+          </div>
+          <div class="dec" data-step="6">
+            <div class="n">6</div>
+            <div class="q">Does canton VS let a pharmacy give it?</div>
+            <span class="val t1">1</span>
+            <div class="r">Yes, from age 16, row <code>VS | dtp_booster</code>.</div>
+          </div>
+        </div>
+
+        <div class="card result" data-step="7">
+          <div style="font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em">Result, with its sources</div>
+          <div class="big">Booster due · pharmacy may vaccinate in VS</div>
+        </div>
+      </section>
+    </div>
+
+    <p class="foot"><b>If decision 1 were −1</b> (dose unknown), the engine does not guess: row <code>DTP.CATCHUP.UNKNOWN_STATUS</code> answers “decided by a doctor”.</p>
+  </section>
+</div>
+<script src="slides.js"></script>
+</body>
+</html>

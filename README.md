@@ -4,7 +4,7 @@
 
 PharmaSee is a counter assistant for Swiss pharmacists. It tells, for one person, which vaccinations are due, which vaccine, and whether the pharmacy may give it in this canton, with the cited passage for every statement.
 
-Built by team **DeepSleep** at **START Hack League Zürich 2026** (4 to 6 December 2026) for the GSK case *"The Trusted Vaccine Navigator"*.
+Built by team **DeepSleep** at **START Hack League Zürich 2026** (4 to 6 December 2026) for the [GSK](https://www.gsk.com) case *"The Trusted Vaccine Navigator"*.
 
 - Live app: https://pharmasee.sidahmedbouamama.workers.dev
 - Technical defense (why each choice, with the measurements): [`defense/defense.pdf`](defense/defense.pdf)
@@ -188,7 +188,7 @@ What kept the AI honest:
 - The patient's structured data (age, canton, history) never leaves the browser and is not stored. Only the interface language and the pharmacy canton are kept between visits.
 - A booklet photo is sent to the vision models for transcription only; a typed question is sent only when the local parser does not understand it. Neither is stored or logged.
 - All booklets and patients in this repository are fictional or anonymised.
-- **The GSK data pack in `docs/case/data/` is internal to the hackathon.** Keep this repository private and do not copy those files elsewhere. The deployed app contains only `knowledge.json` (short quotes and table rows).
+- **The GSK data pack in `docs/case/data/` was provided for the hackathon** (fictional booklets and two anonymised cards). It is used only by the offline pipeline and the evaluation. The deployed app contains only `knowledge.json` (short quotes and table rows).
 
 ## Acknowledgements
 

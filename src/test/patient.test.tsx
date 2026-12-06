@@ -151,6 +151,8 @@ describe("Patient presentation and privacy", () => {
     const item = getPatientExplainers(["zoster"])[0];
     if (!item) throw new Error("Missing facade explainer");
     expect(screen.getAllByText(item.protectsAgainst.fr, { exact: true }).length).toBeGreaterThan(0);
+    // The sheet waits for the knowledge base: a placeholder text of the mocks is never shown.
+    expect(document.body.textContent).not.toMatch(/texte à venir|Text folgt/);
   });
 
   it("invalid public vaccine and language use neutral defaults", () => {

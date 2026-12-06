@@ -25,7 +25,7 @@
         </div>
         <h1>Demo</h1>
         <div class="demo-video" id="demo-box">
-          <video id="demo-video" src="demo.mp4#t=25" playsinline preload="auto"></video>
+          <video id="demo-video" src="demo.mp4" playsinline preload="auto"></video>
           <div class="sound-hint off" id="sound-hint">Click for sound</div>
         </div>
       </section>
@@ -59,7 +59,11 @@
 
         // The video is the local file demo.mp4, next to this page. No online fallback.
         video.addEventListener("error", function () {
-          hint.textContent = "demo.mp4 not found next to 01-demo.html";
+          var code = video.error ? video.error.code : 0;
+          hint.textContent =
+            code === 4
+              ? "demo.mp4: missing next to 01-demo.html, or format not supported by this browser"
+              : "demo.mp4 could not be read (error " + code + ")";
           showHint(true);
         });
 

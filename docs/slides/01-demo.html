@@ -24,64 +24,66 @@
           <span class="page">1 / 7</span>
         </div>
         <h1>Demo</h1>
-        <div class="demo-video" id="demo-box">
-          <video id="demo-video" src="demo.mp4" autoplay playsinline preload="auto"></video>
-          <div class="sound-hint off" id="sound-hint">Click for sound</div>
+        <div class="demo-video is-paused" id="demo-box">
+          <video id="demo-video" src="demo.mp4" playsinline preload="auto"></video>
+          <button type="button" class="play-big" id="play-big" aria-label="Play">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+          </button>
+          <button type="button" class="play-toggle" id="play-toggle" aria-label="Play">
+            <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+            <svg class="icon-pause" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="6.5" y="5" width="4" height="14" rx="1" fill="currentColor" />
+              <rect x="13.5" y="5" width="4" height="14" rx="1" fill="currentColor" />
+            </svg>
+          </button>
+          <div class="sound-hint off" id="sound-hint"></div>
         </div>
       </section>
     </div>
     <script>
-      // Demo video: starts by itself from the beginning when the slide opens.
-      // Browsers may refuse sound without a click: then it plays muted and a left click turns the sound on or off.
+      // Demo video: the local file demo.mp4, next to this page. It waits on its first frame
+      // until the presenter presses play; a left click on the video or the button plays or pauses.
       (function () {
         var box = document.getElementById("demo-box");
         var video = document.getElementById("demo-video");
+        var toggle = document.getElementById("play-toggle");
         var hint = document.getElementById("sound-hint");
 
-        function showHint(on) {
-          hint.classList.toggle("off", !on);
+        function sync() {
+          var paused = video.paused;
+          box.classList.toggle("is-paused", paused);
+          box.classList.toggle("is-started", video.currentTime > 0 || !paused);
+          toggle.setAttribute("aria-label", paused ? "Play" : "Pause");
         }
 
-        function start() {
-          var p = video.play();
-          if (p && p.catch) {
-            p.catch(function () {
-              video.muted = true;
-              showHint(true);
-              video.play().catch(function () {});
-            });
-          }
-        }
+        box.addEventListener("click", function () {
+          if (video.paused) video.play().catch(function () {});
+          else video.pause();
+        });
 
-        // The video is the local file demo.mp4, next to this page. No online fallback.
+        video.addEventListener("play", sync);
+        video.addEventListener("pause", sync);
+        video.addEventListener("ended", sync);
+
         video.addEventListener("error", function () {
           var code = video.error ? video.error.code : 0;
           hint.textContent =
             code === 4
               ? "demo.mp4: missing next to 01-demo.html, or format not supported by this browser"
               : "demo.mp4 could not be read (error " + code + ")";
-          showHint(true);
+          hint.classList.remove("off");
         });
 
-        box.addEventListener("click", function () {
-          if (video.paused) {
-            video.play();
-            return;
-          }
-          video.muted = !video.muted;
-          showHint(video.muted);
-        });
-
-        if (video.readyState >= 1) start();
-        else video.addEventListener("loadedmetadata", start, { once: true });
-
-        // Coming back to this slide (browser back/forward cache): start again from the beginning.
+        // Coming back to this slide (browser back/forward cache): paused, back to the start.
         window.addEventListener("pageshow", function (e) {
           if (e.persisted) {
+            video.pause();
             video.currentTime = 0;
-            start();
+            sync();
           }
         });
+
+        sync();
       })();
     </script>
     <script src="slides.js"></script>

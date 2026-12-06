@@ -1,7 +1,7 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { primaryBtn } from "@/components/flow/classes";
 import { useT } from "@/i18n/ui";
-import { getPatientExplainers, render } from "@/lib/engine";
+import { getPatientExplainers, loadKnowledge, render } from "@/lib/engine";
 import type { MandatoryLang } from "@/lib/contracts";
 import { PatientLanguageSwitch } from "./PatientLanguageSwitch";
 import { buildSheet, sheetVaccines } from "./sheetModel";
@@ -16,7 +16,14 @@ export function PublicSheet({ ids, lang, onLanguageChange }: { ids: string; lang
     document.documentElement.lang = lang;
     return () => { document.documentElement.lang = previous; };
   }, [lang]);
-  const model = useMemo(() => buildSheet(getPatientExplainers(sheetVaccines(ids)), null, lang, render), [ids, lang]);
+  // The texts come from the knowledge base, which loads after the page: until then nothing is shown, never a placeholder text.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let active = true;
+    loadKnowledge().then(() => { if (active) setReady(true); }).catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+  const model = useMemo(() => buildSheet(ready ? getPatientExplainers(sheetVaccines(ids)) : [], null, lang, render), [ids, lang, ready]);
   const pdf = useSheetPdf(model);
   return (
     <div className="patient-page flex min-h-screen flex-col" lang={lang}>
@@ -25,7 +32,9 @@ export function PublicSheet({ ids, lang, onLanguageChange }: { ids: string; lang
         <span className="flex-1" />
         <PatientLanguageSwitch lang={lang} onChange={onLanguageChange} />
       </div>
-      {model.sections.length === 0 ? (
+      {!ready ? (
+        <p role="status" className="px-5 py-10 text-[20px] text-muted-foreground">{t("how.loading")}</p>
+      ) : model.sections.length === 0 ? (
         <p className="patient-empty px-5 py-10 text-[20px]">{t("patient.unavailable")}</p>
       ) : (
         <div className="mx-auto w-full max-w-[720px] flex-1 px-5 pb-12 pt-8">
